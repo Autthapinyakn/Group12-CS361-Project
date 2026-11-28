@@ -8,3 +8,7 @@ backend/.package/
 *.zip
 install.cmd
 __pycache__/
+# course source documents (kept local, not published)
+document/context/*.pdf
+# stray copy of frontend/
+db/sample-registrar/frontend/
