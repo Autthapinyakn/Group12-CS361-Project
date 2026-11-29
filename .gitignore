@@ -14,3 +14,4 @@ document/context/*.pdf
 db/sample-registrar/frontend/
 scripts/users.local.csv
 evidence/**/*.tmp
+perf/data/

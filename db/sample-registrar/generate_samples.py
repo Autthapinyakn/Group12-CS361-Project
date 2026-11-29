@@ -7,10 +7,17 @@ files are prepared records that follow the registrar CSV contract (document/v4/r
 Study plans follow the official curriculum document (หลักสูตรปี 2566.pdf, section 4.3.2.3).
 
 Usage:  python generate_samples.py            (writes the CSV files next to this script)
+        python generate_samples.py --students 1000 --out ../../perf/data   (V6 load-test dataset)
 Before a user test, replace the example emails with the testers' real sign-in emails.
+
+The --students mode writes N synthetic students split into files of --chunk students (default
+250) so each upload stays under the API's 5 MB request limit. Output is deterministic (fixed
+seed), so every measurement run imports the same data.
 """
+import argparse
 import csv
 import os
+import random
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 AS_OF = (2569, 1)
@@ -128,7 +135,52 @@ def write(name, rows, header=HEADER):
     print(f'{name}: {len(rows)} rows')
 
 
+def load_test_batch(n, seed=361):
+    """N students across both configured curricula and plans, 20 advisors, varied progress."""
+    rng = random.Random(seed)
+    grades = ['A', 'A', 'B+', 'B+', 'B', 'B', 'C+', 'C', 'D+', 'F', 'W']
+    plans = [('applied-cs', 'โครงงาน', APPLIED_PROJECT), ('applied-cs', 'สหกิจศึกษา', APPLIED_COOP),
+             ('cis-cs', 'โครงงาน', CIS_PROJECT)]
+    out = []
+    for i in range(n):
+        curriculum, plan, plan_map = plans[i % len(plans)]
+        enrolled = rng.choice([2565, 2566, 2566, 2566, 2567, 2568])
+        code = f'{enrolled - 2500}0965{i:04d}'
+        overrides = {c: rng.choice(grades) for cs in plan_map.values() for c in cs if rng.random() < 0.15}
+        financial = 'outstanding' if rng.random() < 0.05 else 'clear'
+        rows = student(code, f'นักศึกษาทดสอบ {i:04d}', curriculum, plan, enrolled,
+                       f'advisor{i % 20:02d}@example.ac.th', plan_map, grade=rng.choice(['A', 'B+', 'B']),
+                       overrides=overrides, financial=financial,
+                       outstanding='3500.00' if financial == 'outstanding' else '', upto=AS_OF)
+        out.append(rows)
+    return out
+
+
+def write_load_test(n, out_dir, chunk):
+    os.makedirs(out_dir, exist_ok=True)
+    students = load_test_batch(n)
+    total = 0
+    for k in range(0, n, chunk):
+        rows = [r for s in students[k:k + chunk] for r in s]
+        path = os.path.join(out_dir, f'load-students-{k // chunk + 1:02d}.csv')
+        with open(path, 'w', newline='', encoding='utf-8') as f:
+            w = csv.writer(f)
+            w.writerow(HEADER)
+            w.writerows(rows)
+        total += len(rows)
+        print(f'{path}: {min(chunk, n - k)} students, {len(rows)} rows, {os.path.getsize(path) // 1024} KB')
+    print(f'total: {n} students, {total} rows')
+
+
 if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--students', type=int, help='write a load-test dataset of N students instead of the samples')
+    ap.add_argument('--out', default=os.path.join(HERE, '..', '..', 'perf', 'data'))
+    ap.add_argument('--chunk', type=int, default=250)
+    args = ap.parse_args()
+    if args.students:
+        write_load_test(args.students, args.out, args.chunk)
+        raise SystemExit(0)
     rows = main_batch()
     write('registrar_2569-1.csv', rows)
     # Partial batch: student 6609650011 has three invalid rows (so none of that student's rows apply);

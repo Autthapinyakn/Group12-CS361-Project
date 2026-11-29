@@ -6,6 +6,7 @@
 #     --memory MB           api Lambda memory (256|512|1024|1769, default: keep current or 512)
 #     --build tsc|esbuild   package style (default tsc; esbuild = V6 bundle)
 #     --nonce VALUE         change to force new Lambda execution environments (V6 cold starts)
+#     --cache-ttl SECONDS   Lambda reference-data cache + public Cache-Control (0 = off; default keep or 300)
 #     --seed-sample         import db/sample-registrar/registrar_2569-1.csv after migrating
 #     --snapshot ID         restore drill: rebuild the database from this RDS snapshot
 #     --skip-tests          skip unit tests (only when re-running after a successful deploy)
@@ -16,13 +17,14 @@
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
-ALERT_EMAIL="" MEMORY="" BUILD=tsc NONCE="" SEED=0 SNAPSHOT="" SKIP_TESTS=0
+ALERT_EMAIL="" MEMORY="" BUILD=tsc NONCE="" CACHE_TTL="" SEED=0 SNAPSHOT="" SKIP_TESTS=0
 while [[ $# -gt 0 ]]; do
   case $1 in
     --alert-email) ALERT_EMAIL=$2; shift 2 ;;
     --memory) MEMORY=$2; shift 2 ;;
     --build) BUILD=$2; shift 2 ;;
     --nonce) NONCE=$2; shift 2 ;;
+    --cache-ttl) CACHE_TTL=$2; shift 2 ;;
     --seed-sample) SEED=1; shift ;;
     --snapshot) SNAPSHOT=$2; shift 2 ;;
     --skip-tests) SKIP_TESTS=1; shift ;;
@@ -76,8 +78,9 @@ echo "database: $DB_ENDPOINT (private)"
 step "app stack ($APP_STACK)"
 [[ -n "$MEMORY" ]] || MEMORY=$(current_param "$APP_STACK" MemorySize 512)
 [[ -n "$NONCE" ]] || NONCE=$(current_param "$APP_STACK" Nonce 0)
+[[ -n "$CACHE_TTL" ]] || CACHE_TTL=$(current_param "$APP_STACK" CacheTtlSeconds 300)
 [[ -n "$ALERT_EMAIL" ]] || ALERT_EMAIL=$(current_param "$APP_STACK" AlertEmail "")
-echo "memory: $MEMORY MB   nonce: $NONCE   alerts: ${ALERT_EMAIL:+set}"
+echo "memory: $MEMORY MB   cache ttl: $CACHE_TTL s   nonce: $NONCE   alerts: ${ALERT_EMAIL:+set}"
 sam deploy --template-file infra/app.yaml --stack-name "$APP_STACK" --resolve-s3 \
   --capabilities CAPABILITY_AUTO_EXPAND --no-confirm-changeset --no-fail-on-empty-changeset \
   --parameter-overrides \
@@ -85,7 +88,7 @@ sam deploy --template-file infra/app.yaml --stack-name "$APP_STACK" --resolve-s3
     DbSecretArn="$(stack_output "$DATA_STACK" DbSecretArn)" \
     DbInstanceId="$(stack_output "$DATA_STACK" DbInstanceId)" \
     LambdaSecurityGroupId="$(stack_output "$DATA_STACK" LambdaSecurityGroupId)" \
-    SubnetIds="$SUBNETS" AlertEmail="$ALERT_EMAIL" MemorySize="$MEMORY" Nonce="$NONCE"
+    SubnetIds="$SUBNETS" AlertEmail="$ALERT_EMAIL" MemorySize="$MEMORY" Nonce="$NONCE" CacheTtlSeconds="$CACHE_TTL"
 
 API_URL=$(stack_output "$APP_STACK" ApiUrl)
 SITE_URL=$(stack_output "$APP_STACK" SiteUrl)
@@ -146,6 +149,7 @@ cat > "$LOG_DIR/outputs-$TS.env" <<EOF
 GIT_SHA=$GIT_SHA$GIT_DIRTY
 BUILD=$BUILD
 MEMORY_MB=$MEMORY
+CACHE_TTL_SECONDS=$CACHE_TTL
 SITE_URL=$SITE_URL
 API_URL=$API_URL
 USER_POOL_ID=$(stack_output "$APP_STACK" UserPoolId)

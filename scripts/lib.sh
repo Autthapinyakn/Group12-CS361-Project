@@ -80,3 +80,18 @@ USERS_FILE=${USERS_FILE:-$ROOT/scripts/users.local.csv}
 user_field() {   # user_field <email> <column 1..3>
   awk -F, -v e="$1" -v c="$2" 'NR>1 && $1==e {print $c}' "$USERS_FILE"
 }
+
+# Run a CloudWatch Logs Insights query file (lines starting with # are comments) over a time window
+# and write the results as JSON.
+insights_query() {   # insights_query <log-group> <query-file> <start-epoch> <end-epoch> <out.json>
+  local q id status
+  q=$(grep -v '^#' "$2")
+  id=$(aws logs start-query --log-group-name "$1" --start-time "$3" --end-time "$4" --query-string "$q" --query queryId --output text)
+  for _ in $(seq 1 60); do
+    status=$(aws logs get-query-results --query-id "$id" --query status --output text)
+    [[ $status == Complete || $status == Failed || $status == Cancelled ]] && break
+    sleep 2
+  done
+  aws logs get-query-results --query-id "$id" > "$5"
+  jq -r '.results[] | map("\(.field)=\(.value)") | join("  ")' "$5"
+}

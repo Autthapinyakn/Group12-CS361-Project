@@ -1,3 +1,4 @@
+import { cached } from '../lib/cache';
 import { query } from '../lib/db';
 import { auditGraduation, type AuditResult, type CourseRecord, type CurriculumRules, type StudentProfile } from '../domain/graduationAudit';
 import { resolveCurriculumId } from './postgresCourseProvider';
@@ -25,7 +26,11 @@ export interface RequirementNode {
 
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
-export async function loadRules(curriculumId: string): Promise<CurriculumRules | null> {
+export function loadRules(curriculumId: string): Promise<CurriculumRules | null> {
+  return cached(`rules:${curriculumId}`, () => loadRulesFromDb(curriculumId));
+}
+
+async function loadRulesFromDb(curriculumId: string): Promise<CurriculumRules | null> {
   const { rows: cur } = await query(
     'SELECT code, name, min_total_credits, min_gpax, max_regular_semesters, requirements_source FROM curricula WHERE id = $1',
     [curriculumId],
@@ -66,7 +71,11 @@ export async function loadRules(curriculumId: string): Promise<CurriculumRules |
 }
 
 /** Public view of a curriculum's graduation conditions (FR1): no personal data. */
-export async function getRequirements(idOrCode: string): Promise<RequirementsView | null> {
+export function getRequirements(idOrCode: string): Promise<RequirementsView | null> {
+  return cached(`requirements:${idOrCode}`, () => getRequirementsFromDb(idOrCode));
+}
+
+async function getRequirementsFromDb(idOrCode: string): Promise<RequirementsView | null> {
   const id = await resolveCurriculumId(idOrCode);
   if (!id) return null;
   const { rows: cur } = await query('SELECT id, code, name, year FROM curricula WHERE id = $1', [id]);
@@ -200,11 +209,18 @@ export async function auditStudent(s: StudentRow, now = new Date()): Promise<Aud
   const walk = (cats: AuditResult['categories']) => cats.forEach((c) => { c.courses.forEach((x) => codes.add(x.code)); walk(c.children); });
   walk(result.categories);
   if (codes.size) {
-    const { rows: names } = await query('SELECT code, name_th FROM courses WHERE code = ANY($1::text[])', [[...codes]]);
-    const byCode = new Map(names.map((n) => [n.code, n.name_th]));
+    const byCode = await courseNames();
     const name = (cats: AuditResult['categories']) =>
       cats.forEach((c) => { c.courses.forEach((x) => Object.assign(x, { nameTh: byCode.get(x.code) ?? null })); name(c.children); });
     name(result.categories);
   }
   return result;
+}
+
+/** Thai names of every course, cached: the audit shows names for up to ~60 courses per student. */
+function courseNames(): Promise<Map<string, string>> {
+  return cached('courseNames', async () => {
+    const { rows } = await query('SELECT code, name_th FROM courses');
+    return new Map(rows.map((r) => [r.code as string, r.name_th as string]));
+  });
 }

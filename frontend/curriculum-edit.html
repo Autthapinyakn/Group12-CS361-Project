@@ -210,8 +210,9 @@
       async function init() {
         try {
           const [{ data: curricula }, { data: courses }] = await Promise.all([
-            apiGet('/curricula', { cacheKey: 'curricula' }),
-            apiGet('/courses', { cacheKey: 'courses' }),
+            // ?fresh=1: the editor must see its own changes, not a cached copy (V6 cache).
+            apiGet('/curricula?fresh=1'),
+            apiGet('/courses?fresh=1'),
           ]);
           state.curricula = curricula;
           courses.forEach((c) => state.catalog.set(c.code, c));
@@ -242,7 +243,7 @@
         $('entries').replaceChildren(...loadingRows(8));
         $('plan-status').hidden = true;
         try {
-          const { data } = await apiGet(`/curriculum/${encodeURIComponent($('curriculum').value)}`, { retries: 1 });
+          const { data } = await apiGet(`/curriculum/${encodeURIComponent($('curriculum').value)}?fresh=1`, { retries: 1 });
           state.entries = data;
           $('categories').replaceChildren(...[...new Set(data.map((e) => e.category).filter(Boolean))].map((c) => h('option', { value: c })));
           renderEntries();

@@ -11,6 +11,7 @@ import {
 } from '../lib/http';
 import { HttpError, badRequest, forbidden, fromDatabaseError, notFound } from '../lib/errors';
 import { getPrincipal, primaryRole, requirePrincipal, requireRole, type Principal } from '../lib/auth';
+import { beginRequest, cacheStats, cacheTtlSeconds } from '../lib/cache';
 import { dbStats, ping, resetDbStats, type Actor } from '../lib/db';
 import { PostgresCourseProvider, UUID_RE } from '../providers/postgresCourseProvider';
 import * as graduation from '../providers/graduationProvider';
@@ -25,6 +26,10 @@ const router = new Router();
 const actorOf = (p: Principal): Actor => ({ email: p.email, role: primaryRole(p) });
 const MAX_CSV_BYTES = 5 * 1024 * 1024; // Lambda's synchronous payload limit is 6 MB
 
+// Reference data that browsers may reuse for the cache TTL (V6). ?fresh=1 responses are not cacheable.
+const publicJson = (event: ApiEvent, body: unknown) =>
+  json(event, 200, body, query(event, 'fresh') === '1' ? {} : { publicMaxAge: cacheTtlSeconds() });
+
 // ---------------------------------------------------------------- public (FR1, FR2)
 router.add({
   method: 'GET', path: '/health', auth: false,
@@ -33,22 +38,22 @@ router.add({
     return json(event, db ? 200 : 503, { status: db ? 'ok' : 'degraded', database: db ? 'ok' : 'unavailable', time: new Date().toISOString() });
   },
 });
-router.add({ method: 'GET', path: '/courses', auth: false, handler: async ({ event }) => json(event, 200, await catalog.getCourses()) });
+router.add({ method: 'GET', path: '/courses', auth: false, handler: async ({ event }) => publicJson(event, await catalog.getCourses()) });
 router.add({
   method: 'GET', path: '/courses/{id}', auth: false,
   handler: async ({ event, params }) => {
     const course = await catalog.getCourseById(params.id);
     if (!course) throw notFound();
-    return json(event, 200, course);
+    return publicJson(event, course);
   },
 });
-router.add({ method: 'GET', path: '/curricula', auth: false, handler: async ({ event }) => json(event, 200, await catalog.getCurricula()) });
+router.add({ method: 'GET', path: '/curricula', auth: false, handler: async ({ event }) => publicJson(event, await catalog.getCurricula()) });
 router.add({
   method: 'GET', path: '/curriculum/{curriculumId}', auth: false,
   handler: async ({ event, params }) => {
     const entries = await catalog.getCurriculum(params.curriculumId);
     if (!entries) throw notFound('curriculum_not_found');
-    return json(event, 200, entries);
+    return publicJson(event, entries);
   },
 });
 router.add({
@@ -56,7 +61,7 @@ router.add({
   handler: async ({ event, params }) => {
     const entries = await catalog.getCurriculumElectives(params.curriculumId);
     if (!entries) throw notFound('curriculum_not_found');
-    return json(event, 200, entries);
+    return publicJson(event, entries);
   },
 });
 router.add({
@@ -64,7 +69,7 @@ router.add({
   handler: async ({ event, params }) => {
     const req = await graduation.getRequirements(params.curriculumId);
     if (!req) throw notFound('curriculum_not_found');
-    return json(event, 200, req);
+    return publicJson(event, req);
   },
 });
 router.add({
@@ -302,6 +307,7 @@ export const handler: APIGatewayProxyHandlerV2WithJWTAuthorizer = async (event) 
   const cold = coldStart;
   coldStart = false;
   resetDbStats();
+  beginRequest({ bypass: event.queryStringParameters?.fresh === '1' });
   let result: ApiResult;
   try {
     result = await dispatch(event);
@@ -320,7 +326,7 @@ export const handler: APIGatewayProxyHandlerV2WithJWTAuthorizer = async (event) 
   console.log(JSON.stringify({
     level: 'info', method: event.requestContext?.http?.method, path: event.rawPath,
     route: event.requestContext?.routeKey, status: result.statusCode,
-    ms: Date.now() - started, ...dbStats(), cold, memoryMb: Number(process.env.AWS_LAMBDA_FUNCTION_MEMORY_SIZE ?? 0),
+    ms: Date.now() - started, ...dbStats(), ...cacheStats(), cold, memoryMb: Number(process.env.AWS_LAMBDA_FUNCTION_MEMORY_SIZE ?? 0),
     role: p ? primaryRole(p) : 'guest', requestId: event.requestContext?.requestId,
   }));
   return result;
