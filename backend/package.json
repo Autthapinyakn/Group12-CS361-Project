@@ -8,7 +8,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "test": "tsx --test test/*.test.ts",
     "dev": "tsx dev/server.ts",
-    "package": "npm run build && node scripts/package.mjs"
+    "package": "npm run build && node scripts/package.mjs",
+    "db:migrate": "tsx scripts/db-admin.ts migrate",
+    "db:status": "tsx scripts/db-admin.ts status"
   },
   "author": "",
   "license": "ISC",

@@ -12,3 +12,5 @@ __pycache__/
 document/context/*.pdf
 # stray copy of frontend/
 db/sample-registrar/frontend/
+scripts/users.local.csv
+evidence/**/*.tmp

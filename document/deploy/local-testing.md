@@ -1,67 +1,94 @@
-# Local testing (no AWS credit)
+# ทดสอบบนเครื่อง (ไม่ใช้เครดิต AWS)
 
-The whole V4 system runs on a PC: PostgreSQL in Docker, and a small Node.js server that serves the frontend and passes `/api/*` requests to the real Lambda handler. Use it for development, for the role checklist, and as a fallback for user testing when Learner Lab is unavailable.
+ระบบทั้งหมดรันบน PC ได้ ประกอบด้วย:
+- PostgreSQL ใน Docker
+- Node.js server ขนาดเล็กที่เสิร์ฟ frontend และส่ง `/api/*` ไปที่ Lambda handler ตัวจริง
+
+ใช้สำหรับ:
+- การพัฒนา
+- ทดสอบสิทธิ์ตามบทบาท
+- ทางสำรองสำหรับทดสอบกับผู้ใช้ เมื่อ Learner Lab ใช้ไม่ได้
 
 ```
-Browser http://localhost:3001 ──> backend/dev/server.ts ──┬─> frontend/ files
+Browser http://localhost:3001 ──> backend/dev/server.ts ──┬─> ไฟล์ใน frontend/
                                                           └─> /api/* → functions/api.handler ──> Postgres (Docker :5432)
 ```
 
-## 1. Requirements
+## 1. สิ่งที่ต้องมี
 
-- Docker Desktop (running)
-- Node.js 20 or 22 and npm
-- Git Bash (Windows) or any POSIX shell
+- Docker Desktop (เปิดไว้)
+- Node.js 20 หรือ 22 และ npm
+- Git Bash (Windows) หรือ shell แบบ POSIX
 
-## 2. Start the database and load data
+## 2. เปิดฐานข้อมูลและสร้าง schema
 
-From the repository root:
+จาก root ของ repo:
 
 ```bash
 docker compose up -d db
-docker compose exec db sh /db/local/apply-all.sh
+cd backend
+npm ci
+npm run db:migrate          # รัน db/migrations/0001… ตามลำดับ และบันทึกใน schema_migrations
+npx tsx scripts/db-admin.ts seed-sample   # (ไม่บังคับ) import ข้อมูลทะเบียนตัวอย่าง 9 คน
 ```
 
-`apply-all.sh` creates the V3 schema on an empty database, then applies `seed_curricula.sql`, `migration_v4.sql`, `seed_v4_requirements.sql` and `seed_v4_faq.sql`. Connection for DBeaver: host `localhost`, port `5432`, database/user `cs361`, password `cs361-local-only`, SSL off.
+- `db:migrate` ใช้โค้ดเดียวกับ Lambda `db-admin` บน AWS ฐานข้อมูลบนเครื่องจึงถูกสร้างแบบเดียวกับบน cloud
+- รันซ้ำได้ ไฟล์ที่รันแล้วจะถูกข้าม
+- ถ้ามีคนแก้ไฟล์ migration ที่รันแล้ว คำสั่งจะหยุดพร้อมแจ้ง error
 
-Start from scratch at any time (deletes the local data):
+**ฐานข้อมูลเดิมที่สร้างด้วย `apply-all.sh` (ก่อน V5)** ให้รันครั้งเดียว:
 
 ```bash
-docker compose down -v
+npx tsx scripts/db-admin.ts baseline 5   # บันทึกว่า 0001–0005 รันแล้ว โดยไม่รันซ้ำ
+npm run db:status
 ```
 
-## 3. Run the backend checks and the dev server
+**การเชื่อมต่อด้วย DBeaver:** host `localhost`, port `5432`, database/user `cs361`, password `cs361-local-only`, ปิด SSL
+
+เริ่มใหม่ทั้งหมด (ลบข้อมูลบนเครื่อง): `docker compose down -v`
+
+## 3. ตรวจ backend และเปิด dev server
 
 ```bash
 cd backend
-npm ci
 npm run typecheck
 npm test
 npm run dev
 ```
 
-Open http://localhost:3001/index.html.
+เปิด http://localhost:3001/index.html
 
-## 4. Sign in locally
+## 4. Login บนเครื่อง
 
-On `localhost`, `login.html` shows a table of sample users instead of the Cognito button. Choosing one creates an **unsigned** token with that user's e-mail and groups. The dev server copies its claims into the request exactly as API Gateway's JWT authorizer would, so all role and scope checks in the Lambda run for real. The deployed API rejects such tokens, and the dev sign-in is disabled on any host other than localhost.
+**หน้า `login.html` บน localhost**
+- แสดงตารางผู้ใช้ตัวอย่างแทนปุ่ม Cognito
+- เลือกแล้วจะได้ token แบบ**ไม่มีลายเซ็น** ที่มีอีเมลและ group ของผู้ใช้นั้น
 
-| Sample user | Role(s) | Use |
+**dev server** คัดลอก claim ใส่ request เหมือน JWT authorizer ของ API Gateway การตรวจสิทธิ์ใน Lambda จึงทำงานจริงทุกขั้น
+
+**บน AWS**
+- API ปฏิเสธ token แบบนี้
+- dev sign-in ปิดอยู่บนทุก host ที่ไม่ใช่ localhost
+
+| ผู้ใช้ตัวอย่าง | บทบาท | ใช้ทดสอบ |
 |---|---|---|
-| `s6609650011@student.example.ac.th` | student | ELIGIBLE case |
-| `s6609650012@student.example.ac.th` | student | NOT_ELIGIBLE (credits) |
-| `s6609650016@student.example.ac.th` | student | INCOMPLETE_DATA (missing term) — TC1 |
-| `s6609650017@student.example.ac.th` | student | outstanding debt |
-| `new.student@student.example.ac.th` | student | no registrar record |
-| `advisor.a@example.ac.th`, `advisor.b@example.ac.th` | instructor | advisee scope — TC2 |
-| `staff@example.ac.th` | staff | registrar import, all students |
-| `coordinator@example.ac.th` | coordinator, instructor | curriculum editor and history |
+| `s6609650011@student.example.ac.th` | student | กรณี ELIGIBLE |
+| `s6609650012@student.example.ac.th` | student | NOT_ELIGIBLE (หน่วยกิตขาด) |
+| `s6609650016@student.example.ac.th` | student | INCOMPLETE_DATA (ข้อมูลภาคเรียนขาด) — TC1 |
+| `s6609650017@student.example.ac.th` | student | มีหนี้ค้างชำระ |
+| `new.student@student.example.ac.th` | student | ไม่มีข้อมูลทะเบียน |
+| `advisor.a@example.ac.th`, `advisor.b@example.ac.th` | instructor | ขอบเขตนักศึกษาในที่ปรึกษา — TC2 |
+| `staff@example.ac.th` | staff | import ข้อมูลทะเบียน, ดูนักศึกษาทุกคน |
+| `coordinator@example.ac.th` | coordinator, instructor | แก้หลักสูตรและดูประวัติ |
 
-## 5. Load registrar data
+## 5. นำเข้าข้อมูลทะเบียน
 
-Sign in as `staff@example.ac.th` → **นำเข้าข้อมูลทะเบียน** → upload `db/sample-registrar/registrar_2569-1.csv`, as of 1/2569. Then try `registrar_with_errors.csv` (partial) and `registrar_broken.csv` (failed). Uploading the same file twice shows the duplicate message.
+Login เป็น `staff@example.ac.th` → **นำเข้าข้อมูลทะเบียน**:
+1. upload `db/sample-registrar/registrar_2569-1.csv` ระบุภาค 1/2569
+2. ลอง `registrar_with_errors.csv` (partial) และ `registrar_broken.csv` (failed)
+3. upload ไฟล์เดิมซ้ำจะเห็นข้อความว่าเป็นไฟล์ซ้ำ
 
-Or from the command line (any staff token works locally):
+หรือจาก command line (บนเครื่อง token ของ staff ใช้ได้เลย):
 
 ```bash
 TOKEN="$(printf '%s' '{"alg":"none"}' | base64 | tr -d '=').$(printf '%s' '{"sub":"dev","email":"staff@example.ac.th","email_verified":true,"token_use":"id","cognito:groups":["staff"]}' | base64 -w0 | tr -d '=' | tr '/+' '_-').dev"
@@ -69,23 +96,24 @@ python -c "import json,sys;print(json.dumps({'csv':open(sys.argv[1],encoding='ut
 curl -s -X POST localhost:3001/api/registrar/imports -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data @/tmp/import.json
 ```
 
-## 6. Failure tests you can run locally
+## 6. Failure test ที่ทำบนเครื่องได้
 
-| Test | How | Expected |
+| Test | วิธี | ผลที่คาด |
 |---|---|---|
-| Database down | `docker compose stop db`, reload `courses.html` | banner "แสดงข้อมูลที่บันทึกไว้ล่าสุด" with the cached data; `/api/health` → 503; private pages show a Thai error with "ลองใหม่" |
-| Database back | `docker compose start db` | pages recover without restarting the server |
-| Bad registrar file | upload `registrar_broken.csv` | failed batch; earlier data unchanged |
-| Concurrent edit | edit the same entry in two tabs as coordinator | second save gets the 409 message |
-| Direct DB edit | `UPDATE curriculum_courses …` in DBeaver | history shows the change with source "db" |
-| Wrong role | sign in as a student, open `curriculum-edit.html` | "ไม่มีสิทธิ์เข้าถึงหน้านี้"; the API returns 403 too |
+| ฐานข้อมูลล่ม | `docker compose stop db` แล้ว reload `courses.html` | แถบ "แสดงข้อมูลที่บันทึกไว้ล่าสุด" พร้อมข้อมูลจาก cache, `/api/health` → 503, หน้าที่ต้อง login แสดง error ภาษาไทยพร้อมปุ่ม "ลองใหม่" |
+| ฐานข้อมูลกลับมา | `docker compose start db` | หน้าเว็บกลับมาใช้ได้โดยไม่ต้อง restart server |
+| ไฟล์ทะเบียนเสีย | upload `registrar_broken.csv` | batch failed ข้อมูลเดิมไม่ถูกแก้ |
+| แก้พร้อมกัน | coordinator แก้รายการเดียวกันใน 2 แท็บ | บันทึกครั้งที่สองได้ข้อความ 409 |
+| แก้ตรงใน DB | `UPDATE curriculum_courses …` ใน DBeaver | ประวัติแสดงการแก้พร้อม source "db" |
+| บทบาทไม่ถูก | login เป็น student แล้วเปิด `curriculum-edit.html` | "ไม่มีสิทธิ์เข้าถึงหน้านี้" และ API ตอบ 403 ด้วย |
 
-## 7. Why not LocalStack for V4
+## 7. ทำไมไม่ใช้ LocalStack
 
-LocalStack was considered to avoid spending credit, but it does not help V4 much:
+เคยพิจารณา LocalStack เพื่อประหยัดเครดิต แต่ช่วยได้น้อยในโครงการนี้:
 
-- The parts that need AWS-specific testing in V4 are **Cognito Hosted UI, the API Gateway JWT authorizer and RDS networking**. Cognito and RDS emulation are paid LocalStack features, and an emulated authorizer does not prove that the real one is configured correctly.
-- The parts that can be tested locally (handler logic, SQL, role checks, the frontend) are covered better by the real handler + real PostgreSQL setup above, with no emulator to learn.
-- Learning and debugging LocalStack would cost more time than the credit it saves in a solo, weekly-deadline project.
-
-Where LocalStack becomes useful: **V6**, to test the asynchronous import (S3 `ObjectCreated` → Lambda → SQS dead-letter queue) without deploying, and **V5**, to dry-run SAM templates for S3/SQS/Lambda resources. Those services are in LocalStack's free tier.
+- ส่วนที่ต้องทดสอบบน AWS จริงคือ Cognito Hosted UI, JWT authorizer ของ API Gateway, RDS แบบ private และ CloudFormation กับ LabRole
+  - การ emulate Cognito และ RDS เป็น feature เสียเงินของ LocalStack
+  - การ emulate ไม่ได้พิสูจน์ว่าระบบจริงตั้งค่าถูก
+- ส่วนที่ทดสอบบนเครื่องได้ (handler, SQL, migration, การตรวจสิทธิ์, frontend) ครอบคลุมดีกว่าด้วย handler จริง + PostgreSQL จริงข้างบน โดยไม่ต้องเรียน emulator เพิ่ม
+- template ของ SAM ตรวจได้ด้วย `cfn-lint` และ unit test (`routes-parity.test.ts`) ทั้งบนเครื่องและใน CI
+- โครงการทำคนเดียวและมีกำหนดส่งทุกสัปดาห์ เวลาที่ใช้เรียนและแก้ปัญหา LocalStack มากกว่าเครดิตที่ประหยัดได้
