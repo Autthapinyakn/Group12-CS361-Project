@@ -31,6 +31,10 @@ Parameters:
   ThrottleBurst:
     Type: Number
     Default: 40
+  CacheTtlSeconds:
+    Type: Number
+    Default: 300
+    Description: Lambda reference-data cache and public Cache-Control max-age (0 = off, V6 baseline).
   Nonce:
     Type: String
     Default: '0'
@@ -172,12 +176,13 @@ Resources:
       Handler: functions/api.handler
       Role: !Sub 'arn:aws:iam::${AWS::AccountId}:role/LabRole'
       MemorySize: !Ref MemorySize
-      Timeout: 15
+      Timeout: 25   # below API Gateway's 30 s; a 250-student registrar import is the slowest request
       LoggingConfig:
         LogGroup: !Ref ApiLogGroup
       Environment:
         Variables:
           ALLOWED_ORIGINS: !Sub 'https://${SiteBucket.RegionalDomainName},http://localhost:3001'
+          CACHE_TTL_SECONDS: !Ref CacheTtlSeconds
       Events:
         # Route list must match `routes` in backend/src/functions/api.ts (test/routes-parity.test.ts).
         # Public routes opt out of the default JWT authorizer.

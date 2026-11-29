@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import { invalidate } from '../lib/cache';
 import { withTransaction, type Actor } from '../lib/db';
 import { badRequest, conflict, notFound } from '../lib/errors';
 import { resolveCurriculumId } from './postgresCourseProvider';
@@ -25,6 +26,13 @@ export interface CourseFields {
   version: number; // the version the editor loaded; a mismatch means someone else saved first
 }
 
+/** Curriculum writes drop this environment's reference-data cache so the editor reads its own change. */
+async function writeTransaction<T>(actor: Actor, fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const result = await withTransaction(actor, fn);
+  invalidate();
+  return result;
+}
+
 async function curriculumOrThrow(idOrCode: string): Promise<string> {
   const id = await resolveCurriculumId(idOrCode);
   if (!id) throw notFound('curriculum_not_found');
@@ -43,7 +51,7 @@ export async function addEntry(
   actor: Actor,
 ) {
   const curriculumId = await curriculumOrThrow(idOrCode);
-  return withTransaction(actor, async (client) => {
+  return writeTransaction(actor, async (client) => {
     let courseId = await courseIdByCode(client, input.courseCode);
     if (!courseId) {
       if (!input.newCourse) throw badRequest('course_not_found', 'Course code not in the catalogue; provide name and credits to create it');
@@ -79,7 +87,7 @@ export async function updateEntry(
   actor: Actor,
 ) {
   const curriculumId = await curriculumOrThrow(idOrCode);
-  return withTransaction(actor, async (client) => {
+  return writeTransaction(actor, async (client) => {
     let entry;
     try {
       entry = await client.query(
@@ -118,7 +126,7 @@ export async function updateEntry(
 
 export async function deleteEntry(idOrCode: string, key: EntryKey & { version: number }, actor: Actor) {
   const curriculumId = await curriculumOrThrow(idOrCode);
-  return withTransaction(actor, async (client) => {
+  return writeTransaction(actor, async (client) => {
     const res = await client.query(
       `DELETE FROM curriculum_courses
        WHERE curriculum_id = $1 AND course_id = $2 AND year = $3 AND semester = $4 AND plan = $5 AND version = $6`,

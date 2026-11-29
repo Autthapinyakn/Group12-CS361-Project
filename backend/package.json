@@ -22,6 +22,7 @@
     "@types/aws-lambda": "^8.10.164",
     "@types/node": "^22.20.5",
     "@types/pg": "^8.23.1",
+    "esbuild": "0.25.12",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
