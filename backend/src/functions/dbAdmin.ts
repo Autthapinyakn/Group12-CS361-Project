@@ -4,14 +4,16 @@
  * (weekly retention purge). It has no API Gateway route, so only callers with AWS credentials for
  * this account can run it.
  *
- * Event: { "command": "status" | "migrate" | "baseline" | "seed-sample" | "purge-usage", ... }
+ * Event: { "command": "status" | "migrate" | "baseline" | "seed-sample" | "purge-usage"
+ *                    | "set-app-password" | "verify-app-role" | "drill-markers", ... }
  *   baseline:    { "upTo": 5 }   mark migrations 1..upTo as applied without running them
  *   purge-usage: { "days": 180 } delete usage events older than N days (default 180)
  * A scheduled EventBridge event has no "command"; it is treated as purge-usage.
  */
 import { readFileSync } from 'fs';
 import path from 'path';
-import { query, withClient } from '../lib/db';
+import { Client } from 'pg';
+import { query, sslConfig, withClient } from '../lib/db';
 import { baseline, loadMigrations, migrate, status } from '../lib/migrate';
 import { importBatch } from '../providers/registrarProvider';
 
@@ -30,6 +32,56 @@ async function purgeUsage(days: number) {
   if (!rows[0].t) return { deleted: 0, note: 'usage_events does not exist yet' };
   const res = await query('DELETE FROM usage_events WHERE occurred_at < now() - make_interval(days => $1)', [days]);
   return { deleted: res.rowCount ?? 0, olderThanDays: days };
+}
+
+/** Give the app_api role (migration 0007) LOGIN and the password from its Secrets Manager secret. */
+async function setAppPassword() {
+  const password = process.env.APP_DB_PASSWORD ?? '';
+  if (!password) return { skipped: true, note: 'APP_DB_PASSWORD not set (template without AppDbSecretArn)' };
+  if (!/^[A-Za-z0-9]{16,}$/.test(password)) throw new Error('unexpected app password format');
+  await query(`ALTER ROLE app_api WITH LOGIN PASSWORD '${password}'`); // alphanumeric only, checked above
+  return { role: 'app_api', login: true };
+}
+
+/**
+ * Evidence for least privilege (E26): connect as app_api and confirm that reads and normal writes
+ * work, while schema changes, migration-history edits and audit-log edits are refused.
+ */
+async function verifyAppRole() {
+  const password = process.env.APP_DB_PASSWORD ?? '';
+  if (!password) throw new Error('APP_DB_PASSWORD not set');
+  const url = new URL(process.env.DATABASE_URL ?? '');
+  url.username = 'app_api';
+  url.password = password;
+  const client = new Client({ connectionString: url.toString(), ssl: sslConfig(), statement_timeout: 5000 });
+  await client.connect();
+  const attempt = async (label: string, sql: string, expectAllowed: boolean) => {
+    await client.query('BEGIN');
+    try {
+      await client.query(sql);
+      return { check: label, expected: expectAllowed ? 'allowed' : 'denied', got: 'allowed', pass: expectAllowed };
+    } catch (err) {
+      return { check: label, expected: expectAllowed ? 'allowed' : 'denied', got: `denied: ${(err as Error).message}`, pass: !expectAllowed };
+    } finally {
+      await client.query('ROLLBACK'); // nothing is ever kept
+    }
+  };
+  try {
+    const who = await client.query('SELECT current_user AS u');
+    const checks = [
+      await attempt('read curricula', 'SELECT count(*) FROM curricula', true),
+      await attempt('write usage event', "INSERT INTO usage_events (event_type) VALUES ('catalog_view')", true),
+      await attempt('create table', 'CREATE TABLE app_api_probe (id int)', false),
+      await attempt('drop table', 'DROP TABLE usage_events', false),
+      await attempt('alter table', 'ALTER TABLE courses ADD COLUMN probe int', false),
+      await attempt('update audit log', 'UPDATE curriculum_edit_log SET summary = summary WHERE false', false),
+      await attempt('delete audit log', 'DELETE FROM curriculum_edit_log WHERE false', false),
+      await attempt('edit migration history', 'DELETE FROM schema_migrations WHERE false', false),
+    ];
+    return { connectedAs: who.rows[0].u, allPassed: checks.every((c) => c.pass), checks };
+  } finally {
+    await client.end();
+  }
 }
 
 async function run(event: AdminEvent) {
@@ -67,6 +119,17 @@ async function run(event: AdminEvent) {
     }
     case 'purge-usage':
       return purgeUsage(Number.isInteger(event.days) ? (event.days as number) : 180);
+    case 'set-app-password':
+      return setAppPassword();
+    case 'verify-app-role':
+      return verifyAppRole();
+    case 'drill-markers': {
+      // Restore drill (scripts/restore-drill.sh): which marker questions survived the restore.
+      const { rows } = await query(
+        "SELECT question_text, created_at FROM questions WHERE question_text LIKE 'restore-drill marker%' ORDER BY created_at",
+      );
+      return { markers: rows.map((r) => ({ text: r.question_text, createdAt: new Date(r.created_at).toISOString() })) };
+    }
     default:
       throw new Error(`Unknown command: ${String(command)}`);
   }

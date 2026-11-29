@@ -69,6 +69,18 @@ Resources:
         PasswordLength: 32
         ExcludePunctuation: true
 
+  # Password of the least-privilege app_api role used by the api Lambda (V7). The role and its
+  # grants come from migration 0007; db-admin set-app-password applies this password.
+  AppDbSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: CS361 app_api database role
+      GenerateSecretString:
+        SecretStringTemplate: '{"username": "app_api"}'
+        GenerateStringKey: password
+        PasswordLength: 32
+        ExcludePunctuation: true
+
   Database:
     Type: AWS::RDS::DBInstance
     DeletionPolicy: Snapshot
@@ -103,6 +115,8 @@ Outputs:
     Value: !Ref Database
   DbSecretArn:
     Value: !Ref DbSecret
+  AppDbSecretArn:
+    Value: !Ref AppDbSecret
   LambdaSecurityGroupId:
     Value: !Ref LambdaSecurityGroup
   SubnetIds:

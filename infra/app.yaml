@@ -11,6 +11,10 @@ Parameters:
     Type: String
   DbSecretArn:
     Type: String
+  AppDbSecretArn:
+    Type: String
+    Default: ''
+    Description: Secret of the app_api role (V7). Empty = the api function uses the master user.
   DbInstanceId:
     Type: String
   LambdaSecurityGroupId:
@@ -42,6 +46,7 @@ Parameters:
 
 Conditions:
   HasAlertEmail: !Not [!Equals [!Ref AlertEmail, '']]
+  HasAppRole: !Not [!Equals [!Ref AppDbSecretArn, '']]
 
 Globals:
   Function:
@@ -183,6 +188,11 @@ Resources:
         Variables:
           ALLOWED_ORIGINS: !Sub 'https://${SiteBucket.RegionalDomainName},http://localhost:3001'
           CACHE_TTL_SECONDS: !Ref CacheTtlSeconds
+          # Least privilege (V7): the API connects as app_api, not as the master user.
+          DATABASE_URL: !If
+            - HasAppRole
+            - !Sub 'postgres://app_api:{{resolve:secretsmanager:${AppDbSecretArn}:SecretString:password}}@${DbEndpoint}:5432/cs361'
+            - !Sub 'postgres://{{resolve:secretsmanager:${DbSecretArn}:SecretString:username}}:{{resolve:secretsmanager:${DbSecretArn}:SecretString:password}}@${DbEndpoint}:5432/cs361'
       Events:
         # Route list must match `routes` in backend/src/functions/api.ts (test/routes-parity.test.ts).
         # Public routes opt out of the default JWT authorizer.
@@ -205,6 +215,7 @@ Resources:
         EntryUpdate: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: '/curriculum/{curriculumId}/entries', Method: PUT } }
         EntryDelete: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: '/curriculum/{curriculumId}/entries', Method: DELETE } }
         AuditChanges: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /audit/curriculum-changes, Method: GET } }
+        StatsSummary: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /stats/summary, Method: GET } }
 
   DbAdminFunction:
     Type: AWS::Serverless::Function
@@ -220,6 +231,18 @@ Resources:
       Environment:
         Variables:
           DB_STATEMENT_TIMEOUT_MS: '120000'
+          APP_DB_PASSWORD: !If
+            - HasAppRole
+            - !Sub '{{resolve:secretsmanager:${AppDbSecretArn}:SecretString:password}}'
+            - ''
+      Events:
+        # FR9 retention: weekly purge of usage events older than 180 days. A plain EventBridge rule
+        # (SAM Schedule), not EventBridge Scheduler, which would need its own IAM role.
+        WeeklyPurge:
+          Type: Schedule
+          Properties:
+            Schedule: rate(7 days)
+            Input: '{"command": "purge-usage", "days": 180}'
 
   # ---------------------------------------------------------------- HTTP API
   HttpApi:
