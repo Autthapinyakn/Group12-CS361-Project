@@ -1,3 +1,4 @@
+import { cached } from '../lib/cache';
 import { query } from '../lib/db';
 import type {
   CourseDataProvider,
@@ -15,14 +16,22 @@ const COURSE_COLUMNS = `c.id, c.code, c.name_th, c.name_en, c.description,
   c.credits, c.category, c.course_type, c.version`;
 
 /** Accepts a curriculum UUID or code; returns the UUID or null. */
-export async function resolveCurriculumId(idOrCode: string): Promise<string | null> {
+export function resolveCurriculumId(idOrCode: string): Promise<string | null> {
+  return cached(`curriculumId:${idOrCode}`, () => resolveCurriculumIdFromDb(idOrCode));
+}
+
+async function resolveCurriculumIdFromDb(idOrCode: string): Promise<string | null> {
   const sql = UUID_RE.test(idOrCode) ? 'SELECT id FROM curricula WHERE id = $1' : 'SELECT id FROM curricula WHERE code = $1';
   const { rows } = await query(sql, [idOrCode]);
   return rows.length > 0 ? rows[0].id : null;
 }
 
 export class PostgresCourseProvider implements CourseDataProvider {
-  async getCourses(): Promise<Course[]> {
+  getCourses(): Promise<Course[]> {
+    return cached('courses', () => this.getCoursesFromDb());
+  }
+
+  private async getCoursesFromDb(): Promise<Course[]> {
     const { rows } = await query(`SELECT ${COURSE_COLUMNS} FROM courses c ORDER BY c.code`);
     return this.withPrerequisites(rows);
   }
@@ -34,7 +43,11 @@ export class PostgresCourseProvider implements CourseDataProvider {
     return (await this.withPrerequisites(rows))[0];
   }
 
-  async getCurricula(): Promise<Curriculum[]> {
+  getCurricula(): Promise<Curriculum[]> {
+    return cached('curricula', () => this.getCurriculaFromDb());
+  }
+
+  private async getCurriculaFromDb(): Promise<Curriculum[]> {
     const { rows } = await query(
       `SELECT cu.id, cu.code, cu.name, cu.degree_level, cu.year,
               COALESCE(array_agg(DISTINCT cc.plan) FILTER (WHERE cc.plan IS NOT NULL), '{}') AS plans
@@ -51,7 +64,11 @@ export class PostgresCourseProvider implements CourseDataProvider {
     }));
   }
 
-  async getCurriculum(idOrCode: string): Promise<CurriculumCourseEntry[] | null> {
+  getCurriculum(idOrCode: string): Promise<CurriculumCourseEntry[] | null> {
+    return cached(`curriculum:${idOrCode}`, () => this.getCurriculumFromDb(idOrCode));
+  }
+
+  private async getCurriculumFromDb(idOrCode: string): Promise<CurriculumCourseEntry[] | null> {
     const curriculumId = await resolveCurriculumId(idOrCode);
     if (!curriculumId) return null;
 
@@ -76,7 +93,11 @@ export class PostgresCourseProvider implements CourseDataProvider {
     }));
   }
 
-  async getCurriculumElectives(idOrCode: string): Promise<CurriculumElectiveEntry[] | null> {
+  getCurriculumElectives(idOrCode: string): Promise<CurriculumElectiveEntry[] | null> {
+    return cached(`electives:${idOrCode}`, () => this.getCurriculumElectivesFromDb(idOrCode));
+  }
+
+  private async getCurriculumElectivesFromDb(idOrCode: string): Promise<CurriculumElectiveEntry[] | null> {
     const curriculumId = await resolveCurriculumId(idOrCode);
     if (!curriculumId) return null;
 

@@ -1,0 +1,10 @@
+# Application request log (one JSON line per request, written by backend/src/functions/api.ts):
+# where the time goes per route - total handler time vs database time, queries and cache hits.
+# Log group: /aws/lambda/g12-app-api   (lines starting with # are stripped by scripts/perf-run.sh)
+filter level = "info" and ispresent(route)
+| stats count(*) as requests,
+        avg(ms) as avgMs, pct(ms, 50) as p50Ms, pct(ms, 95) as p95Ms,
+        avg(dbMs) as avgDbMs, avg(connectMs) as avgConnectMs,
+        avg(queries) as avgQueries, avg(cacheHits) as avgCacheHits
+  by route
+| sort requests desc

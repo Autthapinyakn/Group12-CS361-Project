@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://*.execute-api.us-east-1.amazonaws.com https://*.auth.us-east-1.amazoncognito.com; base-uri 'self'; object-src 'none'; form-action 'self'" />
+  <title>สถิติการใช้งาน | Computer Science TU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="main" class="page">
+    <div class="container stack">
+      <div class="page-head">
+        <span class="eyebrow">Usage statistics</span>
+        <h1>สถิติการใช้งานระบบ</h1>
+        <p>สรุปการใช้งานสำหรับผู้ดูแลหลักสูตรและเจ้าหน้าที่ ระบบบันทึกเฉพาะประเภทการใช้งานและบทบาทผู้ใช้ ไม่บันทึกตัวตน อีเมล หรือรหัสนักศึกษา และลบข้อมูลที่เก่ากว่า 180 วันโดยอัตโนมัติ</p>
+      </div>
+
+      <div class="chips" id="range" role="group" aria-label="ช่วงเวลา"></div>
+      <div id="status" hidden></div>
+
+      <section aria-labelledby="totals-title">
+        <div class="section-title"><h2 id="totals-title">ภาพรวม</h2><div class="row"><span class="small muted" id="generated"></span></div></div>
+        <div class="stat-grid" id="totals"></div>
+      </section>
+
+      <div class="card-grid">
+        <section class="card stack" aria-labelledby="day-title">
+          <div class="section-title"><h3 id="day-title">การใช้งานรายวัน</h3></div>
+          <ul class="bar-list" id="by-day"></ul>
+        </section>
+        <section class="card stack" aria-labelledby="role-title">
+          <div class="section-title"><h3 id="role-title">ตามบทบาทผู้ใช้</h3></div>
+          <ul class="bar-list" id="by-role"></ul>
+        </section>
+        <section class="card stack" aria-labelledby="verdict-title">
+          <div class="section-title"><h3 id="verdict-title">ผลการตรวจสอบการสำเร็จการศึกษา</h3></div>
+          <ul class="bar-list" id="verdicts"></ul>
+        </section>
+        <section class="card stack" aria-labelledby="curriculum-title">
+          <div class="section-title"><h3 id="curriculum-title">หลักสูตรที่ถูกเปิดดู</h3></div>
+          <ul class="bar-list" id="curricula"></ul>
+        </section>
+      </div>
+
+      <section class="card stack" aria-labelledby="query-title">
+        <div class="section-title"><h2 id="query-title">คำค้นยอดนิยมในหน้าถามคำถาม</h2></div>
+        <p class="small muted">ใช้ปรับปรุงคำถามที่พบบ่อย (FAQ) ตัวเลขยาวที่ดูเหมือนรหัสนักศึกษาถูกปิดเป็น #</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th scope="col">#</th><th scope="col">คำค้น</th><th scope="col" class="num">จำนวนครั้ง</th></tr></thead>
+            <tbody id="queries"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div id="freshness"></div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script type="module" src="pages/stats.js"></script>
+</body>
+</html>

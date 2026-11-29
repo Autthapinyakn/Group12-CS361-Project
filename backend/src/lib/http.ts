@@ -13,7 +13,9 @@ function allowedOrigin(event: ApiEvent): string | undefined {
   return allowed.includes(origin) ? origin : undefined;
 }
 
-export function json(event: ApiEvent, statusCode: number, body: unknown, options: { private?: boolean } = {}): ApiResult {
+export function json(
+  event: ApiEvent, statusCode: number, body: unknown, options: { private?: boolean; publicMaxAge?: number } = {},
+): ApiResult {
   const headers: Record<string, string> = { 'Content-Type': 'application/json; charset=utf-8' };
   const origin = allowedOrigin(event);
   if (origin) {
@@ -22,6 +24,8 @@ export function json(event: ApiEvent, statusCode: number, body: unknown, options
   }
   // Personal data (graduation results, admin views) must never be stored by browsers or proxies.
   if (options.private) headers['Cache-Control'] = 'no-store';
+  // Public reference data (catalogue, plans, requirements) may be reused by the browser (V6).
+  else if (options.publicMaxAge && statusCode === 200) headers['Cache-Control'] = `public, max-age=${options.publicMaxAge}`;
   return { statusCode, headers, body: JSON.stringify(body) };
 }
 

@@ -1,0 +1,123 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  CS361 Group 12 - data stack (g12-data). Private RDS PostgreSQL, its generated master secret,
+  and the security groups shared with the app stack. Stateful and slow to create (~15 min), so it
+  is kept apart from the app stack, which is deployed often. No IAM resources: AWS Academy Learner
+  Lab only allows the pre-created LabRole.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: Default VPC (scripts/deploy.sh looks it up).
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: At least two subnets in different AZs of the default VPC.
+  EngineVersion:
+    Type: String
+    Description: Pinned PostgreSQL version (deploy.sh records the latest 16.x from describe-db-engine-versions).
+    AllowedPattern: '^16\.[0-9]+$'
+  DbInstanceClass:
+    Type: String
+    Default: db.t4g.micro
+    AllowedValues: [db.t4g.micro, db.t3.micro, db.t4g.small]
+  SnapshotIdentifier:
+    Type: String
+    Default: ''
+    Description: >-
+      Restore drill only. Setting it replaces the instance with one restored from this snapshot.
+      Once set, keep passing the same value: clearing it replaces the database with an empty one.
+
+Conditions:
+  IsRestore: !Not [!Equals [!Ref SnapshotIdentifier, '']]
+
+Resources:
+  LambdaSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CS361 Lambda functions (api, db-admin); outbound only
+      VpcId: !Ref VpcId
+      Tags: [{ Key: Name, Value: !Sub '${AWS::StackName}-lambda' }]
+
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CS361 RDS; PostgreSQL from the Lambda security group only
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref LambdaSecurityGroup
+      Tags: [{ Key: Name, Value: !Sub '${AWS::StackName}-db' }]
+
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: CS361 database subnets (default VPC)
+      SubnetIds: !Ref SubnetIds
+
+  # Generated password, never typed or stored in the repository. No Name: a deleted secret's name
+  # stays reserved for days and would block a rebuild. URL-safe characters only (it is placed in
+  # DATABASE_URL).
+  DbSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: CS361 RDS master credentials
+      GenerateSecretString:
+        SecretStringTemplate: '{"username": "cs361admin"}'
+        GenerateStringKey: password
+        PasswordLength: 32
+        ExcludePunctuation: true
+
+  # Password of the least-privilege app_api role used by the api Lambda (V7). The role and its
+  # grants come from migration 0007; db-admin set-app-password applies this password.
+  AppDbSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: CS361 app_api database role
+      GenerateSecretString:
+        SecretStringTemplate: '{"username": "app_api"}'
+        GenerateStringKey: password
+        PasswordLength: 32
+        ExcludePunctuation: true
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      EngineVersion: !Ref EngineVersion
+      DBInstanceClass: !Ref DbInstanceClass
+      AllocatedStorage: '20'
+      StorageType: gp3
+      StorageEncrypted: true
+      MultiAZ: false
+      PubliclyAccessible: false
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VPCSecurityGroups: [!Ref DbSecurityGroup]
+      BackupRetentionPeriod: 7
+      CopyTagsToSnapshot: true
+      AutoMinorVersionUpgrade: false
+      EnablePerformanceInsights: false
+      MonitoringInterval: 0
+      DeletionProtection: false
+      DBSnapshotIdentifier: !If [IsRestore, !Ref SnapshotIdentifier, !Ref AWS::NoValue]
+      DBName: !If [IsRestore, !Ref AWS::NoValue, cs361]
+      MasterUsername: !If [IsRestore, !Ref AWS::NoValue, !Sub '{{resolve:secretsmanager:${DbSecret}:SecretString:username}}']
+      MasterUserPassword: !If [IsRestore, !Ref AWS::NoValue, !Sub '{{resolve:secretsmanager:${DbSecret}:SecretString:password}}']
+      Tags: [{ Key: Project, Value: cs361-group12 }]
+
+Outputs:
+  DbEndpoint:
+    Value: !GetAtt Database.Endpoint.Address
+  DbInstanceId:
+    Value: !Ref Database
+  DbSecretArn:
+    Value: !Ref DbSecret
+  AppDbSecretArn:
+    Value: !Ref AppDbSecret
+  LambdaSecurityGroupId:
+    Value: !Ref LambdaSecurityGroup
+  SubnetIds:
+    Value: !Join [',', !Ref SubnetIds]

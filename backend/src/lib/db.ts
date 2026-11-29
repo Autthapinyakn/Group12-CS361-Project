@@ -6,13 +6,26 @@ import path from 'path';
  * TLS is verified against the AWS RDS CA bundle (shipped in dist/certs). Set DB_SSL=disable only
  * for the local Docker database. Do not put sslmode in DATABASE_URL: it overrides this object.
  */
-function sslConfig() {
+export function sslConfig() {
   if (process.env.DB_SSL === 'disable') return false;
   const caPath = process.env.DB_CA_PATH ?? path.join(__dirname, '..', 'certs', 'rds-global-bundle.pem');
   return { ca: readFileSync(caPath, 'utf8') };
 }
 
 let pool: Pool | null = null;
+
+/**
+ * Per-request database counters, logged with every API request (V6 measurements). A Lambda
+ * execution environment handles one request at a time, so module-level counters are safe;
+ * the handler calls resetDbStats() at the start of each request.
+ */
+const stats = { queries: 0, dbMs: 0, connectMs: 0 };
+export function resetDbStats() {
+  stats.queries = 0;
+  stats.dbMs = 0;
+  stats.connectMs = 0;
+}
+export const dbStats = () => ({ queries: stats.queries, dbMs: Math.round(stats.dbMs), connectMs: Math.round(stats.connectMs) });
 
 function getPool(): Pool {
   if (!pool) {
@@ -24,15 +37,58 @@ function getPool(): Pool {
       max: Number(process.env.DB_POOL_MAX ?? 1),
       connectionTimeoutMillis: 5000,
       idleTimeoutMillis: 30000,
-      statement_timeout: 8000,
+      statement_timeout: Number(process.env.DB_STATEMENT_TIMEOUT_MS ?? 8000),
     });
     pool.on('error', (err) => console.error(JSON.stringify({ level: 'error', msg: 'idle client error', error: err.message })));
   }
   return pool;
 }
 
+const instrumented = new WeakSet<PoolClient>();
+
+/** Count and time every promise-style query made through a checked-out client. */
+function instrument(client: PoolClient): PoolClient {
+  if (instrumented.has(client)) return client;
+  const original = client.query.bind(client) as (...args: unknown[]) => unknown;
+  (client as unknown as { query: (...args: unknown[]) => unknown }).query = (...args: unknown[]) => {
+    const started = performance.now();
+    stats.queries++;
+    const result = original(...args);
+    if (result && typeof (result as Promise<unknown>).finally === 'function') {
+      return (result as Promise<unknown>).finally(() => {
+        stats.dbMs += performance.now() - started;
+      });
+    }
+    return result;
+  };
+  instrumented.add(client);
+  return client;
+}
+
+async function connect(): Promise<PoolClient> {
+  const started = performance.now();
+  const client = await getPool().connect();
+  stats.connectMs += performance.now() - started;
+  return instrument(client);
+}
+
 export async function query<T extends QueryResultRow = any>(text: string, params: unknown[] = []) {
-  return getPool().query<T>(text, params);
+  const client = await connect();
+  try {
+    return await client.query<T>(text, params);
+  } finally {
+    client.release();
+  }
+}
+
+/** Run fn with one dedicated client (no transaction), e.g. the migration runner. */
+export async function withClient<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client = await connect();
+  try {
+    return await fn(client);
+  } finally {
+    client.release();
+  }
 }
 
 export interface Actor {
@@ -42,10 +98,10 @@ export interface Actor {
 
 /**
  * Runs fn in a transaction. The actor is stored in transaction-local settings that the audit
- * triggers read (see db/migration_v4.sql), so every change is attributed to the signed-in user.
+ * triggers read (see db/migrations/0003_migration_v4.sql), so every change is attributed to the signed-in user.
  */
 export async function withTransaction<T>(actor: Actor | null, fn: (client: PoolClient) => Promise<T>): Promise<T> {
-  const client = await getPool().connect();
+  const client = await connect();
   try {
     await client.query('BEGIN');
     if (actor) {

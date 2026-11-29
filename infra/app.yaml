@@ -1,0 +1,384 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  CS361 Group 12 - app stack (g12-app). Static site bucket, Cognito, the api and db-admin Lambdas,
+  HTTP API with a Cognito JWT authorizer, and alarms. Every function uses the pre-created LabRole;
+  the template creates no IAM resources (no Policies, DeploymentPreference or ScheduleV2, which
+  would make SAM generate roles that Learner Lab forbids).
+
+Parameters:
+  DbEndpoint:
+    Type: String
+  DbSecretArn:
+    Type: String
+  AppDbSecretArn:
+    Type: String
+    Default: ''
+    Description: Secret of the app_api role (V7). Empty = the api function uses the master user.
+  DbInstanceId:
+    Type: String
+  LambdaSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+  AlertEmail:
+    Type: String
+    Default: ''
+    Description: Email that receives alarm notifications (confirm the SNS subscription mail).
+  MemorySize:
+    Type: Number
+    Default: 512
+    AllowedValues: [256, 512, 1024, 1769]
+  ThrottleRate:
+    Type: Number
+    Default: 20
+  ThrottleBurst:
+    Type: Number
+    Default: 40
+  CacheTtlSeconds:
+    Type: Number
+    Default: 300
+    Description: Lambda reference-data cache and public Cache-Control max-age (0 = off, V6 baseline).
+  Nonce:
+    Type: String
+    Default: '0'
+    Description: Changing it forces new execution environments (cold-start measurements in V6).
+
+Conditions:
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, '']]
+  HasAppRole: !Not [!Equals [!Ref AppDbSecretArn, '']]
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [x86_64]
+    VpcConfig:
+      SecurityGroupIds: [!Ref LambdaSecurityGroupId]
+      SubnetIds: !Ref SubnetIds
+    Environment:
+      Variables:
+        # The password is resolved by CloudFormation at deploy time; it is never in the repository,
+        # but it is visible to anyone who can read the function configuration (ADR-V5-4).
+        DATABASE_URL: !Sub 'postgres://{{resolve:secretsmanager:${DbSecretArn}:SecretString:username}}:{{resolve:secretsmanager:${DbSecretArn}:SecretString:password}}@${DbEndpoint}:5432/cs361'
+        DB_CA_PATH: /var/task/certs/rds-global-bundle.pem
+        NONCE: !Ref Nonce
+
+Resources:
+  # ---------------------------------------------------------------- static site (S3 REST endpoint, HTTPS)
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: PublicReadSite
+            Effect: Allow
+            Principal: '*'
+            Action: s3:GetObject
+            Resource: !Sub '${SiteBucket.Arn}/*'
+
+  # ---------------------------------------------------------------- identity
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      MfaConfiguration: 'OFF'
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      AccountRecoverySetting:
+        RecoveryMechanisms: [{ Name: verified_email, Priority: 1 }]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId: !Ref UserPool
+      Domain: !Sub 'g12-cs361-${AWS::AccountId}'
+      ManagedLoginVersion: 1
+
+  StudentGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { UserPoolId: !Ref UserPool, GroupName: student }
+  InstructorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { UserPoolId: !Ref UserPool, GroupName: instructor }
+  StaffGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { UserPoolId: !Ref UserPool, GroupName: staff }
+  CoordinatorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { UserPoolId: !Ref UserPool, GroupName: coordinator }
+
+  # Browser client: Hosted UI, authorization code + PKCE, no secret.
+  WebClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email, profile]
+      SupportedIdentityProviders: [COGNITO]
+      CallbackURLs:
+        - !Sub 'https://${SiteBucket.RegionalDomainName}/login.html'
+      LogoutURLs:
+        - !Sub 'https://${SiteBucket.RegionalDomainName}/login.html'
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+
+  # Load-test client (V6): scripts/get-token.sh gets ID tokens with admin credentials from
+  # CloudShell. Kept separate so password sign-in is never enabled on the public browser client.
+  PerfClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_ADMIN_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+
+  # ---------------------------------------------------------------- functions
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-api'
+      RetentionInDays: 14
+
+  DbAdminLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-db-admin'
+      RetentionInDays: 14
+
+  ApiAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/apigateway/${AWS::StackName}'
+      RetentionInDays: 14
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: CS361 API - router, role checks, graduation audit, registrar import
+      CodeUri: ../backend/lambda.zip
+      Handler: functions/api.handler
+      Role: !Sub 'arn:aws:iam::${AWS::AccountId}:role/LabRole'
+      MemorySize: !Ref MemorySize
+      Timeout: 25   # below API Gateway's 30 s; a 250-student registrar import is the slowest request
+      LoggingConfig:
+        LogGroup: !Ref ApiLogGroup
+      Environment:
+        Variables:
+          ALLOWED_ORIGINS: !Sub 'https://${SiteBucket.RegionalDomainName},http://localhost:3001'
+          CACHE_TTL_SECONDS: !Ref CacheTtlSeconds
+          # Least privilege (V7): the API connects as app_api, not as the master user.
+          DATABASE_URL: !If
+            - HasAppRole
+            - !Sub 'postgres://app_api:{{resolve:secretsmanager:${AppDbSecretArn}:SecretString:password}}@${DbEndpoint}:5432/cs361'
+            - !Sub 'postgres://{{resolve:secretsmanager:${DbSecretArn}:SecretString:username}}:{{resolve:secretsmanager:${DbSecretArn}:SecretString:password}}@${DbEndpoint}:5432/cs361'
+      Events:
+        # Route list must match `routes` in backend/src/functions/api.ts (test/routes-parity.test.ts).
+        # Public routes opt out of the default JWT authorizer.
+        Health: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /health, Method: GET, Auth: { Authorizer: NONE } } }
+        Courses: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /courses, Method: GET, Auth: { Authorizer: NONE } } }
+        Course: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: '/courses/{id}', Method: GET, Auth: { Authorizer: NONE } } }
+        Curricula: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /curricula, Method: GET, Auth: { Authorizer: NONE } } }
+        Curriculum: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: '/curriculum/{curriculumId}', Method: GET, Auth: { Authorizer: NONE } } }
+        Electives: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: '/curriculum/{curriculumId}/electives', Method: GET, Auth: { Authorizer: NONE } } }
+        Requirements: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: '/curriculum/{curriculumId}/requirements', Method: GET, Auth: { Authorizer: NONE } } }
+        QaSearch: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /qa/search, Method: GET, Auth: { Authorizer: NONE } } }
+        QaQuestion: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /qa/questions, Method: POST, Auth: { Authorizer: NONE } } }
+        Me: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /me, Method: GET } }
+        GraduationMe: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /graduation/me, Method: GET } }
+        GraduationStudents: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /graduation/students, Method: GET } }
+        GraduationStudent: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: '/graduation/students/{studentCode}', Method: GET } }
+        ImportCreate: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /registrar/imports, Method: POST } }
+        ImportList: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /registrar/imports, Method: GET } }
+        EntryCreate: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: '/curriculum/{curriculumId}/entries', Method: POST } }
+        EntryUpdate: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: '/curriculum/{curriculumId}/entries', Method: PUT } }
+        EntryDelete: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: '/curriculum/{curriculumId}/entries', Method: DELETE } }
+        AuditChanges: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /audit/curriculum-changes, Method: GET } }
+        StatsSummary: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Path: /stats/summary, Method: GET } }
+
+  DbAdminFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: CS361 db-admin - migrations, status, sample seed (no API route)
+      CodeUri: ../backend/lambda.zip
+      Handler: functions/dbAdmin.handler
+      Role: !Sub 'arn:aws:iam::${AWS::AccountId}:role/LabRole'
+      MemorySize: 512
+      Timeout: 300
+      LoggingConfig:
+        LogGroup: !Ref DbAdminLogGroup
+      Environment:
+        Variables:
+          DB_STATEMENT_TIMEOUT_MS: '120000'
+          APP_DB_PASSWORD: !If
+            - HasAppRole
+            - !Sub '{{resolve:secretsmanager:${AppDbSecretArn}:SecretString:password}}'
+            - ''
+      Events:
+        # FR9 retention: weekly purge of usage events older than 180 days. A plain EventBridge rule
+        # (SAM Schedule), not EventBridge Scheduler, which would need its own IAM role.
+        WeeklyPurge:
+          Type: Schedule
+          Properties:
+            Schedule: rate(7 days)
+            Input: '{"command": "purge-usage", "days": 180}'
+
+  # ---------------------------------------------------------------- HTTP API
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}'
+              audience: [!Ref WebClient, !Ref PerfClient]
+      CorsConfiguration:
+        AllowOrigins:
+          - !Sub 'https://${SiteBucket.RegionalDomainName}'
+          - http://localhost:3001
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, PUT, DELETE, OPTIONS]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingRateLimit: !Ref ThrottleRate
+        ThrottlingBurstLimit: !Ref ThrottleBurst
+      RouteSettings:
+        'POST /qa/questions': { ThrottlingRateLimit: 1, ThrottlingBurstLimit: 5 }
+        'POST /registrar/imports': { ThrottlingRateLimit: 1, ThrottlingBurstLimit: 2 }
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogGroup.Arn
+        Format: '{"requestId":"$context.requestId","route":"$context.routeKey","status":"$context.status","latencyMs":"$context.responseLatency","integrationMs":"$context.integrationLatency","email":"$context.authorizer.claims.email","ip":"$context.identity.sourceIp"}'
+
+  # ---------------------------------------------------------------- alarms
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription: !If
+        - HasAlertEmail
+        - [{ Protocol: email, Endpoint: !Ref AlertEmail }]
+        - !Ref AWS::NoValue
+
+  ApiErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: api Lambda errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{ Name: FunctionName, Value: !Ref ApiFunction }]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  ApiThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: api Lambda throttled (concurrency limit)
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions: [{ Name: FunctionName, Value: !Ref ApiFunction }]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: HTTP API 5xx responses
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - { Name: ApiId, Value: !Ref HttpApi }
+        - { Name: Stage, Value: $default }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  DbCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: RDS CPU above 80% for 15 minutes
+      Namespace: AWS/RDS
+      MetricName: CPUUtilization
+      Dimensions: [{ Name: DBInstanceIdentifier, Value: !Ref DbInstanceId }]
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+
+  DbStorageAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: RDS free storage below 2 GB
+      Namespace: AWS/RDS
+      MetricName: FreeStorageSpace
+      Dimensions: [{ Name: DBInstanceIdentifier, Value: !Ref DbInstanceId }]
+      Statistic: Minimum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 2000000000
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+
+Outputs:
+  SiteUrl:
+    Value: !Sub 'https://${SiteBucket.RegionalDomainName}/index.html'
+  SiteOrigin:
+    Value: !Sub 'https://${SiteBucket.RegionalDomainName}'
+  SiteBucketName:
+    Value: !Ref SiteBucket
+  ApiUrl:
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com'
+  UserPoolId:
+    Value: !Ref UserPool
+  WebClientId:
+    Value: !Ref WebClient
+  PerfClientId:
+    Value: !Ref PerfClient
+  CognitoDomain:
+    Value: !Sub 'g12-cs361-${AWS::AccountId}.auth.${AWS::Region}.amazoncognito.com'
+  ApiFunctionName:
+    Value: !Ref ApiFunction
+  DbAdminFunctionName:
+    Value: !Ref DbAdminFunction

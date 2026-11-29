@@ -1,9 +1,6 @@
 -- Migration V4: graduation verification, registrar data exchange, Q&A, audit hardening.
 -- Apply after schema_v3.sql and seed_curricula.sql. Safe to re-run: every statement is idempotent
 -- and the whole file runs in one transaction, so a failure leaves the database unchanged.
-
-BEGIN;
-
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ---------------------------------------------------------------------------
@@ -281,5 +278,3 @@ DROP TRIGGER IF EXISTS curriculum_edit_log_no_truncate ON curriculum_edit_log;
 CREATE TRIGGER curriculum_edit_log_no_truncate
   BEFORE TRUNCATE ON curriculum_edit_log
   FOR EACH STATEMENT EXECUTE FUNCTION forbid_audit_mutation();
-
-COMMIT;

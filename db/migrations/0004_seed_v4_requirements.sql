@@ -3,9 +3,6 @@
 -- sections 4.1.2, 4.3 and 7.2. Category numbering follows the registrar audit layout
 -- (document/xlsx/grad req.xlsx). cnc (B.E. 2568 programme) is not covered by that document.
 -- Re-runnable: replaces the requirement tree of the two curricula in one transaction.
-
-BEGIN;
-
 UPDATE curricula
 SET min_total_credits = 123,
     min_gpax = 2.00,
@@ -131,5 +128,3 @@ JOIN curricula cu ON cu.code IN ('applied-cs', 'cis-cs')
                  AND (t.curriculum_code IS NULL OR t.curriculum_code = cu.code)
 JOIN grad_requirement_categories g ON g.curriculum_id = cu.id AND g.code = t.category_code
 JOIN courses c ON c.code = t.course_code;
-
-COMMIT;

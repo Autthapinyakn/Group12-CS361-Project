@@ -1,0 +1,8 @@
+# Lambda platform report lines: duration, init (cold start) and memory, for the api function.
+# Log group: /aws/lambda/g12-app-api
+filter @type = "REPORT"
+| stats count(*) as invocations,
+        avg(@duration) as avgMs, pct(@duration, 50) as p50Ms, pct(@duration, 95) as p95Ms, pct(@duration, 99) as p99Ms,
+        avg(@billedDuration) as avgBilledMs,
+        count(@initDuration) as coldStarts, avg(@initDuration) as avgInitMs, max(@initDuration) as maxInitMs,
+        max(@maxMemoryUsed / 1000 / 1000) as maxMemoryMB, max(@memorySize / 1000 / 1000) as memorySizeMB

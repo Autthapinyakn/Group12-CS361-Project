@@ -1,0 +1,58 @@
+# CI only: GitHub Actions never deploys. AWS Academy Learner Lab credentials expire with every
+# 4-hour session and the lab cannot create the IAM user or OIDC role a pipeline would need, so
+# deployment runs from CloudShell (scripts/deploy.sh). See document/v5/architecture-v5.md (ADR).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: cs361
+          POSTGRES_USER: cs361
+          POSTGRES_PASSWORD: cs361-ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U cs361" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Migrations on an empty database
+        env:
+          DATABASE_URL: postgres://cs361:cs361-ci-only@localhost:5432/cs361
+        run: |
+          npm run db:migrate
+          npm run db:migrate   # second run must be a no-op
+          npm run db:status
+      - name: Lambda package
+        run: npm run package
+
+  templates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install "cfn-lint==1.61.0"
+      - name: Lint CloudFormation / SAM templates
+        run: cfn-lint infra/data.yaml infra/app.yaml --regions us-east-1

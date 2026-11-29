@@ -514,3 +514,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* course code buttons in tables (keyboard-accessible row action) */
 .tree-toggle.code { font-size: var(--fs-sm); font-family: var(--font-head); font-weight: 500; }
+
+/* ---------- usage statistics (FR9): horizontal bars, widths set through the CSSOM ---------- */
+.bar-list { list-style: none; padding: 0; display: grid; gap: var(--sp-2); }
+.bar-list li { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr 3.5rem; gap: var(--sp-3); align-items: center; font-size: var(--fs-sm); }
+.bar-list .bar { height: 0.75rem; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
+.bar-list .bar span { display: block; height: 100%; background: var(--orange); border-radius: var(--radius-pill); }
+.bar-list .bar--blue span { background: var(--blue-1); }
+.bar-list .count { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.stat-big { font-family: var(--font-head); font-size: var(--fs-2xl); font-weight: 500; line-height: 1.2; }
+@media (max-width: 640px) { .bar-list li { grid-template-columns: 6rem 1fr 3rem; } }

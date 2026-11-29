@@ -10,6 +10,10 @@ Output:
     <output-dir>/seed_curricula.sql   SQL in one transaction, safe to re-run
     <output-dir>/import_report.md     what was changed, skipped or needs checking
 
+The applied copy lives in db/migrations/0002_seed_curricula.sql (BEGIN/COMMIT removed, because the
+migration runner owns the transaction). Applied migrations must never change: to ship a new seed,
+strip BEGIN/COMMIT from the output and add it as the next numbered migration instead.
+
 Requires: pip install openpyxl
 Mapping rules live in the CONFIG section below; change curriculum/plan names there only.
 """
