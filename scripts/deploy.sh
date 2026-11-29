@@ -70,9 +70,13 @@ if [[ -z "$ENGINE" ]]; then
 fi
 [[ -n "$SNAPSHOT" ]] || SNAPSHOT=$(current_param "$DATA_STACK" SnapshotIdentifier "")
 echo "engine: postgres $ENGINE   snapshot: ${SNAPSHOT:-<none>}"
+# sam deploy rejects "Key=" with an empty value, so optional parameters are passed only when set
+# (an existing stack then keeps its previous value).
+DATA_PARAMS=(VpcId="$VPC_ID" SubnetIds="$SUBNETS" EngineVersion="$ENGINE")
+if [[ -n "$SNAPSHOT" ]]; then DATA_PARAMS+=(SnapshotIdentifier="$SNAPSHOT"); fi
 sam deploy --template-file infra/data.yaml --stack-name "$DATA_STACK" --resolve-s3 \
   --no-confirm-changeset --no-fail-on-empty-changeset \
-  --parameter-overrides VpcId="$VPC_ID" SubnetIds="$SUBNETS" EngineVersion="$ENGINE" SnapshotIdentifier="$SNAPSHOT"
+  --parameter-overrides "${DATA_PARAMS[@]}"
 DB_ENDPOINT=$(stack_output "$DATA_STACK" DbEndpoint)
 echo "database: $DB_ENDPOINT (private)"
 
@@ -82,14 +86,18 @@ step "app stack ($APP_STACK)"
 [[ -n "$CACHE_TTL" ]] || CACHE_TTL=$(current_param "$APP_STACK" CacheTtlSeconds 300)
 [[ -n "$ALERT_EMAIL" ]] || ALERT_EMAIL=$(current_param "$APP_STACK" AlertEmail "")
 echo "memory: $MEMORY MB   cache ttl: $CACHE_TTL s   nonce: $NONCE   alerts: ${ALERT_EMAIL:+set}"
+APP_PARAMS=(
+  DbEndpoint="$DB_ENDPOINT"
+  DbSecretArn="$(stack_output "$DATA_STACK" DbSecretArn)"
+  AppDbSecretArn="$(stack_output "$DATA_STACK" AppDbSecretArn)"
+  DbInstanceId="$(stack_output "$DATA_STACK" DbInstanceId)"
+  LambdaSecurityGroupId="$(stack_output "$DATA_STACK" LambdaSecurityGroupId)"
+  SubnetIds="$SUBNETS" MemorySize="$MEMORY" Nonce="$NONCE" CacheTtlSeconds="$CACHE_TTL"
+)
+if [[ -n "$ALERT_EMAIL" ]]; then APP_PARAMS+=(AlertEmail="$ALERT_EMAIL"); fi
 sam deploy --template-file infra/app.yaml --stack-name "$APP_STACK" --resolve-s3 \
   --capabilities CAPABILITY_AUTO_EXPAND --no-confirm-changeset --no-fail-on-empty-changeset \
-  --parameter-overrides \
-    DbEndpoint="$DB_ENDPOINT" \
-    DbSecretArn="$(stack_output "$DATA_STACK" DbSecretArn)"     AppDbSecretArn="$(stack_output "$DATA_STACK" AppDbSecretArn)" \
-    DbInstanceId="$(stack_output "$DATA_STACK" DbInstanceId)" \
-    LambdaSecurityGroupId="$(stack_output "$DATA_STACK" LambdaSecurityGroupId)" \
-    SubnetIds="$SUBNETS" AlertEmail="$ALERT_EMAIL" MemorySize="$MEMORY" Nonce="$NONCE" CacheTtlSeconds="$CACHE_TTL"
+  --parameter-overrides "${APP_PARAMS[@]}"
 
 API_URL=$(stack_output "$APP_STACK" ApiUrl)
 SITE_URL=$(stack_output "$APP_STACK" SiteUrl)
