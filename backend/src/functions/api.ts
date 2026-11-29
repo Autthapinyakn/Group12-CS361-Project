@@ -11,7 +11,7 @@ import {
 } from '../lib/http';
 import { HttpError, badRequest, forbidden, fromDatabaseError, notFound } from '../lib/errors';
 import { getPrincipal, primaryRole, requirePrincipal, requireRole, type Principal } from '../lib/auth';
-import { ping, type Actor } from '../lib/db';
+import { dbStats, ping, resetDbStats, type Actor } from '../lib/db';
 import { PostgresCourseProvider, UUID_RE } from '../providers/postgresCourseProvider';
 import * as graduation from '../providers/graduationProvider';
 import * as registrar from '../providers/registrarProvider';
@@ -294,8 +294,14 @@ async function dispatch(event: ApiEvent): Promise<ApiResult> {
   return match.route.handler({ event, params: match.params });
 }
 
+// True only for the first request served by this execution environment (a cold start).
+let coldStart = true;
+
 export const handler: APIGatewayProxyHandlerV2WithJWTAuthorizer = async (event) => {
   const started = Date.now();
+  const cold = coldStart;
+  coldStart = false;
+  resetDbStats();
   let result: ApiResult;
   try {
     result = await dispatch(event);
@@ -308,11 +314,14 @@ export const handler: APIGatewayProxyHandlerV2WithJWTAuthorizer = async (event) 
       result = json(event, 500, { error: 'internal_error', message: 'Unexpected server error' });
     }
   }
-  // One structured log line per request: route, status, latency (input for V6 measurements).
+  // One structured log line per request: route, status, latency and database time (V6 measurements,
+  // queried with CloudWatch Logs Insights; see perf/queries/).
   const p = getPrincipal(event);
   console.log(JSON.stringify({
-    level: 'info', method: event.requestContext?.http?.method, path: event.rawPath, status: result.statusCode,
-    ms: Date.now() - started, role: p ? primaryRole(p) : 'guest', requestId: event.requestContext?.requestId,
+    level: 'info', method: event.requestContext?.http?.method, path: event.rawPath,
+    route: event.requestContext?.routeKey, status: result.statusCode,
+    ms: Date.now() - started, ...dbStats(), cold, memoryMb: Number(process.env.AWS_LAMBDA_FUNCTION_MEMORY_SIZE ?? 0),
+    role: p ? primaryRole(p) : 'guest', requestId: event.requestContext?.requestId,
   }));
   return result;
 };

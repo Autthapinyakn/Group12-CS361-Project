@@ -2,9 +2,6 @@
 -- (document/context/หลักสูตรปี 2566.pdf) and point to the page that holds the details.
 -- Keywords are matched as substrings of the user's question, which works for Thai text
 -- that has no spaces between words. Re-runnable: replaces the seeded entries.
-
-BEGIN;
-
 DELETE FROM faq_entries WHERE sort_order BETWEEN 1 AND 99;
 
 INSERT INTO faq_entries (question, answer, keywords, link_url, sort_order) VALUES
@@ -44,5 +41,3 @@ INSERT INTO faq_entries (question, answer, keywords, link_url, sort_order) VALUE
   ('ข้อมูลผลการเรียนในระบบอัปเดตเมื่อไร',
    'เจ้าหน้าที่นำเข้าข้อมูลจากสำนักทะเบียนเป็นรอบ (อย่างน้อยภาคการศึกษาละครั้งหลังประกาศผล) หน้าตรวจสอบจะแสดงว่าข้อมูลเป็นของภาคการศึกษาใดและนำเข้าเมื่อไร หากข้อมูลไม่ครบระบบจะแจ้งไว้ชัดเจน',
    ARRAY['อัปเดต', 'ข้อมูลไม่ครบ', 'ข้อมูลล่าสุด', 'สำนักทะเบียน', 'ทะเบียน'], NULL, 12);
-
-COMMIT;
