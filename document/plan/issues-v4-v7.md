@@ -5,7 +5,7 @@
 ไฟล์นี้คือ backlog ของ issue V4–V7 ทุก issue มีบน GitHub ด้วย (repo `Autthapinyakn/Group12-CS361-Project`)
 
 - **V4:** หัวข้อแต่ละข้อมีลิงก์ไปยัง issue #67–#109 ส่วน V4-44 – V4-51 (การแก้จาก review) ไม่ได้สร้างบน GitHub
-- **V5–V7:** ใช้รหัสภายใน (#113 …) จนกว่าจะสร้างบน GitHub แล้วค่อยแปลงเป็น `#เลข`
+- **V5–V7:** หัวข้อแต่ละข้อมีลิงก์ไปยัง issue #113–#138
 
 **รูปแบบ issue**
 - **ชื่อ issue:** `[V5][Infra] <งาน>` tag ของส่วนประกอบมี `Infra`, `Database`, `Backend`, `Frontend`, `Testing`, `Docs`
@@ -65,9 +65,11 @@
 
 ---
 
-# V4 — Graduation Verification & External Data (due 2 Nov 2026)
+# V4 — Graduation Verification & External Data (ส่ง 2 พ.ย. 2569)
 
-| ID | Title | Priority | Depends on |
+> **หมายเหตุ (V5):** ไฟล์ `db/*.sql` ที่อ้างใน issue V4 ย้ายไปเป็น `db/migrations/0001–0005` แล้วตั้งแต่ V5 (#114) ชื่อ issue คงภาษาอังกฤษตามที่สร้างบน GitHub
+
+| ID | Title | ความสำคัญ | ขึ้นกับ |
 |---|---|---|---|
 | [#67](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/67) | [V4][Infra] Smoke-test Learner Lab services and inventory existing resources | MUST | — |
 | [#68](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/68) | [V4][Infra] Serve the frontend over HTTPS from the S3 REST endpoint | MUST | #67 |
@@ -87,14 +89,14 @@
 | [#82](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/82) | [V4][Backend] Registrar CSV import with batch history | MUST | #73, #80 |
 | [#83](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/83) | [V4][Backend] Graduation endpoints: own, advisees, any student | MUST | #80, #81, #82 |
 | [#84](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/84) | [V4][Backend] Public graduation requirements endpoint | MUST | #75, #79 |
-| [#85](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/85) | [V4][Backend] Curriculum edit endpoints with optimistic locking | MUST (409 is SHOULD) | #73, #80 |
+| [#85](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/85) | [V4][Backend] Curriculum edit endpoints with optimistic locking | MUST (409 เป็น SHOULD) | #73, #80 |
 | [#86](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/86) | [V4][Backend] Curriculum change history endpoint | MUST | #73, #80 |
 | [#87](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/87) | [V4][Backend] Q&A search and question submission | MUST | #77, #79 |
 | [#88](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/88) | [V4][Infra] Lambda in the VPC: LabRole, environment, security groups | MUST | #70, #78 |
 | [#89](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/89) | [V4][Infra] HTTP API routes, JWT authorizer, throttling, CORS | MUST | #69, #88 |
 | [#90](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/90) | [V4][Infra] CloudWatch alarms with SNS email | SHOULD | #88, #89 |
 | [#91](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/91) | [V4][Frontend] Design system and shared layout | MUST | — |
-| [#92](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/92) | [V4][Frontend] Shared client modules: config, API client, auth, audit renderer | MUST (retry/fallback is SHOULD) | #69, #91 |
+| [#92](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/92) | [V4][Frontend] Shared client modules: config, API client, auth, audit renderer | MUST (retry/fallback เป็น SHOULD) | #69, #91 |
 | [#93](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/93) | [V4][Frontend] Student graduation page on registrar data | MUST | #83, #92 |
 | [#94](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/94) | [V4][Frontend] Instructor and staff graduation status page | MUST | #83, #92 |
 | [#95](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/95) | [V4][Frontend] Public graduation requirements on the program page | MUST | #84, #92 |
@@ -123,1427 +125,1432 @@
 
 ### [#67](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/67) · [V4][Infra] Smoke-test Learner Lab services and inventory existing resources
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-The V4 design relies on services nobody has yet tried in our Learner Lab account: the Cognito Hosted UI with groups, the HTTP API JWT authorizer, and a Lambda inside the VPC. We also do not know exactly what V3 left running. The first lab session proves each service works under `LabRole` and records what already exists, so it can be reused rather than recreated. If a service fails here, the design changes; each V4 ADR names a fallback. That is why this issue comes first.
+**รายละเอียด**
+design ของ V4 ใช้บริการที่ยังไม่เคยลองใน Learner Lab ของเรา ได้แก่ Cognito Hosted UI พร้อม group, JWT authorizer ของ HTTP API และ Lambda ใน VPC และยังไม่รู้แน่ชัดว่า V3 ทิ้งอะไรไว้ที่ยังรันอยู่ session แรกของ lab จึงพิสูจน์ว่าแต่ละบริการใช้งานได้ภายใต้ `LabRole` และบันทึกสิ่งที่มีอยู่แล้ว เพื่อใช้ซ้ำแทนการสร้างใหม่ ถ้าบริการใดใช้ไม่ได้ design ต้องเปลี่ยน ทุก ADR ของ V4 จึงระบุทางสำรองไว้ issue นี้จึงต้องทำก่อน
 
-**Related issues**
-- Blocks #68, #69, #70, #71, #88 and #89.
-- Its findings go into the "Learner Lab facts" section of #108.
+**Issue ที่เกี่ยวข้อง**
+- ต้องทำก่อน #68, #69, #70, #71, #88 และ #89
+- ผลที่ได้ใส่ในส่วน "ข้อเท็จจริงของ Learner Lab" ของ #108
 
 **Definition of Done**
-- [ ] Inventory recorded as "Step 0" of the deploy guide, with each item marked reuse, replace or delete:
-  - API Gateway: API type and stages.
-  - Lambda: functions and runtimes.
-  - RDS: instance class, engine version, public access, backup settings.
-  - Cognito user pools.
-  - S3 buckets.
-- [ ] Cognito: a throwaway user pool with one group and a Hosted UI domain is created without SMS or MFA. A test user signs in through the Hosted UI using PKCE, and an authorization code reaches an HTTPS callback.
-- [ ] The ID token from that pool contains `email`, `email_verified` and `cognito:groups`.
-- [ ] An HTTP API with a JWT authorizer for that pool returns 401 without a token and 200 with a valid one.
-- [ ] A Lambda attached to the VPC (LabRole, VPC subnets, its own security group) connects to RDS over TLS and returns the result of `SELECT 1`.
-- [ ] After **End Lab**, the following is recorded for the cost plan:
-  - whether the API still answers `GET /health`;
-  - whether RDS keeps running.
-- [ ] Credit balance and spend recorded with the date. Spend can lag by up to 8 hours.
-- [ ] Each failed check is written up with the fallback chosen. Example: a REST API with a Cognito authorizer if the HTTP API JWT authorizer fails.
+- [ ] บันทึก inventory เป็น "Step 0" ของคู่มือ deploy แต่ละรายการระบุว่าใช้ซ้ำ แทนที่ หรือลบ:
+  - API Gateway: ชนิด API และ stage
+  - Lambda: function และ runtime
+  - RDS: instance class, engine version, public access, การตั้งค่า backup
+  - Cognito user pool
+  - S3 bucket
+- [ ] Cognito: สร้าง user pool ทดลองที่มี 1 group และ Hosted UI domain โดยไม่มี SMS หรือ MFA ได้ ผู้ใช้ทดสอบ login ผ่าน Hosted UI ด้วย PKCE และ authorization code ไปถึง callback แบบ HTTPS
+- [ ] ID token จาก pool นั้นมี `email`, `email_verified` และ `cognito:groups`
+- [ ] HTTP API ที่มี JWT authorizer ของ pool นั้นตอบ 401 เมื่อไม่มี token และ 200 เมื่อ token ถูกต้อง
+- [ ] Lambda ที่ต่อกับ VPC (LabRole, subnet ของ VPC, security group ของตัวเอง) เชื่อม RDS ผ่าน TLS และคืนผลของ `SELECT 1`
+- [ ] หลัง **End Lab** บันทึกสิ่งต่อไปนี้สำหรับแผนค่าใช้จ่าย:
+  - API ยังตอบ `GET /health` หรือไม่
+  - RDS ยังรันอยู่หรือไม่
+- [ ] บันทึกยอดเครดิตและค่าใช้จ่ายพร้อมวันที่ (ค่าใช้จ่ายอาจแสดงช้าได้ถึง 8 ชั่วโมง)
+- [ ] ทุกการตรวจที่ไม่ผ่านมีบันทึกพร้อมทางสำรองที่เลือก เช่น ใช้ REST API กับ Cognito authorizer ถ้า JWT authorizer ของ HTTP API ใช้ไม่ได้
 
 ### [#68](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/68) · [V4][Infra] Serve the frontend over HTTPS from the S3 REST endpoint
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-The V3 site uses the S3 website endpoint, which only speaks HTTP. That blocks two things:
-- The Cognito Hosted UI requires an HTTPS callback; only `localhost` is exempt.
-- Browsers expose `crypto.subtle`, which PKCE needs, only in a secure context.
+**รายละเอียด**
+เว็บ V3 ใช้ S3 website endpoint ที่รองรับแค่ HTTP ทำให้ติด 2 เรื่อง:
+- Cognito Hosted UI ต้องการ callback แบบ HTTPS ยกเว้น `localhost` เท่านั้น
+- เบราว์เซอร์เปิดให้ใช้ `crypto.subtle` ที่ PKCE ต้องใช้เฉพาะใน secure context
 
-CloudFront is not available in Learner Lab, so the same bucket is served through the S3 REST endpoint instead: `https://<bucket>.s3.us-east-1.amazonaws.com/<page>.html`.
+Learner Lab ไม่มี CloudFront จึงเสิร์ฟ bucket เดิมผ่าน S3 REST endpoint แทน: `https://<bucket>.s3.us-east-1.amazonaws.com/<page>.html`
 
-Trade-offs, accepted in the V4 ADRs:
-- No index document, so every link must name its file.
-- No edge cache.
-- No custom response headers.
-- The bucket must allow public reads of site objects.
+Trade-off ที่ยอมรับใน ADR ของ V4:
+- ไม่มี index document ทุกลิงก์ต้องระบุชื่อไฟล์
+- ไม่มี edge cache
+- ใส่ response header เองไม่ได้
+- bucket ต้องเปิดให้อ่าน object ของเว็บแบบสาธารณะ
 
-**Related issues**
-- Depends on #67.
-- Blocks #69 (the callback URL) and the deployment of every frontend issue.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #67
+- ต้องทำก่อน #69 (callback URL) และการ deploy ของทุก issue ฝั่ง frontend
 
 **Definition of Done**
-- [ ] The bucket name contains no dots, because a dotted name breaks the `*.s3.amazonaws.com` TLS certificate.
-- [ ] The bucket policy allows public `s3:GetObject` on site objects only (no list, no write). The Block Public Access change is the smallest one that works, and it is documented.
-- [ ] `https://<bucket>.s3.us-east-1.amazonaws.com/login.html` loads over HTTPS with no mixed-content warnings. In the console, `window.isSecureContext === true` and `crypto.subtle` is defined.
-- [ ] HTML, CSS, JS and images are served with the correct `Content-Type` (checked in DevTools → Network).
-- [ ] Every internal link points to an explicit `*.html` file.
-- [ ] The HTTPS site URL is recorded in #108 and used as the Cognito callback in #69.
-- [ ] The old HTTP website endpoint is turned off, or documented as unused.
+- [ ] ชื่อ bucket ไม่มีจุด เพราะชื่อที่มีจุดทำให้ TLS certificate ของ `*.s3.amazonaws.com` ใช้ไม่ได้
+- [ ] bucket policy อนุญาต `s3:GetObject` แบบสาธารณะเฉพาะ object ของเว็บ (ไม่มี list ไม่มี write) และเปลี่ยน Block Public Access เท่าที่จำเป็นที่สุด พร้อมบันทึกไว้
+- [ ] `https://<bucket>.s3.us-east-1.amazonaws.com/login.html` โหลดผ่าน HTTPS โดยไม่มีคำเตือน mixed content และใน console `window.isSecureContext === true` และมี `crypto.subtle`
+- [ ] HTML, CSS, JS และรูปภาพมี `Content-Type` ถูกต้อง (ตรวจใน DevTools → Network)
+- [ ] ทุกลิงก์ภายในชี้ไปที่ไฟล์ `*.html` ที่ระบุชัด
+- [ ] บันทึก URL ของเว็บแบบ HTTPS ใน #108 และใช้เป็น Cognito callback ใน #69
+- [ ] ปิด HTTP website endpoint เดิม หรือบันทึกว่าไม่ได้ใช้แล้ว
 
 ### [#69](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/69) · [V4][Infra] Cognito user pool: four groups, Hosted UI client with PKCE, tester accounts
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Reuse the V3 user pool if #67 shows it fits, otherwise recreate it.
+**รายละเอียด**
+ใช้ user pool ของ V3 ซ้ำถ้า #67 แสดงว่าเหมาะ ไม่เช่นนั้นสร้างใหม่
 
-- **Groups:** `student`, `instructor`, `staff`, `coordinator`. `staff` is new; V3 had no staff role.
+- **Group:** `student`, `instructor`, `staff`, `coordinator` โดย `staff` เป็นของใหม่ V3 ไม่มีบทบาท staff
 - **App client:**
-  - public client, with no secret;
-  - authorization code grant with PKCE;
-  - scopes `openid email profile`;
-  - callback and sign-out URLs: the HTTPS site from #68 and the localhost dev URL.
-- **Accounts:**
-  - Self sign-up is off, and an admin creates accounts.
-  - A user is identified by their verified email, which is matched to the registrar roster (`students.email` and `students.advisor_email`).
-- **No SMS and no MFA:** in Learner Lab, enabling them makes Cognito try to create an IAM role.
+  - public client ไม่มี secret
+  - authorization code grant พร้อม PKCE
+  - scope `openid email profile`
+  - callback และ sign-out URL: เว็บ HTTPS จาก #68 และ URL dev บน localhost
+- **บัญชี:**
+  - ปิด self sign-up ให้ admin สร้างบัญชี
+  - ระบุผู้ใช้ด้วยอีเมลที่ยืนยันแล้ว ซึ่งจับคู่กับรายชื่อจากสำนักทะเบียน (`students.email` และ `students.advisor_email`)
+- **ไม่มี SMS และ MFA:** ใน Learner Lab การเปิดใช้ทำให้ Cognito พยายามสร้าง IAM role
 
-The login, register and refresh endpoints proposed in #42 are not needed. The Hosted UI handles sign-in, and the browser refreshes tokens against the Cognito token endpoint.
+endpoint login, register และ refresh ที่เสนอใน #42 ไม่จำเป็น Hosted UI จัดการ login และเบราว์เซอร์ refresh token กับ token endpoint ของ Cognito เอง
 
-**Related issues**
-- Depends on #67 and #68.
-- Blocks #89 and #92.
-- Supersedes #42 (with #80 and #92). #47 (V3 pool, closed) is related.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #67 และ #68
+- ต้องทำก่อน #89 และ #92
+- แทนที่ #42 (ร่วมกับ #80 และ #92) และเกี่ยวกับ #47 (pool ของ V3, ปิดแล้ว)
 
 **Definition of Done**
-- [ ] The groups `student`, `instructor`, `staff` and `coordinator` exist, with exactly these lowercase names.
-- [ ] The app client:
-  - has no secret;
-  - allows only the authorization code grant;
-  - lists only the S3 HTTPS URL and `http://localhost:<port>` as callback and sign-out URLs.
-- [ ] Self sign-up is disabled, MFA is off, and email is a required, verified attribute.
-- [ ] One test account exists per role, plus one account in two groups (for example `coordinator` + `instructor`). Each account signs in through the Hosted UI, and its decoded ID token shows the expected `cognito:groups`.
-- [ ] Accounts for the #106 testers use the testers' own email addresses. The same emails are placed into a local, gitignored copy of the #76 roster as `email` or `advisor_email`. Real emails are never committed.
-- [ ] The user pool ID, app client ID, Hosted UI domain and region are recorded for `frontend/config.js` and for the API authorizer (#89).
-- [ ] #42 is closed with a comment pointing here.
+- [ ] มี group `student`, `instructor`, `staff` และ `coordinator` ชื่อตัวเล็กตรงตามนี้ทุกตัว
+- [ ] App client:
+  - ไม่มี secret
+  - อนุญาตเฉพาะ authorization code grant
+  - callback และ sign-out URL มีแค่ S3 HTTPS URL และ `http://localhost:<port>`
+- [ ] ปิด self sign-up, ปิด MFA, อีเมลเป็น attribute ที่บังคับและต้องยืนยัน
+- [ ] มีบัญชีทดสอบบทบาทละ 1 บัญชี และบัญชีที่อยู่ 2 group อีก 1 บัญชี (เช่น `coordinator` + `instructor`) ทุกบัญชี login ผ่าน Hosted UI ได้ และ ID token ที่ decode แล้วมี `cognito:groups` ตามที่คาด
+- [ ] บัญชีของผู้ทดสอบใน #106 ใช้อีเมลจริงของผู้ทดสอบ และใส่อีเมลเดียวกันในสำเนารายชื่อ #76 ที่อยู่ในเครื่องและ gitignore ไว้ (`email` หรือ `advisor_email`) ห้าม commit อีเมลจริง
+- [ ] บันทึก user pool ID, app client ID, Hosted UI domain และ region สำหรับ `frontend/config.js` และ authorizer ของ API (#89)
+- [ ] ปิด #42 พร้อม comment ชี้มาที่นี่
 
 ### [#70](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/70) · [V4][Infra] RDS PostgreSQL: network access, TLS, backups and PITR
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-In V4, RDS stays publicly accessible because DBeaver is used all week to load requirement mappings and test data. To compensate, it is locked down:
-- The security group admits only the Lambda security group and the developer's IP address.
-- TLS is enforced.
-- Automated backups are on, which also enables point-in-time recovery (PITR).
-- A weekly `pg_dump` is kept outside AWS, because running out of credit wipes the whole account.
+**รายละเอียด**
+ใน V4 RDS ยังเป็น publicly accessible เพราะต้องใช้ DBeaver ตลอดสัปดาห์เพื่อโหลด requirement mapping และข้อมูลทดสอบ จึงชดเชยด้วยการล็อกดังนี้:
+- security group รับเฉพาะ security group ของ Lambda และ IP ของผู้พัฒนา
+- บังคับ TLS
+- เปิด automated backup ซึ่งทำให้มี point-in-time recovery (PITR)
+- เก็บ `pg_dump` รายสัปดาห์ไว้นอก AWS เพราะเครดิตหมดแล้วบัญชีทั้งบัญชีถูกล้าง
 
-The instance stays single-AZ, because Learner Lab does not support Multi-AZ. V5 makes RDS private (#114).
+instance เป็น single-AZ เพราะ Learner Lab ไม่รองรับ Multi-AZ และ V5 ทำให้ RDS เป็น private (#115)
 
-**Related issues**
-- Depends on #67.
-- Blocks #88.
-- Superseded in V5 by #114.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #67
+- ต้องทำก่อน #88
+- ถูกแทนที่ใน V5 โดย #115
 
 **Definition of Done**
-- [ ] Inbound security group rules allow TCP 5432 only from the Lambda security group and one developer `/32`. There is no `0.0.0.0/0` rule.
-- [ ] TLS is enforced:
-  - `rds.force_ssl = 1` is set in a custom parameter group;
-  - a non-TLS `psql` connection is refused;
-  - the Lambda connects using the RDS CA bundle with `rejectUnauthorized: true`.
-- [ ] Automated backups are on with 7-day retention, and the latest restorable time shows in the console.
-- [ ] A `pg_dump -Fc` has been taken and stored outside the AWS account, and the steps are in #108.
-- [ ] Instance class is micro or small, single-AZ, with Enhanced Monitoring off and storage autoscaling capped.
-- [ ] The master password lives only in the Lambda environment (encrypted at rest) and the developer's password manager. It is never committed.
-- [ ] RTO and RPO targets are stated:
-  - RPO within the account: about 5 minutes (PITR).
-  - RPO after an account wipe: up to 7 days (the weekly dump).
-- [ ] The stop/start procedure is documented, including that a stopped instance restarts by itself after 7 days.
+- [ ] inbound rule ของ security group อนุญาต TCP 5432 เฉพาะจาก security group ของ Lambda และ `/32` ของผู้พัฒนา 1 รายการ ไม่มี rule `0.0.0.0/0`
+- [ ] บังคับ TLS:
+  - ตั้ง `rds.force_ssl = 1` ใน custom parameter group
+  - การเชื่อมต่อ `psql` แบบไม่มี TLS ถูกปฏิเสธ
+  - Lambda เชื่อมต่อด้วย RDS CA bundle และ `rejectUnauthorized: true`
+- [ ] เปิด automated backup เก็บ 7 วัน และ console แสดง latest restorable time
+- [ ] ทำ `pg_dump -Fc` แล้วเก็บไว้นอกบัญชี AWS และมีขั้นตอนใน #108
+- [ ] instance class เป็น micro หรือ small, single-AZ, ปิด Enhanced Monitoring และจำกัด storage autoscaling
+- [ ] master password อยู่เฉพาะใน environment ของ Lambda (เข้ารหัสขณะเก็บ) และ password manager ของผู้พัฒนา ห้าม commit
+- [ ] ระบุเป้าหมาย RTO และ RPO:
+  - RPO ภายในบัญชี: ประมาณ 5 นาที (PITR)
+  - RPO หลังบัญชีถูกล้าง: ไม่เกิน 7 วัน (dump รายสัปดาห์)
+- [ ] บันทึกขั้นตอน stop/start รวมถึงข้อที่ว่า instance ที่หยุดไว้จะเปิดเองหลัง 7 วัน
 
 ### [#71](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/71) · [V4][Docs] Architecture V4 with ADRs
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Write `document/v4/architecture-v4.md` before the code, because it fixes the decisions the implementation follows. It contains:
-- the architecture diagram;
-- component descriptions;
-- the main data flows;
-- the Learner Lab constraints;
-- a cost estimate;
-- the twelve ADRs agreed in the plan, each with alternatives and trade-offs.
+**รายละเอียด**
+เขียน `document/v4/architecture-v4.md` ก่อนเขียนโค้ด เพราะเป็นตัวกำหนดการตัดสินใจที่ implementation ต้องทำตาม ประกอบด้วย:
+- architecture diagram
+- คำอธิบาย component
+- data flow หลัก
+- ข้อจำกัดของ Learner Lab
+- ประมาณการค่าใช้จ่าย
+- ADR 12 ข้อที่ตกลงในแผน แต่ละข้อมีทางเลือกและ trade-off
 
-**Related issues**
-- Depends on #67.
-- Blocks #72.
-- V5–V7 architecture docs (V5-10, V6-09, #138) build on it.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #67
+- ต้องทำก่อน #72
+- เอกสาร architecture V5–V7 (#120, #127, #135) ต่อยอดจากเอกสารนี้
 
 **Definition of Done**
-- [ ] The Mermaid diagram renders on GitHub.
-- [ ] Each ADR has context, the decision, at least two alternatives, the trade-offs and the consequences. There are twelve ADRs:
-  1. HTTPS on S3 without CloudFront
-  2. Batch CSV registrar exchange
-  3. Verdicts from the last imported snapshot, with 3 states and `dataStatus`
-  4. HTTP API with a JWT authorizer
-  5. One Lambda with an internal router
-  6. RDS access in V4
-  7. No Multi-AZ
-  8. DB password handling
-  9. Identity by verified email
-  10. Q&A without an LLM
-  11. Audit through triggers, plus optimistic locking
-  12. Client-side availability
-- [ ] Data flows are documented for sign-in, TC1, TC2, registrar import, and a curriculum edit with its audit row.
-- [ ] Learner Lab constraints and a monthly cost estimate are included.
-- [ ] Each component in the diagram maps to at least one issue in this file.
+- [ ] Mermaid diagram แสดงผลบน GitHub ได้
+- [ ] ADR ทุกข้อมีบริบท การตัดสินใจ ทางเลือกอย่างน้อย 2 ทาง trade-off และผลที่ตามมา มีทั้งหมด 12 ข้อ:
+  1. HTTPS บน S3 โดยไม่มี CloudFront
+  2. แลกเปลี่ยนข้อมูลทะเบียนเป็น batch CSV
+  3. ผลตรวจจาก snapshot ล่าสุด 3 สถานะพร้อม `dataStatus`
+  4. HTTP API พร้อม JWT authorizer
+  5. Lambda เดียวพร้อม router ภายใน
+  6. การเข้าถึง RDS ใน V4
+  7. ไม่มี Multi-AZ
+  8. การจัดการ password ของ DB
+  9. ระบุตัวตนด้วยอีเมลที่ยืนยันแล้ว
+  10. Q&A โดยไม่ใช้ LLM
+  11. Audit ด้วย trigger และ optimistic locking
+  12. ความพร้อมใช้งานฝั่ง client
+- [ ] มี data flow ของ login, TC1, TC2, การนำเข้าข้อมูลทะเบียน และการแก้หลักสูตรพร้อมแถว audit
+- [ ] มีข้อจำกัดของ Learner Lab และประมาณการค่าใช้จ่ายรายเดือน
+- [ ] ทุก component ใน diagram โยงกับ issue ในไฟล์นี้อย่างน้อย 1 ข้อ
 
 ### [#72](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/72) · [V4][Docs] ER diagram V1–V7
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-One Mermaid ER diagram shows the schema's growth from V1 to V7, so each version's data changes can be explained. V1 had no database. V2 added the curriculum tables, V3 added users and the edit log, and V4 adds students, registrar records, requirements and Q&A. The planned tables are `schema_migrations` (V5), `graduation_results` (V6) and `usage_events` (V7).
+**รายละเอียด**
+Mermaid ER diagram ภาพเดียวแสดงการเติบโตของ schema จาก V1 ถึง V7 เพื่ออธิบายการเปลี่ยนแปลงข้อมูลของแต่ละเวอร์ชัน V1 ไม่มีฐานข้อมูล V2 เพิ่มตารางหลักสูตร V3 เพิ่ม users และ edit log V4 เพิ่มนักศึกษา ข้อมูลทะเบียน เกณฑ์จบ และ Q&A ตารางที่วางแผนไว้ตอนนั้นคือ `schema_migrations` (V5), `graduation_results` (V6) และ `usage_events` (V7) (ภายหลัง `graduation_results` ถูกเลื่อนเป็น future work)
 
-**Related issues**
-- Depends on #71.
-- Blocks #73.
-- Later updated by V5-10, V6-09 and #138.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #71
+- ต้องทำก่อน #73
+- อัปเดตภายหลังโดย #120, #127 และ #135
 
 **Definition of Done**
-- [ ] `document/er/er-diagram-v1-v7.mmd` and `document/er/er-diagram.md` exist.
-- [ ] Every entity is labelled with the version that added it, and V4 column changes to older tables are marked.
-- [ ] Table and column names match `db/migration_v4.sql` exactly. This is checked again after #73 merges.
-- [ ] The planned V5–V7 tables are shown and marked as planned.
-- [ ] The diagram renders on GitHub.
+- [ ] มี `document/er/er-diagram-v1-v7.mmd` และ `document/er/er-diagram.md`
+- [ ] ทุก entity ระบุเวอร์ชันที่เพิ่ม และทำเครื่องหมายคอลัมน์ที่ V4 เปลี่ยนในตารางเดิม
+- [ ] ชื่อตารางและคอลัมน์ตรงกับ `db/migration_v4.sql` ทุกตัว และตรวจอีกครั้งหลัง merge #73
+- [ ] แสดงตาราง V5–V7 ที่วางแผนไว้ และทำเครื่องหมายว่าเป็นแผน
+- [ ] diagram แสดงผลบน GitHub ได้
 
 ### [#73](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/73) · [V4][Database] Migration V4: registrar data, requirements, Q&A, audit
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-`db/migration_v4.sql` runs after `schema_v3.sql` and `seed_curricula.sql`. It is idempotent and runs as one transaction. It adds:
-- **Curriculum-level graduation rules:** `min_total_credits`, `min_gpax`, `max_regular_semesters`, `requirements_source`.
-- **Optimistic locking:** `version` and `updated_at` columns.
-- **Users:** a role `CHECK` that includes `staff`, and a unique lower-cased email. #52's Definition of Done required the role check, but it never existed.
-- **Registrar tables:** `registrar_import_batches`, `students` keyed by `student_code`, and `student_course_records`. V3 keyed students by `user_id`, so registrar data could not exist before a student had signed in; the V3 table is kept as `students_v3_legacy`.
-- **Requirement tree:** `grad_requirement_categories` and `grad_requirement_courses`, where one course may sit in several categories.
-- **Q&A tables:** `faq_entries` and `questions`.
-- **Audit:** triggers on the seven curriculum tables write to `curriculum_edit_log`, now append-only. The actor comes from `set_config('app.actor_*')`.
+**รายละเอียด**
+`db/migration_v4.sql` รันหลัง `schema_v3.sql` และ `seed_curricula.sql` เป็น idempotent และรันใน transaction เดียว เพิ่ม:
+- **กฎการจบระดับหลักสูตร:** `min_total_credits`, `min_gpax`, `max_regular_semesters`, `requirements_source`
+- **Optimistic locking:** คอลัมน์ `version` และ `updated_at`
+- **Users:** `CHECK` ของบทบาทที่รวม `staff` และอีเมลตัวเล็กแบบ unique (DoD ของ #52 กำหนด role check ไว้แต่ไม่เคยมีจริง)
+- **ตารางทะเบียน:** `registrar_import_batches`, `students` ใช้ `student_code` เป็น key และ `student_course_records` V3 ใช้ `user_id` เป็น key ทำให้ไม่มีข้อมูลทะเบียนได้ก่อนนักศึกษา login ตาราง V3 จึงเก็บไว้เป็น `students_v3_legacy`
+- **Tree เกณฑ์จบ:** `grad_requirement_categories` และ `grad_requirement_courses` วิชาหนึ่งอยู่ได้หลายหมวด
+- **ตาราง Q&A:** `faq_entries` และ `questions`
+- **Audit:** trigger บน 7 ตารางหลักสูตรเขียนลง `curriculum_edit_log` ซึ่งเป็น append-only แล้ว ผู้แก้มาจาก `set_config('app.actor_*')`
 
-A `docker-compose.yml` provides a local Postgres for development.
+`docker-compose.yml` มี Postgres บนเครื่องสำหรับพัฒนา
 
-**Related issues**
-- Depends on #72.
-- Blocks #75, #77, #82, #85 and #86.
-- Fixes the gap in #52 (closed).
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #72
+- ต้องทำก่อน #75, #77, #82, #85 และ #86
+- ปิดช่องว่างของ #52 (ปิดแล้ว)
 
 **Definition of Done**
-- [ ] The migration runs without error on a fresh local Postgres (`docker compose up -d db`) after `schema_v3.sql` and `seed_curricula.sql`. A second run is a no-op.
-- [ ] The migration runs on the RDS instance, and the existing V2/V3 endpoints return the same data as before.
-- [ ] Inserting `users.role = 'admin'` fails the `CHECK` constraint; `'staff'` succeeds.
-- [ ] A course record with grade `X` or semester `4` is rejected.
-- [ ] `UPDATE`, `DELETE` and `TRUNCATE` on `curriculum_edit_log` all raise an error, even for the master user.
-- [ ] Audit rows record their source:
-  - editing a course in DBeaver writes a log row with `source = 'db'`;
-  - the same edit inside a transaction that set `app.actor_email` writes `source = 'api'` and that email.
-- [ ] An update that changes only `version` or `updated_at` writes no log row.
-- [ ] `schema_v3.sql` is left unchanged as history.
+- [ ] migration รันได้ไม่มี error บน Postgres ใหม่ในเครื่อง (`docker compose up -d db`) หลัง `schema_v3.sql` และ `seed_curricula.sql` และรันครั้งที่ 2 ไม่เปลี่ยนอะไร
+- [ ] migration รันบน RDS ได้ และ endpoint V2/V3 เดิมคืนข้อมูลเหมือนเดิม
+- [ ] insert `users.role = 'admin'` ไม่ผ่าน `CHECK` แต่ `'staff'` ผ่าน
+- [ ] รายการเรียนที่เกรด `X` หรือภาค `4` ถูกปฏิเสธ
+- [ ] `UPDATE`, `DELETE` และ `TRUNCATE` บน `curriculum_edit_log` error ทั้งหมด แม้เป็น master user
+- [ ] แถว audit บันทึก source:
+  - แก้รายวิชาใน DBeaver เขียน log ที่มี `source = 'db'`
+  - การแก้เดียวกันใน transaction ที่ตั้ง `app.actor_email` เขียน `source = 'api'` พร้อมอีเมลนั้น
+- [ ] update ที่เปลี่ยนแค่ `version` หรือ `updated_at` ไม่เขียน log
+- [ ] `schema_v3.sql` ไม่ถูกแก้ เก็บไว้เป็นประวัติ
 
 ### [#74](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/74) · [V4][Database] Fix the V3 seed: missing TU107 and AND/OR prerequisites
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Two V3 seed bugs would make the graduation check wrong:
-- `TU107` appears in the study plan, but it was never inserted into `courses`.
-- `import_workbook_edit.py` stores "and" prerequisite conditions as "or".
+**รายละเอียด**
+bug 2 ข้อใน seed ของ V3 ที่จะทำให้การตรวจการจบผิด:
+- `TU107` อยู่ในแผนการเรียน แต่ไม่เคยถูก insert ลง `courses`
+- `import_workbook_edit.py` เก็บเงื่อนไขวิชาบังคับก่อนแบบ "และ" เป็น "หรือ"
 
-The fix goes into the script, and `seed_curricula.sql` is regenerated from it rather than edited by hand.
+แก้ที่ script แล้วสร้าง `seed_curricula.sql` ใหม่จาก script ไม่แก้ด้วยมือ
 
-**Related issues**
-- Blocks #75.
+**Issue ที่เกี่ยวข้อง**
+- ต้องทำก่อน #75
 
 **Definition of Done**
-- [ ] `TU107` exists in `courses` and appears in every plan that lists it.
-- [ ] Prerequisites are stored correctly:
-  - workbook "and" conditions are stored and returned as all-required;
-  - "or" conditions are returned as alternatives;
-  - at least 5 courses are spot-checked against the curriculum document, and the PR lists them.
-- [ ] `seed_curricula.sql` is regenerated by the script and applies cleanly on a fresh database.
-- [ ] Course codes match the official curriculum document. Spot checks are listed in the PR.
+- [ ] มี `TU107` ใน `courses` และปรากฏในทุกแผนที่มีวิชานี้
+- [ ] เก็บวิชาบังคับก่อนถูกต้อง:
+  - เงื่อนไข "และ" ใน workbook ถูกเก็บและคืนเป็นต้องผ่านทั้งหมด
+  - เงื่อนไข "หรือ" คืนเป็นทางเลือก
+  - สุ่มตรวจกับเอกสารหลักสูตรอย่างน้อย 5 วิชา และระบุใน PR
+- [ ] `seed_curricula.sql` สร้างใหม่จาก script และรันบนฐานข้อมูลใหม่ได้ไม่มีปัญหา
+- [ ] รหัสวิชาตรงกับเอกสารหลักสูตรทางการ และระบุรายการที่สุ่มตรวจใน PR
 
 ### [#75](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/75) · [V4][Database] Seed graduation requirements for applied-cs and cis-cs from the 2566 curriculum
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Write `db/seed_v4_requirements.sql` from the official B.Sc. Computer Science curriculum document (TQF2, revised 2566, in `document/context/`). Course lists come from pages 16–28 and 107. Category numbers follow the registrar audit layout in `document/xlsx/grad req.xlsx`, which is the layout the graduation page shows.
+**รายละเอียด**
+เขียน `db/seed_v4_requirements.sql` จากเอกสารหลักสูตร วท.บ. วิทยาการคอมพิวเตอร์ (มคอ.2 ฉบับปรับปรุง 2566 ใน `document/context/`) รายวิชามาจากหน้า 16–28 และ 107 เลขหมวดตามรูปแบบการตรวจของสำนักทะเบียนใน `document/xlsx/grad req.xlsx` ซึ่งเป็นรูปแบบที่หน้าตรวจการจบแสดง
 
-Key points:
-- **One course can sit in several categories.** That is why category 2.1 needs 48 credits even though its children add up to 54: some courses count as both core and field-specific.
-- **Curriculum-level rules:**
-  - at least 123 credits;
-  - GPAX of at least 2.00;
-  - at most 16 regular semesters;
-  - no outstanding debt;
-  - normal student status.
-- **Grade rules** are stored in `rule` JSONB:
-  - CS101, CS102 and CS111 each need C or better;
-  - the average of the eight 2.1.1 courses must be at least 2.00.
-- **Category 2.1.3** depends on the student's plan: project (CS303 + CS403) or co-op (CS304 + CS404).
-- **Free electives (category 3)** are a catch-all.
-- **Minors (4.x)** are optional and only show progress.
-- **`cnc`** (2568 curriculum) is not in this document, so it gets no requirement rows.
+ประเด็นหลัก:
+- **วิชาหนึ่งอยู่ได้หลายหมวด** หมวด 2.1 จึงต้องการ 48 หน่วยกิตทั้งที่หมวดย่อยรวมกันได้ 54 เพราะบางวิชานับเป็นทั้งวิชาแกนและวิชาเฉพาะด้าน
+- **กฎระดับหลักสูตร:**
+  - อย่างน้อย 123 หน่วยกิต
+  - GPAX อย่างน้อย 2.00
+  - ไม่เกิน 16 ภาคการศึกษาปกติ
+  - ไม่มีหนี้ค้าง
+  - สถานภาพปกติ
+- **กฎเกรด** เก็บใน `rule` JSONB:
+  - CS101, CS102 และ CS111 ต้องได้ C ขึ้นไปทุกวิชา
+  - ค่าเฉลี่ยของ 8 วิชาในหมวด 2.1.1 ต้องอย่างน้อย 2.00
+- **หมวด 2.1.3** ขึ้นกับแผนของนักศึกษา: โครงงาน (CS303 + CS403) หรือสหกิจ (CS304 + CS404)
+- **วิชาเลือกเสรี (หมวด 3)** เป็น catch-all
+- **วิชาโท (4.x)** เป็นทางเลือก แสดงแค่ความคืบหน้า
+- **`cnc`** (หลักสูตร 2568) ไม่อยู่ในเอกสารนี้ จึงไม่มีแถวเกณฑ์จบ
 
-**Related issues**
-- Depends on #73 and #74.
-- Blocks #76, #81 and #84.
-- Supports FR1 and FR4.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #73 และ #74
+- ต้องทำก่อน #76, #81 และ #84
+- รองรับ FR1 และ FR4
 
 **Definition of Done**
-- [ ] For both majors, the category tree has these codes with their minimum credits:
-  - general education: 1, 1.1–1.5 and 1.4.1;
-  - specific courses: 2, 2.1, 2.1.1, 2.1.2, 2.1.3 (2.1.3.1 and 2.1.3.2 by plan), 2.2 and 2.3;
-  - free electives: 3;
-  - minors: 4.x.
-- [ ] Course mappings include the differences between the majors:
-  - 2.1.2: CS233 for applied-cs, CS221 for cis-cs;
-  - 2.2: a different course list for each major;
-  - minors: their per-major variants.
-- [ ] For both majors, `curricula` has `min_total_credits = 123`, `min_gpax = 2.00` and `max_regular_semesters = 16`, and `requirements_source` names the document and its pages.
-- [ ] Running the seed twice creates no duplicate rows.
-- [ ] A query listing the courses mapped to more than one category returns the expected overlap, and the PR shows its output.
-- [ ] Every mapped course code exists in `courses`; an orphan query returns zero rows.
-- [ ] `cnc` has no requirement rows, and the seed header says why.
+- [ ] ทั้งสองสาขามี tree หมวดพร้อมหน่วยกิตขั้นต่ำดังนี้:
+  - ศึกษาทั่วไป: 1, 1.1–1.5 และ 1.4.1
+  - วิชาเฉพาะ: 2, 2.1, 2.1.1, 2.1.2, 2.1.3 (2.1.3.1 และ 2.1.3.2 ตามแผน), 2.2 และ 2.3
+  - เลือกเสรี: 3
+  - วิชาโท: 4.x
+- [ ] การจับคู่วิชารวมความต่างระหว่างสาขา:
+  - 2.1.2: CS233 สำหรับ applied-cs, CS221 สำหรับ cis-cs
+  - 2.2: รายวิชาต่างกันแต่ละสาขา
+  - วิชาโท: แบบแยกตามสาขา
+- [ ] ทั้งสองสาขามี `curricula` ที่ `min_total_credits = 123`, `min_gpax = 2.00`, `max_regular_semesters = 16` และ `requirements_source` ระบุเอกสารและเลขหน้า
+- [ ] รัน seed 2 ครั้งไม่เกิดแถวซ้ำ
+- [ ] query หาวิชาที่อยู่มากกว่า 1 หมวดคืนผลซ้อนที่คาดไว้ และ PR แสดงผลนั้น
+- [ ] รหัสวิชาที่จับคู่ทุกตัวมีอยู่ใน `courses` (query หาแถวกำพร้าได้ 0 แถว)
+- [ ] `cnc` ไม่มีแถวเกณฑ์จบ และ header ของ seed บอกเหตุผล
 
 ### [#76](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/76) · [V4][Database] Synthetic registrar CSV files for TC1 and TC2
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-No real registrar data or API is available, so prepare synthetic registrar files in the format #82 accepts. They cover every verdict path, for both majors:
-- eligible;
-- one category short of credits;
-- CS101, CS102 or CS111 below C;
-- core 8-course average below 2.00;
-- an I or IP grade still pending;
-- missing terms;
-- no course records at all;
-- `cnc`, which has no requirements;
-- outstanding debt;
-- more than 16 regular semesters.
+**รายละเอียด**
+ไม่มีข้อมูลหรือ API ทะเบียนจริง จึงเตรียมไฟล์ทะเบียนสังเคราะห์ตามรูปแบบที่ #82 รับ ครอบคลุมทุกเส้นทางของผลตรวจในทั้งสองสาขา:
+- จบได้
+- หน่วยกิตขาด 1 หมวด
+- CS101, CS102 หรือ CS111 ต่ำกว่า C
+- ค่าเฉลี่ย 8 วิชาแกนต่ำกว่า 2.00
+- เกรด I หรือ IP ที่ยังรอผล
+- ภาคที่ขาด
+- ไม่มีข้อมูลการเรียนเลย
+- `cnc` ที่ไม่มีเกณฑ์จบ
+- หนี้ค้าง
+- เกิน 16 ภาคปกติ
 
-They also include an advisor with at least two advisees, and a student who belongs to another advisor (for the 403 tests). Real tester emails are never committed; a gitignored local copy replaces the placeholder emails before upload.
+มีอาจารย์ที่ปรึกษาที่มี advisee อย่างน้อย 2 คน และนักศึกษาของอาจารย์อีกคน (สำหรับ test 403) ห้าม commit อีเมลจริงของผู้ทดสอบ ให้ใช้สำเนาในเครื่องที่ gitignore ไว้แทนอีเมล placeholder ก่อนอัปโหลด
 
-**Related issues**
-- Depends on #75.
-- Used by #82, #102, #104 and #106.
-- Supports TC1 and TC2.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #75
+- ใช้โดย #82, #102, #104 และ #106
+- รองรับ TC1 และ TC2
 
 **Definition of Done**
-- [ ] The files live in `db/sample-registrar/`. A README lists each student code with the case it covers, its expected verdict and the checks expected to fail.
-- [ ] Every case above exists for at least one major, and the eligible case exists for both.
-- [ ] The file format is documented (columns, UTF-8, header row, as-of term), and the importer accepts the normal files with zero row errors.
-- [ ] At least one malformed file is included for #104: a bad header, an invalid grade or duplicate rows.
-- [ ] No real personal data appears. Placeholder emails use the reserved `example.com` domain.
-- [ ] The README's expected verdicts match the engine's output (checked in #102).
+- [ ] ไฟล์อยู่ใน `db/sample-registrar/` และ README ระบุรหัสนักศึกษาแต่ละคนพร้อมกรณี ผลที่คาด และ check ที่คาดว่าไม่ผ่าน
+- [ ] ทุกกรณีข้างบนมีในสาขาใดสาขาหนึ่งอย่างน้อย และกรณีจบได้มีทั้งสองสาขา
+- [ ] บันทึกรูปแบบไฟล์ (คอลัมน์, UTF-8, header, ภาคของข้อมูล) และตัวนำเข้ารับไฟล์ปกติได้โดยไม่มี error รายแถว
+- [ ] มีไฟล์เสียอย่างน้อย 1 ไฟล์สำหรับ #104: header ผิด เกรดไม่ถูกต้อง หรือแถวซ้ำ
+- [ ] ไม่มีข้อมูลส่วนบุคคลจริง อีเมล placeholder ใช้โดเมนสงวน `example.com`
+- [ ] ผลที่คาดใน README ตรงกับผลของ engine (ตรวจใน #102)
+
+> **หมายเหตุ:** ต่อมา V4-48 ตัดนักศึกษา `cnc` (6809650019) ออกจากไฟล์ตัวอย่าง กรณีหลักสูตรที่ไม่มีเกณฑ์ยังมี unit test ครอบคลุม
 
 ### [#77](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/77) · [V4][Database] FAQ seed from the curriculum document
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-FR2 is met without an LLM: the system matches the question against a curated FAQ and returns related courses. `db/seed_v4_faq.sql` holds the FAQ entries. They answer common questions drawn from the curriculum document:
-- graduation criteria;
-- maximum study duration;
-- minors;
-- project plan versus co-op plan;
-- prerequisites;
-- free electives;
-- GPAX;
-- how to check one's own graduation status.
+**รายละเอียด**
+FR2 ทำได้โดยไม่ใช้ LLM: ระบบจับคู่คำถามกับ FAQ ที่ curate ไว้และคืนวิชาที่เกี่ยวข้อง `db/seed_v4_faq.sql` เก็บรายการ FAQ ที่ตอบคำถามที่พบบ่อยจากเอกสารหลักสูตร:
+- เกณฑ์การจบ
+- ระยะเวลาศึกษาสูงสุด
+- วิชาโท
+- แผนโครงงานกับแผนสหกิจ
+- วิชาบังคับก่อน
+- วิชาเลือกเสรี
+- GPAX
+- วิธีตรวจสถานะการจบของตนเอง
 
-Answers and keywords are in Thai, the UI language; SQL comments are in English. Keywords are matched as substrings, because Thai does not separate words with spaces.
+คำตอบและ keyword เป็นภาษาไทยตามภาษาของ UI ส่วน comment ใน SQL เป็นภาษาอังกฤษ keyword จับคู่แบบ substring เพราะภาษาไทยไม่เว้นวรรคระหว่างคำ
 
-**Related issues**
-- Depends on #73.
-- Blocks #87.
-- #131 adds FAQ management.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #73
+- ต้องทำก่อน #87
+- การจัดการ FAQ และ workflow การตอบคำถามเลื่อนเป็น future work
 
 **Definition of Done**
-- [ ] At least 15 published entries cover the topics above. Each has keywords and a `link_url` pointing to an existing page.
-- [ ] Every answer that states a rule cites the section of the curriculum document it comes from.
-- [ ] For each topic, five likely phrasings (listed in the PR) return the right entry first through `GET /qa/search` (#87).
-- [ ] Running the seed twice creates no duplicates.
+- [ ] มีรายการที่ publish แล้วอย่างน้อย 15 รายการครอบคลุมหัวข้อข้างบน แต่ละรายการมี keyword และ `link_url` ที่ชี้ไปหน้าที่มีอยู่จริง
+- [ ] ทุกคำตอบที่ระบุกฎอ้างหัวข้อในเอกสารหลักสูตรที่มา
+- [ ] แต่ละหัวข้อ วิธีถาม 5 แบบที่น่าจะเจอ (ระบุใน PR) คืนรายการที่ถูกต้องเป็นอันดับแรกผ่าน `GET /qa/search` (#87)
+- [ ] รัน seed 2 ครั้งไม่เกิดรายการซ้ำ
 
 ### [#78](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/78) · [V4][Backend] Restructure the backend and its production build
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-The V3 backend is a set of flat files, with compiled `.js` committed next to the `.ts` sources. Its `lambda.zip` is 11 MB because it bundles `typescript` and `tsc.exe`. The restructure:
-- moves code into `backend/src/` (`lib/`, `domain/`, `providers/`, `functions/api.ts`);
-- builds with `tsc` into `backend/dist/`;
-- packages production dependencies only.
+**รายละเอียด**
+backend ของ V3 เป็นไฟล์แบน ๆ และ commit `.js` ที่ compile แล้วไว้ข้าง `.ts` `lambda.zip` ใหญ่ 11 MB เพราะรวม `typescript` และ `tsc.exe` การจัดโครงสร้างใหม่:
+- ย้ายโค้ดไป `backend/src/` (`lib/`, `domain/`, `providers/`, `functions/api.ts`)
+- build ด้วย `tsc` ไปที่ `backend/dist/`
+- package เฉพาะ production dependencies
 
-The uncommitted fixes in `postgresCourseProvider.ts` are kept: RDS CA verification and the pool limit. A local `dev/server.ts` emulates HTTP API events, with claims taken from dev tokens; it is not packaged. esbuild is deliberately left for V6, so V6 has a before/after comparison.
+คงการแก้ใน `postgresCourseProvider.ts` ที่ยังไม่ได้ commit ไว้: ตรวจ RDS CA และจำกัด pool `dev/server.ts` บนเครื่องจำลอง event ของ HTTP API โดยใช้ claim จาก dev token และไม่ถูก package จงใจเลื่อน esbuild ไปทำใน V6 เพื่อให้ V6 มีการเปรียบเทียบก่อน–หลัง
 
-**Related issues**
-- Blocks #79, #81 and #88.
-- The package size recorded here is the V6 baseline (#123).
+**Issue ที่เกี่ยวข้อง**
+- ต้องทำก่อน #79, #81 และ #88
+- ขนาด package ที่บันทึกที่นี่เป็น baseline ของ V6 (#123)
 
 **Definition of Done**
-- [ ] `npm ci`, then `npm run typecheck`, `npm run build`, `npm test` and `npm run package` all succeed on a clean checkout.
-- [ ] The zip contains `dist/` and production `node_modules` only: no `typescript`, no `.ts` sources, no `tsc` binary. Its size is recorded.
-- [ ] Compiled `.js` files are no longer committed. `.gitignore` covers `backend/dist/`, `*.zip` and `install.cmd`.
-- [ ] The RDS CA check (`rejectUnauthorized: true`) and the pool size `max: 1` survive the move.
-- [ ] `npm run dev` serves every route locally against Docker Postgres, with the role chosen through a dev token. The dev server is not in the zip.
-- [ ] The existing routes return the same JSON as before: `/courses`, `/courses/{id}`, `/curricula`, `/curriculum/{curriculumId}` and `/curriculum/{curriculumId}/electives`.
+- [ ] `npm ci` แล้ว `npm run typecheck`, `npm run build`, `npm test` และ `npm run package` สำเร็จทั้งหมดบน checkout ใหม่
+- [ ] zip มีแค่ `dist/` และ `node_modules` ของ production: ไม่มี `typescript` ไม่มี source `.ts` ไม่มี binary `tsc` และบันทึกขนาดไว้
+- [ ] ไม่ commit ไฟล์ `.js` ที่ compile แล้วอีก `.gitignore` ครอบคลุม `backend/dist/`, `*.zip` และ `install.cmd`
+- [ ] การตรวจ RDS CA (`rejectUnauthorized: true`) และ pool `max: 1` ยังอยู่หลังย้าย
+- [ ] `npm run dev` เสิร์ฟทุก route บนเครื่องกับ Postgres ใน Docker เลือกบทบาทด้วย dev token และ dev server ไม่อยู่ใน zip
+- [ ] route เดิมคืน JSON เหมือนเดิม: `/courses`, `/courses/{id}`, `/curricula`, `/curriculum/{curriculumId}` และ `/curriculum/{curriculumId}/electives`
 
 ### [#79](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/79) · [V4][Backend] HTTP layer: health check, CORS allow-list, input validation, error model
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-One module covers every route's HTTP concerns:
-- building responses;
-- CORS, with origins taken from the `ALLOWED_ORIGINS` environment variable instead of `*`;
-- a JSON error model, `{ "error": { "code", "message", "details" } }`;
-- one mapping from errors to status codes: 400, 401, 403, 404, 409, 413, 503 and 500;
-- validation helpers used by every route that accepts input.
+**รายละเอียด**
+module เดียวดูแลเรื่อง HTTP ของทุก route:
+- สร้าง response
+- CORS โดยใช้ origin จาก environment variable `ALLOWED_ORIGINS` แทน `*`
+- error model แบบ JSON `{ "error": { "code", "message", "details" } }`
+- การแปลง error เป็น status code ที่เดียว: 400, 401, 403, 404, 409, 413, 503 และ 500
+- helper ตรวจ input ที่ทุก route ที่รับ input ใช้
 
-`GET /health` reports whether the API and the database are reachable, without exposing secrets. The router dispatches on `event.routeKey`.
+`GET /health` รายงานว่า API และฐานข้อมูลเข้าถึงได้หรือไม่ โดยไม่เปิดเผยความลับ router แยกงานตาม `event.routeKey`
 
-**Related issues**
-- Depends on #78.
-- Blocks #80, #84 and #87.
-- Supersedes #45.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #78
+- ต้องทำก่อน #80, #84 และ #87
+- แทนที่ #45
 
 **Definition of Done**
-- [ ] Every route that takes path, query or body input validates it. Malformed input returns 400 with field-level details, never a 500 or a stack trace. Tested per route in #103 and #104.
-- [ ] All SQL is parameterised: a grep finds no SQL string built from user input.
-- [ ] CORS echoes only origins listed in `ALLOWED_ORIGINS`; any other origin gets no `Access-Control-Allow-Origin` header.
-- [ ] When the database is unreachable, data routes return 503 with a stable error code before the Lambda times out, and `GET /health` reports `"db": "down"`.
-- [ ] An unknown route returns a 404 JSON error.
-- [ ] Error logs include a request ID, but no tokens or personal data.
-- [ ] #45 is closed with a comment pointing here.
+- [ ] ทุก route ที่รับ path, query หรือ body ตรวจ input input ผิดรูปคืน 400 พร้อมรายละเอียดราย field ไม่เคยเป็น 500 หรือ stack trace (test ราย route ใน #103 และ #104)
+- [ ] SQL ทั้งหมดเป็น parameterised: grep ไม่พบ SQL ที่ต่อ string จาก input ของผู้ใช้
+- [ ] CORS ตอบกลับเฉพาะ origin ที่อยู่ใน `ALLOWED_ORIGINS` origin อื่นไม่ได้ header `Access-Control-Allow-Origin`
+- [ ] เมื่อเข้าฐานข้อมูลไม่ได้ route ข้อมูลคืน 503 พร้อม error code คงที่ก่อน Lambda timeout และ `GET /health` รายงาน `"db": "down"`
+- [ ] route ที่ไม่รู้จักคืน error JSON 404
+- [ ] log ของ error มี request ID แต่ไม่มี token หรือข้อมูลส่วนบุคคล
+- [ ] ปิด #45 พร้อม comment ชี้มาที่นี่
 
 ### [#80](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/80) · [V4][Backend] Authorization from Cognito JWT claims
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-The HTTP API JWT authorizer checks a token's signature, issuer, audience and expiry, but not its groups. So the Lambda:
-- reads `requestContext.authorizer.jwt.claims`;
-- parses `cognito:groups`, which can arrive as an array or as a string such as `[student instructor]`;
-- maps groups to roles: `student`, `instructor`, `staff` and `coordinator`, plus `guest` when there is no token;
-- grants the union of permissions when a user is in several groups;
-- identifies the user by verified email.
+**รายละเอียด**
+JWT authorizer ของ HTTP API ตรวจ signature, issuer, audience และวันหมดอายุของ token แต่ไม่ตรวจ group ดังนั้น Lambda:
+- อ่าน `requestContext.authorizer.jwt.claims`
+- parse `cognito:groups` ซึ่งมาได้ทั้งแบบ array หรือ string เช่น `[student instructor]`
+- แปลง group เป็นบทบาท `student`, `instructor`, `staff` และ `coordinator` และ `guest` เมื่อไม่มี token
+- ให้สิทธิ์เป็น union เมื่อผู้ใช้อยู่หลาย group
+- ระบุผู้ใช้ด้วยอีเมลที่ยืนยันแล้ว
 
-One module holds all of the role checks. `GET /me` returns the caller's identity and how it links to registrar data.
+การตรวจบทบาททั้งหมดอยู่ใน module เดียว `GET /me` คืนตัวตนของผู้เรียกและการเชื่อมกับข้อมูลทะเบียน
 
-**Related issues**
-- Depends on #79.
-- Blocks #82, #83, #85 and #86.
-- Supersedes #42 (server side, with #69 and #92).
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #79
+- ต้องทำก่อน #82, #83, #85 และ #86
+- แทนที่ #42 (ฝั่ง server ร่วมกับ #69 และ #92)
 
 **Definition of Done**
-- [ ] Group parsing handles a missing claim, an array, a space-separated string, a bracketed string, and unknown groups (which are ignored). Unit-tested in #102.
-- [ ] A user in several groups gets the union of their permissions. Example: `coordinator` + `instructor` can edit curricula and see their advisees.
-- [ ] A token whose `email_verified` is not `true` gets 403 on every protected route.
-- [ ] A protected route reached without authorizer claims returns 401 and never data. This covers a direct Lambda invoke and a misconfigured route.
-- [ ] `GET /me` returns `{ email, roles, studentCode?, adviseeCount? }`.
-- [ ] No handler compares group strings itself; every check goes through the shared module.
+- [ ] การ parse group รองรับ claim ที่ไม่มี, array, string คั่นด้วยช่องว่าง, string ในวงเล็บ และ group ที่ไม่รู้จัก (ข้ามไป) มี unit test ใน #102
+- [ ] ผู้ใช้หลาย group ได้สิทธิ์เป็น union เช่น `coordinator` + `instructor` แก้หลักสูตรได้และเห็น advisee ของตน
+- [ ] token ที่ `email_verified` ไม่ใช่ `true` ได้ 403 ทุก route ที่ป้องกัน
+- [ ] route ที่ป้องกันซึ่งถูกเรียกโดยไม่มี authorizer claims คืน 401 และไม่คืนข้อมูล ครอบคลุมการ invoke Lambda ตรงและ route ที่ตั้งค่าผิด
+- [ ] `GET /me` คืน `{ email, roles, studentCode?, adviseeCount? }`
+- [ ] ไม่มี handler ใดเทียบ string ของ group เอง ทุกการตรวจผ่าน module กลาง
 
 ### [#81](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/81) · [V4][Backend] Graduation audit engine with 3-state verdict and checklist
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-`domain/graduationAudit.ts` is a pure function. It takes the requirement tree, the student, the student's course records and the data status, and returns the audit result.
+**รายละเอียด**
+`domain/graduationAudit.ts` เป็น pure function รับ tree เกณฑ์จบ ข้อมูลนักศึกษา รายการเรียน และสถานะข้อมูล แล้วคืนผลตรวจ
 
-The result contains:
-- **A verdict:** `ELIGIBLE`, `NOT_ELIGIBLE` or `INCOMPLETE_DATA`.
-- **A checklist** where each condition is pass, fail, pending or no-data. The conditions are outstanding debt, student status, study duration, total credits, GPAX, the grade rules, and every category.
-- **Per-category figures:** credits required, earned and pending, and the courses counted.
-- **Minor progress.**
-- **`dataStatus`:** `{ asOfTerm, importedAt, isStale, missingTerms, pendingCourses }`.
-- **Human-readable reasons.**
+ผลตรวจประกอบด้วย:
+- **ผล:** `ELIGIBLE`, `NOT_ELIGIBLE` หรือ `INCOMPLETE_DATA`
+- **Checklist** ที่แต่ละเงื่อนไขเป็น ผ่าน, ไม่ผ่าน, รอผล หรือไม่มีข้อมูล เงื่อนไขได้แก่ หนี้ค้าง สถานภาพ ระยะเวลาศึกษา หน่วยกิตรวม GPAX กฎเกรด และทุกหมวด
+- **ตัวเลขรายหมวด:** หน่วยกิตที่ต้องการ ได้แล้ว และรอผล พร้อมวิชาที่นับ
+- **ความคืบหน้าวิชาโท**
+- **`dataStatus`:** `{ asOfTerm, importedAt, isStale, missingTerms, pendingCourses }`
+- **เหตุผลที่คนอ่านเข้าใจ**
 
-TC1 needs the list of conditions not yet met; TC2 needs `dataStatus`, so the user can see how clearly incomplete data is reported.
+TC1 ต้องการรายการเงื่อนไขที่ยังไม่ผ่าน TC2 ต้องการ `dataStatus` เพื่อดูว่าระบบรายงานข้อมูลที่ไม่ครบได้ชัดแค่ไหน
 
-**Related issues**
-- Depends on #75 and #78.
-- Blocks #83.
-- Tested in #102.
-- Precomputed in #125.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #75 และ #78
+- ต้องทำก่อน #83
+- test ใน #102
+- การ precompute ผลเลื่อนเป็น future work (V6 ใช้ cache ใน #124 แทน)
 
 **Definition of Done**
-- [ ] The engine is pure and deterministic: no I/O, no clock reads except through a passed-in "now".
-- [ ] Grade handling:
-  - A to D and S count as passed;
-  - F, U and W never count;
-  - I and IP count as pending credits;
-  - a repeated course counts its credits once and uses its best grade for the "C or better" rule.
-- [ ] A category's credits are the unique passed courses mapped to it or its descendants, compared with the category's own minimum. A course mapped to two categories counts in both.
-- [ ] Only the 2.1.3 child that matches the student's plan applies.
-- [ ] Free electives are computed last, from passed courses not counted anywhere else, excluding 100-level general-education courses.
-- [ ] Minors never change the verdict; their progress is still reported.
-- [ ] The verdict follows these rules:
-  - `ELIGIBLE` only if every check passes on complete data.
-  - `INCOMPLETE_DATA` only if every failing or unknown check could still change when missing terms or pending grades arrive.
-  - `NOT_ELIGIBLE` otherwise. For example, outstanding debt gives `NOT_ELIGIBLE` even when data is incomplete.
-- [ ] A student whose curriculum has no requirements (`cnc`) gets `INCOMPLETE_DATA` with the reason "no graduation requirements for this curriculum in the system".
-- [ ] GPAX uses the registrar value when present. A computed GPAX is a labelled fallback.
-- [ ] The study-duration check compares `regular_semesters_enrolled` with `max_regular_semesters` (16).
+- [ ] engine เป็น pure และ deterministic: ไม่มี I/O ไม่อ่านเวลาเองนอกจาก "now" ที่ส่งเข้ามา
+- [ ] การจัดการเกรด:
+  - A ถึง D และ S นับว่าผ่าน
+  - F, U และ W ไม่นับ
+  - I และ IP นับเป็นหน่วยกิตรอผล
+  - วิชาที่เรียนซ้ำนับหน่วยกิตครั้งเดียว และใช้เกรดที่ดีที่สุดกับกฎ "C ขึ้นไป"
+- [ ] หน่วยกิตของหมวดคือวิชาที่ผ่านแบบไม่ซ้ำซึ่งจับคู่กับหมวดนั้นหรือหมวดลูก เทียบกับขั้นต่ำของหมวดเอง วิชาที่อยู่ 2 หมวดนับในทั้งสองหมวด
+- [ ] ใช้เฉพาะหมวดลูกของ 2.1.3 ที่ตรงกับแผนของนักศึกษา
+- [ ] วิชาเลือกเสรีคำนวณท้ายสุด จากวิชาที่ผ่านแต่ไม่ถูกนับที่อื่น ยกเว้นวิชาศึกษาทั่วไประดับ 100
+- [ ] วิชาโทไม่เปลี่ยนผล แต่ยังรายงานความคืบหน้า
+- [ ] ผลเป็นไปตามกฎ:
+  - `ELIGIBLE` เฉพาะเมื่อทุก check ผ่านบนข้อมูลที่ครบ
+  - `INCOMPLETE_DATA` เฉพาะเมื่อทุก check ที่ไม่ผ่านหรือไม่รู้ผลยังอาจเปลี่ยนได้เมื่อภาคที่ขาดหรือเกรดที่รอผลมาถึง
+  - นอกนั้น `NOT_ELIGIBLE` เช่น หนี้ค้างให้ `NOT_ELIGIBLE` แม้ข้อมูลไม่ครบ
+- [ ] นักศึกษาในหลักสูตรที่ไม่มีเกณฑ์ (`cnc`) ได้ `INCOMPLETE_DATA` พร้อมเหตุผล "ระบบยังไม่มีเกณฑ์การจบของหลักสูตรนี้"
+- [ ] GPAX ใช้ค่าจากสำนักทะเบียนถ้ามี GPAX ที่คำนวณเองเป็นค่าสำรองที่ระบุชัด
+- [ ] การตรวจระยะเวลาศึกษาเทียบ `regular_semesters_enrolled` กับ `max_regular_semesters` (16)
 
 ### [#82](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/82) · [V4][Backend] Registrar CSV import with batch history
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-FR6 asks for an exchange method that suits the data. The registrar has no API. Its data changes about once per term, and it is personal data. So the exchange is a batch file, and the ADR in #71 records the alternatives.
+**รายละเอียด**
+FR6 ต้องการวิธีแลกเปลี่ยนที่เหมาะกับข้อมูล สำนักทะเบียนไม่มี API ข้อมูลเปลี่ยนราวภาคละครั้ง และเป็นข้อมูลส่วนบุคคล จึงแลกเปลี่ยนเป็นไฟล์ batch และ ADR ใน #71 บันทึกทางเลือกไว้
 
-**`POST /registrar/imports`** (staff only) accepts the CSV text and the as-of term, and imports it synchronously:
-- The work happens in `importBatch()`, which does not depend on the transport, so the V6 asynchronous worker can reuse it.
-- Duplicate files are detected by SHA-256.
-- Every row is validated.
-- Batch status is `applied`, `partial` or `failed`, and row errors are stored.
-- A file that fails as a whole changes nothing.
-- Each student's snapshot is replaced atomically.
+**`POST /registrar/imports`** (staff เท่านั้น) รับเนื้อหา CSV และภาคของข้อมูล แล้วนำเข้าแบบ synchronous:
+- งานอยู่ใน `importBatch()` ที่ไม่ผูกกับช่องทางรับไฟล์ จึงนำไปใช้กับ worker แบบ asynchronous ภายหลังได้
+- ตรวจไฟล์ซ้ำด้วย SHA-256
+- ตรวจทุกแถว
+- สถานะ batch เป็น `applied`, `partial` หรือ `failed` และเก็บ error รายแถว
+- ไฟล์ที่เสียทั้งไฟล์ไม่เปลี่ยนอะไร
+- snapshot ของนักศึกษาแต่ละคนถูกแทนที่แบบ atomic
 
-**`GET /registrar/imports`** lists the batches.
+**`GET /registrar/imports`** แสดงรายการ batch
 
-**Related issues**
-- Depends on #73 and #80.
-- Blocks #83 and #98.
-- Uses #76.
-- Made asynchronous in #127.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #73 และ #80
+- ต้องทำก่อน #83 และ #98
+- ใช้ #76
+- การนำเข้าแบบ asynchronous (S3 + worker) เลื่อนเป็น future work
 
 **Definition of Done**
-- [ ] Only `staff` can call either route: other roles get 403, and guests get 401.
-- [ ] Importing the #76 files creates the `students` and `student_course_records` rows, and an `applied` batch with correct row and student counts.
-- [ ] Uploading the same file again returns the existing batch and changes nothing.
-- [ ] A file with a wrong header, wrong encoding or no data rows is stored as `failed`, and leaves every existing snapshot unchanged (row counts compared before and after).
-- [ ] A file with some invalid rows is `partial`:
-  - each rejected row is listed with its line number and reason;
-  - a student with an invalid row keeps their previous snapshot, so no student is ever half-replaced.
-- [ ] Each batch runs in one transaction, so a crash part-way leaves nothing half-applied.
-- [ ] An oversized request returns 413 with a clear message.
-- [ ] The largest file that fits the API Gateway 30-second and Lambda 6 MB limits is recorded for V6.
-- [ ] `importBatch()` does not depend on API Gateway event types.
-- [ ] Each batch records the uploader's email and the as-of term.
+- [ ] เฉพาะ `staff` เรียกทั้งสอง route ได้ บทบาทอื่นได้ 403 และ guest ได้ 401
+- [ ] นำเข้าไฟล์ของ #76 แล้วเกิดแถวใน `students` และ `student_course_records` และ batch `applied` ที่จำนวนแถวและนักศึกษาถูกต้อง
+- [ ] อัปโหลดไฟล์เดิมซ้ำคืน batch เดิมและไม่เปลี่ยนอะไร
+- [ ] ไฟล์ที่ header ผิด encoding ผิด หรือไม่มีแถวข้อมูลถูกเก็บเป็น `failed` และ snapshot เดิมทุกคนไม่เปลี่ยน (เทียบจำนวนแถวก่อนและหลัง)
+- [ ] ไฟล์ที่มีบางแถวผิดเป็น `partial`:
+  - แถวที่ถูกปฏิเสธมีเลขบรรทัดและเหตุผล
+  - นักศึกษาที่มีแถวผิดคง snapshot เดิม ไม่มีนักศึกษาที่ถูกแทนที่ครึ่งเดียว
+- [ ] แต่ละ batch รันใน transaction เดียว ถ้าล่มกลางทางจะไม่มีอะไรถูกนำเข้าครึ่งเดียว
+- [ ] request ใหญ่เกินคืน 413 พร้อมข้อความชัดเจน
+- [ ] บันทึกขนาดไฟล์ใหญ่สุดที่อยู่ในขีดจำกัด 30 วินาทีของ API Gateway และ 6 MB ของ Lambda ไว้ให้ V6
+- [ ] `importBatch()` ไม่ผูกกับชนิด event ของ API Gateway
+- [ ] แต่ละ batch บันทึกอีเมลของผู้อัปโหลดและภาคของข้อมูล
 
 ### [#83](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/83) · [V4][Backend] Graduation endpoints: own, advisees, any student
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Three routes serve graduation results:
-- **`GET /graduation/me`** (student): finds the roster row whose `email` equals the verified token email.
-- **`GET /graduation/students`**: an instructor sees their advisees, matched by `advisor_email`. Staff see every student, with search by code or name and paging.
-- **`GET /graduation/students/{studentCode}`**: an instructor may open their own advisees only; staff may open any student.
+**รายละเอียด**
+3 route ให้ผลการตรวจการจบ:
+- **`GET /graduation/me`** (นักศึกษา): หาแถวในรายชื่อที่ `email` ตรงกับอีเมลใน token ที่ยืนยันแล้ว
+- **`GET /graduation/students`**: อาจารย์เห็น advisee ของตน (จับคู่ด้วย `advisor_email`) เจ้าหน้าที่เห็นนักศึกษาทุกคน ค้นด้วยรหัสหรือชื่อและแบ่งหน้าได้
+- **`GET /graduation/students/{studentCode}`**: อาจารย์เปิดได้เฉพาะ advisee ของตน เจ้าหน้าที่เปิดได้ทุกคน
 
-Every response contains the student summary, the engine result and `dataStatus`.
+ทุก response มีสรุปนักศึกษา ผลจาก engine และ `dataStatus`
 
-**Related issues**
-- Depends on #80, #81 and #82.
-- Blocks #93 and #94.
-- Supersedes #43 and #44.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #80, #81 และ #82
+- ต้องทำก่อน #93 และ #94
+- แทนที่ #43 และ #44
 
 **Definition of Done**
-- [ ] A student whose email is in the roster gets their own result.
-- [ ] A student with no roster row gets 404, with a message saying their registrar data has not been imported yet.
-- [ ] No route lets a student read another student's result; every attempt gets 403.
-- [ ] An instructor sees only students whose `advisor_email` equals their verified email. Asking for any other student returns 403.
-- [ ] Staff can list and search all students by code or name, with paging.
-- [ ] A coordinator who is not also in `instructor` or `staff` gets 403.
-- [ ] Every response includes `dataStatus`. A student with missing terms gets `INCOMPLETE_DATA`, with the terms listed in `missingTerms`.
-- [ ] Checked against the #76 data for every role.
-- [ ] #43 and #44 are closed with comments pointing here.
+- [ ] นักศึกษาที่อีเมลอยู่ในรายชื่อได้ผลของตนเอง
+- [ ] นักศึกษาที่ไม่มีแถวในรายชื่อได้ 404 พร้อมข้อความว่ายังไม่ได้นำเข้าข้อมูลทะเบียน
+- [ ] ไม่มี route ใดให้นักศึกษาอ่านผลของคนอื่น ทุกความพยายามได้ 403
+- [ ] อาจารย์เห็นเฉพาะนักศึกษาที่ `advisor_email` ตรงกับอีเมลที่ยืนยันแล้วของตน ขอคนอื่นได้ 403
+- [ ] เจ้าหน้าที่แสดงรายการและค้นนักศึกษาทุกคนด้วยรหัสหรือชื่อพร้อมแบ่งหน้าได้
+- [ ] coordinator ที่ไม่ได้อยู่ใน `instructor` หรือ `staff` ด้วยได้ 403
+- [ ] ทุก response มี `dataStatus` นักศึกษาที่มีภาคขาดได้ `INCOMPLETE_DATA` พร้อมรายการใน `missingTerms`
+- [ ] ตรวจกับข้อมูล #76 ทุกบทบาท
+- [ ] ปิด #43 และ #44 พร้อม comment ชี้มาที่นี่
 
 ### [#84](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/84) · [V4][Backend] Public graduation requirements endpoint
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-FR1 asks for graduation conditions to be visible to guests. `GET /curriculum/{curriculumId}/requirements` is public. It returns:
-- the category tree, with minimum credits and the courses in each category;
-- the curriculum-level rules: 123 credits, GPAX 2.00, 16 regular semesters, no debt and normal status;
-- the source document.
+**รายละเอียด**
+FR1 ต้องการให้ guest เห็นเงื่อนไขการจบ `GET /curriculum/{curriculumId}/requirements` เป็น route สาธารณะ คืน:
+- tree หมวดพร้อมหน่วยกิตขั้นต่ำและรายวิชาในแต่ละหมวด
+- กฎระดับหลักสูตร: 123 หน่วยกิต, GPAX 2.00, 16 ภาคปกติ, ไม่มีหนี้ และสถานภาพปกติ
+- เอกสารที่มา
 
-It returns no personal data.
+ไม่คืนข้อมูลส่วนบุคคล
 
-**Related issues**
-- Depends on #75 and #79.
-- Blocks #95.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #75 และ #79
+- ต้องทำก่อน #95
 
 **Definition of Done**
-- [ ] Returns the full tree for applied-cs and cis-cs, matching #75.
-- [ ] For `cnc`, returns an explicit "requirements not available" state rather than an error.
-- [ ] Works without a token and is not behind the JWT authorizer.
-- [ ] An unknown curriculum returns 404; a malformed ID returns 400.
-- [ ] Contains no student data.
+- [ ] คืน tree เต็มของ applied-cs และ cis-cs ตรงกับ #75
+- [ ] สำหรับ `cnc` คืนสถานะ "ยังไม่มีเกณฑ์" ที่ชัดเจน ไม่ใช่ error
+- [ ] ใช้ได้โดยไม่มี token และไม่อยู่หลัง JWT authorizer
+- [ ] หลักสูตรที่ไม่รู้จักคืน 404 ID ผิดรูปคืน 400
+- [ ] ไม่มีข้อมูลนักศึกษา
 
 ### [#85](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/85) · [V4][Backend] Curriculum edit endpoints with optimistic locking
 
-**Priority:** MUST (the 409 handling is SHOULD)
+**ความสำคัญ:** MUST (การจัดการ 409 เป็น SHOULD)
 
-**Description**
-FR7: coordinators add, move and remove courses in a study plan through `POST|PUT|DELETE /curriculum/{curriculumId}/entries`. Every write runs inside `withTx(actor, fn)`, which sets `app.actor_email` and `app.actor_role`, so the audit trigger records who made the change. `PUT` and `DELETE` carry the row's `version`; if it does not match, the API returns 409 with the current row, so two coordinators cannot silently overwrite each other.
+**รายละเอียด**
+FR7: ผู้ดูแลหลักสูตรเพิ่ม ย้าย และลบวิชาในแผนการเรียนผ่าน `POST|PUT|DELETE /curriculum/{curriculumId}/entries` ทุกการเขียนรันใน `withTx(actor, fn)` ที่ตั้ง `app.actor_email` และ `app.actor_role` trigger audit จึงบันทึกได้ว่าใครแก้ `PUT` และ `DELETE` ส่ง `version` ของแถวมาด้วย ถ้าไม่ตรง API คืน 409 พร้อมแถวปัจจุบัน ผู้ดูแล 2 คนจึงเขียนทับกันโดยไม่รู้ตัวไม่ได้
 
-**Related issues**
-- Depends on #73 and #80.
-- Blocks #96.
-- Its audit rows feed #86.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #73 และ #80
+- ต้องทำก่อน #96
+- แถว audit ส่งต่อให้ #86
 
 **Definition of Done**
-- [ ] Only `coordinator` can call these routes: other roles get 403, and guests get 401.
-- [ ] Adding an entry, moving it (year, semester, plan) and removing it all work, and each change is visible through `GET /curriculum/{curriculumId}`.
-- [ ] Each change writes exactly one `curriculum_edit_log` row, with `source = 'api'` and the coordinator's email and role.
-- [ ] An invalid course code, plan, year or semester returns 400 with field errors. Plans are checked against the plans that exist in the database, which also fixes the V3 mismatch.
-- [ ] *(SHOULD)* Of two edits based on the same `version`, the first succeeds and the second gets 409 with the current row. Nothing is overwritten silently.
+- [ ] เฉพาะ `coordinator` เรียก route เหล่านี้ได้ บทบาทอื่นได้ 403 และ guest ได้ 401
+- [ ] เพิ่ม ย้าย (ปี ภาค แผน) และลบรายการได้ และทุกการเปลี่ยนแปลงเห็นผ่าน `GET /curriculum/{curriculumId}`
+- [ ] ทุกการเปลี่ยนแปลงเขียน `curriculum_edit_log` 1 แถวพอดี มี `source = 'api'` พร้อมอีเมลและบทบาทของผู้ดูแล
+- [ ] รหัสวิชา แผน ปี หรือภาคที่ไม่ถูกต้องคืน 400 พร้อม error ราย field แผนถูกตรวจกับแผนที่มีในฐานข้อมูล ซึ่งแก้ปัญหาไม่ตรงกันของ V3 ไปด้วย
+- [ ] *(SHOULD)* การแก้ 2 ครั้งที่อิง `version` เดียวกัน ครั้งแรกสำเร็จ ครั้งที่สองได้ 409 พร้อมแถวปัจจุบัน ไม่มีการเขียนทับแบบเงียบ
 
 ### [#86](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/86) · [V4][Backend] Curriculum change history endpoint
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-FR8: `GET /audit/curriculum-changes` (coordinator only) lists who changed what and when. Rows come newest first, with old and new values, the source (`api` or `db`) and a summary. It can be filtered by curriculum, entity type, actor and date range, and is paged.
+**รายละเอียด**
+FR8: `GET /audit/curriculum-changes` (coordinator เท่านั้น) แสดงว่าใครเปลี่ยนอะไรเมื่อไร เรียงใหม่สุดก่อน พร้อมค่าเก่าและใหม่ source (`api` หรือ `db`) และสรุป กรองตามหลักสูตร ชนิด entity ผู้แก้ และช่วงวันที่ได้ และแบ่งหน้า
 
-**Related issues**
-- Depends on #73 and #80.
-- Blocks #96.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #73 และ #80
+- ต้องทำก่อน #96
 
 **Definition of Done**
-- [ ] Only `coordinator` can read the history; everyone else gets 403.
-- [ ] After a #85 edit, the newest row shows the editor's email, role, time, change type, and old and new values.
-- [ ] A change made directly in DBeaver appears with `source = 'db'` and no actor email.
-- [ ] Filters and paging work, and page size is capped at 100.
-- [ ] No route updates or deletes log rows.
+- [ ] เฉพาะ `coordinator` อ่านประวัติได้ คนอื่นได้ 403 (โค้ดปัจจุบันอนุญาต `staff` อ่านได้ด้วย ตาม README)
+- [ ] หลังแก้ผ่าน #85 แถวใหม่สุดแสดงอีเมล บทบาท เวลา ชนิดการเปลี่ยน และค่าเก่าและใหม่ของผู้แก้
+- [ ] การแก้ตรงใน DBeaver แสดงด้วย `source = 'db'` และไม่มีอีเมลผู้แก้
+- [ ] ตัวกรองและการแบ่งหน้าทำงาน และขนาดหน้าจำกัดที่ 100
+- [ ] ไม่มี route ใด update หรือ delete แถว log
 
 ### [#87](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/87) · [V4][Backend] Q&A search and question submission
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-FR2 without an LLM. Two public routes:
-- **`GET /qa/search?q=`** returns:
-  - ranked FAQ entries, matched by keyword containment;
-  - related courses, matched by code or name;
-  - a link to the page with the details.
-- **`POST /qa/questions`** stores a question nobody has answered yet:
-  - an optional contact email;
-  - `asked_by_email` when the user is signed in.
+**รายละเอียด**
+FR2 โดยไม่ใช้ LLM มี 2 route สาธารณะ:
+- **`GET /qa/search?q=`** คืน:
+  - รายการ FAQ ที่จัดอันดับแล้ว จับคู่ด้วย keyword containment
+  - วิชาที่เกี่ยวข้อง จับคู่ด้วยรหัสหรือชื่อ
+  - ลิงก์ไปหน้าที่มีรายละเอียด
+- **`POST /qa/questions`** เก็บคำถามที่ยังไม่มีใครตอบ:
+  - อีเมลติดต่อ (ไม่บังคับ)
+  - `asked_by_email` เมื่อผู้ใช้ login อยู่
 
-The workflow for answering questions comes in #131.
+workflow การตอบคำถามเลื่อนเป็น future work
 
-**Related issues**
-- Depends on #77 and #79.
-- Blocks #97.
-- Extended by #131.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #77 และ #79
+- ต้องทำก่อน #97
+- V7 บันทึกการค้นเป็นสถิติแบบไม่มีตัวตน (#128)
 
 **Definition of Done**
-- [ ] Search works without a token. Thai queries without spaces match FAQ keywords. Course codes (for example `CS361`) and Thai or English course names return related courses.
-- [ ] Results are capped and ordered by match score, and an empty query returns 400.
-- [ ] A posted question is stored with status `open`.
-  - Its text must be 3–1000 characters, and a contact email, if given, is validated.
-  - HTML is stored as plain text and never rendered.
-- [ ] `POST /qa/questions` has its own route throttle (configured in #89).
-- [ ] The response confirms the question was recorded, and points to related FAQ entries or courses when any match.
+- [ ] ค้นได้โดยไม่มี token คำค้นภาษาไทยที่ไม่มีช่องว่างจับคู่กับ keyword ของ FAQ ได้ รหัสวิชา (เช่น `CS361`) และชื่อวิชาไทยหรืออังกฤษคืนวิชาที่เกี่ยวข้อง
+- [ ] จำกัดจำนวนผลและเรียงตามคะแนนการจับคู่ คำค้นว่างคืน 400
+- [ ] คำถามที่ส่งมาถูกเก็บด้วยสถานะ `open`
+  - ข้อความต้องยาว 3–1000 ตัวอักษร และตรวจอีเมลติดต่อถ้ามี
+  - HTML ถูกเก็บเป็นข้อความธรรมดาและไม่ถูก render
+- [ ] `POST /qa/questions` มี route throttle ของตัวเอง (ตั้งใน #89)
+- [ ] response ยืนยันว่าบันทึกคำถามแล้ว และชี้ไป FAQ หรือวิชาที่เกี่ยวข้องถ้ามี
 
 ### [#88](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/88) · [V4][Infra] Lambda in the VPC: LabRole, environment, security groups
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Deploy the #78 package as one API Lambda:
-- **Role:** `LabRole`, the only role available.
-- **Network:** attached to the VPC subnets RDS uses, with its own security group.
+**รายละเอียด**
+deploy package จาก #78 เป็น API Lambda ตัวเดียว:
+- **Role:** `LabRole` ซึ่งเป็น role เดียวที่ใช้ได้
+- **Network:** ต่อกับ subnet ของ VPC ที่ RDS ใช้ พร้อม security group ของตัวเอง
 - **Environment:**
-  - `DATABASE_URL` (host, database, user and password in one URL, without `sslmode`);
-  - `ALLOWED_ORIGINS`;
-  - `API_BASE_PATH` only when the stage is not `$default` (for example `/prod`).
+  - `DATABASE_URL` (host, database, user และ password ใน URL เดียว ไม่มี `sslmode`)
+  - `ALLOWED_ORIGINS`
+  - `API_BASE_PATH` เฉพาะเมื่อ stage ไม่ใช่ `$default` (เช่น `/prod`)
 
-  Staleness needs no setting: the expected latest term is derived from the current date.
+  ความเก่าของข้อมูลไม่ต้องตั้งค่า ภาคล่าสุดที่ควรมีคำนวณจากวันที่ปัจจุบัน
 
-The password is a Lambda environment variable, encrypted at rest. It is not in Secrets Manager because a Lambda inside the VPC would need a NAT gateway or an interface endpoint to reach it, which costs about $7–32 a month (ADR in #71). The timeout stays below API Gateway's 30-second limit.
+password เป็น environment variable ของ Lambda ที่เข้ารหัสขณะเก็บ ไม่ใช้ Secrets Manager เพราะ Lambda ใน VPC ต้องมี NAT gateway หรือ interface endpoint ถึงจะเรียกได้ ซึ่งเสียราว $7–32 ต่อเดือน (ADR ใน #71) timeout ต่ำกว่าขีด 30 วินาทีของ API Gateway
 
-Because the pool size is 1, each Lambda execution environment holds at most one database connection. Concurrency therefore caps the number of connections.
+เพราะ pool มีขนาด 1 แต่ละ execution environment ของ Lambda ถือ connection ได้ไม่เกิน 1 concurrency จึงเป็นเพดานของจำนวน connection
 
-#46 asked for a least-privilege IAM review. `LabRole` cannot be narrowed in Learner Lab, so that issue's V4 part is a written gap plus the policy we would use in a normal account. #134 finishes the review.
+#46 ขอให้ review IAM แบบ least privilege แต่ `LabRole` ใน Learner Lab ลดสิทธิ์ไม่ได้ ส่วน V4 ของ issue นั้นจึงเป็นบันทึกช่องว่างพร้อม policy ที่จะใช้ในบัญชีปกติ V7 ชดเชยด้วย DB role แบบ least privilege (#131) และ Well-Architected review (#135)
 
-**Related issues**
-- Depends on #70 and #78.
-- Blocks #89.
-- Supersedes #46 (V4 part); its final part is #134.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #70 และ #78
+- ต้องทำก่อน #89
+- แทนที่ #46 (ส่วน V4) ส่วนสุดท้ายอยู่ที่ #131 และ #135
 
 **Definition of Done**
-- [ ] Function configuration:
-  - uses `LabRole`;
-  - runtime is Node.js, with the version recorded;
-  - handler is in `dist/`;
-  - timeout is under 30 seconds;
-  - memory size is recorded (it is the V6 baseline).
-- [ ] Attached to at least two subnets and a dedicated security group that the RDS security group admits. `GET /health` reports `"database": "ok"`.
-- [ ] Environment variables are documented in #108. The password appears in neither the repository nor the logs.
-- [ ] The output of `aws lambda get-account-settings` is recorded, and connections are capped:
-  - reserved concurrency keeps (concurrency × pool size 1) below RDS `max_connections`;
-  - if the account limit is too low for reserved concurrency, that is documented and the account limit itself is the cap.
-- [ ] The function's log group has a retention period (for example 14 days).
-- [ ] #46 is closed for V4 with a note covering:
-  - why `LabRole` cannot be narrowed in Learner Lab;
-  - the least-privilege policy we would attach in a normal account;
-  - that #134 does the final review.
+- [ ] การตั้งค่า function:
+  - ใช้ `LabRole`
+  - runtime เป็น Node.js และบันทึกเวอร์ชัน
+  - handler อยู่ใน `dist/`
+  - timeout ต่ำกว่า 30 วินาที
+  - บันทึกขนาด memory (เป็น baseline ของ V6)
+- [ ] ต่อกับ subnet อย่างน้อย 2 subnet และ security group เฉพาะที่ security group ของ RDS รับ `GET /health` รายงาน `"database": "ok"`
+- [ ] environment variable บันทึกใน #108 และ password ไม่อยู่ทั้งใน repository และ log
+- [ ] บันทึกผล `aws lambda get-account-settings` และจำกัด connection:
+  - reserved concurrency ทำให้ (concurrency × pool 1) ต่ำกว่า `max_connections` ของ RDS
+  - ถ้า limit ของบัญชีต่ำเกินกว่าจะตั้ง reserved concurrency ให้บันทึกไว้ และใช้ limit ของบัญชีเป็นเพดาน
+- [ ] log group ของ function มี retention (เช่น 14 วัน)
+- [ ] ปิด #46 สำหรับ V4 พร้อมบันทึก:
+  - ทำไม `LabRole` ลดสิทธิ์ใน Learner Lab ไม่ได้
+  - policy แบบ least privilege ที่จะใช้ในบัญชีปกติ
+  - การชดเชยใน V7 (#131, #135)
 
 ### [#89](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/89) · [V4][Infra] HTTP API routes, JWT authorizer, throttling, CORS
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Configure the API Gateway HTTP API in front of the #88 Lambda:
-- the Cognito JWT authorizer on protected routes;
-- stage and route throttling;
-- CORS for the HTTPS site.
+**รายละเอียด**
+ตั้งค่า API Gateway HTTP API หน้า Lambda ของ #88:
+- Cognito JWT authorizer บน route ที่ป้องกัน
+- throttling ระดับ stage และ route
+- CORS สำหรับเว็บ HTTPS
 
-When CORS is configured on an HTTP API, API Gateway answers preflight requests and replaces any CORS headers the Lambda returns. So the API Gateway setting is what applies once deployed, and the Lambda's allow-list (#79) serves only the local dev server. Both lists must match.
+เมื่อตั้ง CORS บน HTTP API แล้ว API Gateway ตอบ preflight เองและแทนที่ CORS header ที่ Lambda ส่งมา หลัง deploy จึงใช้ค่าของ API Gateway ส่วน allow-list ใน Lambda (#79) ใช้แค่กับ dev server บนเครื่อง ทั้งสองรายการต้องตรงกัน
 
-**Related issues**
-- Depends on #69 and #88.
-- Blocks every frontend issue at deploy time, plus #103 and #105.
-- Supersedes #48.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #69 และ #88
+- ต้องทำก่อนทุก issue ฝั่ง frontend ตอน deploy รวมถึง #103 และ #105
+- แทนที่ #48
 
 **Definition of Done**
-- [ ] The API is an HTTP API (not REST) with a Lambda proxy integration, payload format 2.0.
-- [ ] JWT authorizer settings:
-  - issuer: the Cognito user pool URL;
-  - audience: the app client ID;
-  - identity source: `$request.header.Authorization`.
-- [ ] Public routes (no authorizer):
+- [ ] API เป็น HTTP API (ไม่ใช่ REST) ใช้ Lambda proxy integration, payload format 2.0
+- [ ] การตั้งค่า JWT authorizer:
+  - issuer: URL ของ Cognito user pool
+  - audience: app client ID
+  - identity source: `$request.header.Authorization`
+- [ ] route สาธารณะ (ไม่มี authorizer):
   - `GET /health`
   - `GET /courses`, `GET /courses/{id}`, `GET /curricula`
   - `GET /curriculum/{curriculumId}`, `GET /curriculum/{curriculumId}/electives`, `GET /curriculum/{curriculumId}/requirements`
   - `GET /qa/search`, `POST /qa/questions`
-- [ ] Protected routes (JWT authorizer):
+- [ ] route ที่ป้องกัน (JWT authorizer):
   - `GET /me`
   - `GET /graduation/me`, `GET /graduation/students`, `GET /graduation/students/{studentCode}`
   - `POST|PUT|DELETE /curriculum/{curriculumId}/entries`
   - `GET /audit/curriculum-changes`
   - `POST|GET /registrar/imports`
-- [ ] A request with no token gets 401 from API Gateway, and so does an expired or forged token. A valid token reaches the Lambda.
+- [ ] request ที่ไม่มี token ได้ 401 จาก API Gateway เช่นเดียวกับ token หมดอายุหรือปลอม token ที่ถูกต้องไปถึง Lambda
 - [ ] Throttling:
-  - stage default rate and burst are set and recorded;
-  - `POST /qa/questions` and `POST /registrar/imports` have stricter route limits;
-  - exceeding a limit returns 429 (evidence in #105).
-- [ ] CORS allows:
-  - origins: the S3 HTTPS origin and the localhost dev origin;
-  - methods: only those used;
-  - headers: `Authorization` and `Content-Type`.
+  - ตั้งและบันทึก rate และ burst ค่าเริ่มต้นของ stage
+  - `POST /qa/questions` และ `POST /registrar/imports` มี route limit เข้มกว่า
+  - เกิน limit แล้วได้ 429 (หลักฐานใน #105)
+- [ ] CORS อนุญาต:
+  - origin: S3 HTTPS origin และ localhost dev origin
+  - method: เฉพาะที่ใช้
+  - header: `Authorization` และ `Content-Type`
 
-  Preflight succeeds from the deployed site.
-- [ ] Stage access logging is on, in JSON with request ID, route, status, latency and the caller's email claim.
-- [ ] The API URL is recorded for `frontend/config.js`.
-- [ ] #48 is closed with a comment pointing here.
+  preflight จากเว็บที่ deploy แล้วสำเร็จ
+- [ ] เปิด access log ของ stage เป็น JSON มี request ID, route, status, latency และ claim อีเมลของผู้เรียก
+- [ ] บันทึก URL ของ API สำหรับ `frontend/config.js`
+- [ ] ปิด #48 พร้อม comment ชี้มาที่นี่
 
 ### [#90](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/90) · [V4][Infra] CloudWatch alarms with SNS email
 
-**Priority:** SHOULD
+**ความสำคัญ:** SHOULD
 
-**Description**
-Availability needs detection, not only prevention. Alarms on the API, Lambda and RDS metrics send email through one SNS topic, so a failure during user testing is noticed without anyone watching the console. The #104 failure tests also use these alarms as evidence.
+**รายละเอียด**
+ความพร้อมใช้งานต้องมีการตรวจจับ ไม่ใช่แค่การป้องกัน alarm บน metric ของ API, Lambda และ RDS ส่งอีเมลผ่าน SNS topic เดียว failure ระหว่างทดสอบกับผู้ใช้จึงถูกรู้โดยไม่ต้องมีคนเฝ้า console failure test ของ #104 ก็ใช้ alarm เหล่านี้เป็นหลักฐาน
 
-**Related issues**
-- Depends on #88 and #89.
-- Used by #104.
-- Defined in the template in #117.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #88 และ #89
+- ใช้โดย #104
+- กำหนดใน template ของ V5 (#116)
 
 **Definition of Done**
-- [ ] An SNS topic exists, and the developer's email subscription is confirmed.
-- [ ] Alarms are defined:
-  - Lambda `Errors` ≥ 1 in 5 minutes;
-  - Lambda `Throttles` ≥ 1;
-  - API Gateway `5xx` ≥ 5 in 5 minutes;
-  - RDS `CPUUtilization` > 80 % for 15 minutes;
-  - RDS `FreeStorageSpace` < 2 GB;
-  - RDS `DatabaseConnections` close to the concurrency cap.
-- [ ] Each alarm has fired at least once. For example, stopping RDS triggers the 5xx alarm, and the email arrives. Screenshots are kept.
-- [ ] The number of alarms and their monthly cost (about $0.10 each) are noted.
+- [ ] มี SNS topic และยืนยันการ subscribe อีเมลของผู้พัฒนาแล้ว
+- [ ] กำหนด alarm:
+  - Lambda `Errors` ≥ 1 ใน 5 นาที
+  - Lambda `Throttles` ≥ 1
+  - API Gateway `5xx` ≥ 5 ใน 5 นาที
+  - RDS `CPUUtilization` > 80 % นาน 15 นาที
+  - RDS `FreeStorageSpace` < 2 GB
+  - RDS `DatabaseConnections` ใกล้เพดาน concurrency
+- [ ] ทุก alarm เคยทำงานอย่างน้อย 1 ครั้ง เช่น หยุด RDS แล้ว alarm 5xx ทำงานและอีเมลมาถึง เก็บ screenshot ไว้
+- [ ] บันทึกจำนวน alarm และค่าใช้จ่ายรายเดือน (ราว $0.10 ต่อ alarm)
 
 ### [#91](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/91) · [V4][Frontend] Design system and shared layout
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Redesign the site while keeping its existing colours.
+**รายละเอียด**
+ออกแบบเว็บใหม่โดยคงสีเดิมไว้
 
 `style.css`:
-- **Colour:**
-  - tokens for the existing palette;
-  - darker shades so small text passes WCAG AA;
-  - one status badge set and one table style for every page.
-- **Typography:**
-  - Prompt for headings and navigation, Sarabun for body text;
-  - body line height of about 1.7 for Thai;
-  - no letter-spacing on Thai text.
+- **สี:**
+  - token ของ palette เดิม
+  - เฉดเข้มขึ้นให้ข้อความขนาดเล็กผ่าน WCAG AA
+  - badge สถานะชุดเดียวและรูปแบบตารางเดียวทุกหน้า
+- **ตัวอักษร:**
+  - Prompt สำหรับหัวข้อและเมนู, Sarabun สำหรับเนื้อหา
+  - line height ของเนื้อหาราว 1.7 สำหรับภาษาไทย
+  - ไม่มี letter-spacing บนข้อความไทย
 - **Layout:**
-  - spacing and radius tokens;
-  - three breakpoints: 640, 900 and 1200 px;
-  - colour bands.
-- **Cleanup:** remove unused CSS, every `!important`, and all inline and page-level styles.
+  - token ระยะห่างและมุมโค้ง
+  - 3 breakpoint: 640, 900 และ 1200 px
+  - แถบสี
+- **ทำความสะอาด:** ลบ CSS ที่ไม่ใช้ `!important` ทุกตัว และ style แบบ inline และระดับหน้าทั้งหมด
 
-`layout.js` builds the header, sidebar and footer from one place, with a menu that depends on the user's role. Each page then contains only `<div data-layout>`.
+`layout.js` สร้าง header, sidebar และ footer จากที่เดียว เมนูขึ้นกับบทบาทของผู้ใช้ แต่ละหน้าจึงมีแค่ `<div data-layout>`
 
-**Related issues**
-- Blocks #92 and all page issues (#93 – #101).
+**Issue ที่เกี่ยวข้อง**
+- ต้องทำก่อน #92 และทุก issue ของหน้า (#93 – #101)
 
 **Definition of Done**
-- [ ] The original palette is kept. Text colours used at small sizes pass WCAG AA 4.5:1, and the PR lists the contrast checks.
-- [ ] Fonts:
-  - Prompt for headings and navigation, Sarabun for body text;
-  - both are loaded from one correct Google Fonts URL.
-- [ ] No `letter-spacing` applies to Thai text, and body line height is about 1.7.
-- [ ] Only the 640, 900 and 1200 px breakpoints remain, and every page works at 375 px with no horizontal scrolling.
-- [ ] Every page uses the same status badge set (pass, warn, fail, info) and the same table style.
-- [ ] A grep finds no `!important`, no page-level `<style>` blocks and no inline `style=` attributes.
-- [ ] The header, sidebar and footer come only from `layout.js`:
-  - menu items depend on the user's role;
-  - the hamburger is a `<button>` with `aria-expanded`;
-  - focus is managed when the menu opens and closes.
-- [ ] Screenshots of every page at desktop width and at 375 px are attached to the PR.
+- [ ] คง palette เดิม สีข้อความที่ใช้กับขนาดเล็กผ่าน WCAG AA 4.5:1 และ PR ระบุการตรวจ contrast
+- [ ] Font:
+  - Prompt สำหรับหัวข้อและเมนู, Sarabun สำหรับเนื้อหา
+  - โหลดทั้งสองจาก Google Fonts URL เดียวที่ถูกต้อง
+- [ ] ไม่มี `letter-spacing` กับข้อความไทย และ line height ของเนื้อหาราว 1.7
+- [ ] เหลือแค่ breakpoint 640, 900 และ 1200 px และทุกหน้าใช้ได้ที่ 375 px โดยไม่มี horizontal scroll
+- [ ] ทุกหน้าใช้ badge สถานะชุดเดียวกัน (pass, warn, fail, info) และรูปแบบตารางเดียวกัน
+- [ ] grep ไม่พบ `!important`, `<style>` ระดับหน้า หรือ attribute `style=` แบบ inline
+- [ ] header, sidebar และ footer มาจาก `layout.js` เท่านั้น:
+  - รายการเมนูขึ้นกับบทบาท
+  - ปุ่ม hamburger เป็น `<button>` มี `aria-expanded`
+  - จัดการ focus เมื่อเปิดและปิดเมนู
+- [ ] แนบ screenshot ทุกหน้าที่ความกว้าง desktop และ 375 px ใน PR
 
 ### [#92](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/92) · [V4][Frontend] Shared client modules: config, API client, auth, audit renderer
 
-**Priority:** MUST (retry and fallback are SHOULD)
+**ความสำคัญ:** MUST (retry และ fallback เป็น SHOULD)
 
-**Description**
-Every page shares a set of modules:
-- **`config.js`:** the API base URL and the Cognito domain, client and redirect URL. It replaces the `auth-config.js` placeholder and the hard-coded `API_BASE`.
-- **`api.js`** wraps `fetch`:
-  - a timeout on every request;
-  - retry with backoff, for GET requests only;
-  - for public course data, the last good response is kept and shown if the API goes down;
-  - clear messages for 401, 403, 404, 409, 429 and 503;
-  - no `Authorization` header on public GET requests.
+**รายละเอียด**
+ทุกหน้าใช้ module ชุดเดียวกัน:
+- **`config.js`:** URL ของ API และ domain, client, redirect URL ของ Cognito แทน placeholder ใน `auth-config.js` และ `API_BASE` ที่ hard-code ไว้
+- **`api.js`** ครอบ `fetch`:
+  - timeout ทุก request
+  - retry พร้อม backoff เฉพาะ GET
+  - ข้อมูลรายวิชาสาธารณะเก็บ response ล่าสุดที่ดีไว้แสดงเมื่อ API ล่ม
+  - ข้อความชัดเจนสำหรับ 401, 403, 404, 409, 429 และ 503
+  - ไม่ส่ง header `Authorization` กับ GET สาธารณะ
 - **`auth.js`:**
-  - Hosted UI sign-in with PKCE;
-  - the `staff` role;
-  - exact group matching, with users in several groups supported;
-  - clears expired tokens;
-  - decodes token claims as UTF-8, so Thai names display correctly.
-- **`gradAudit.js`:** one renderer for graduation results, used by both graduation pages. It writes only through `textContent`, which removes the XSS at the old `graduation-status.html:186`.
+  - login ผ่าน Hosted UI ด้วย PKCE
+  - บทบาท `staff`
+  - จับคู่ group แบบตรงทุกตัว รองรับผู้ใช้หลาย group
+  - ล้าง token ที่หมดอายุ
+  - decode claim ของ token เป็น UTF-8 ชื่อภาษาไทยจึงแสดงถูก
+- **`gradAudit.js`:** ตัวแสดงผลการตรวจการจบตัวเดียวที่ทั้งสองหน้าใช้ เขียนผ่าน `textContent` เท่านั้น ซึ่งปิด XSS ที่ `graduation-status.html:186` เดิม
 
-**Related issues**
-- Depends on #69 and #91.
-- Blocks #93 – #101.
-- Supersedes #42 (client side).
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #69 และ #91
+- ต้องทำก่อน #93 – #101
+- แทนที่ #42 (ฝั่ง client)
 
 **Definition of Done**
-- [ ] No page hard-codes the API URL or the Cognito settings, and `auth-config.js` is removed.
-- [ ] Sign-in, callback, token storage and the role-based redirect work for all four groups and for a user in several groups.
-- [ ] Group checks are exact: a group named `student-admin` does not grant `student`.
-- [ ] Expired tokens are cleared and the user is sent to sign in again. Thai characters in claims display correctly.
-- [ ] Every request times out after a set limit. 401, 403, 404, 409, 429, 503 and network errors each show a readable Thai message.
-- [ ] *(SHOULD)* GET requests retry up to N times with exponential backoff and jitter. POST, PUT and DELETE never retry on their own.
-- [ ] *(SHOULD)* When the API is down, course pages show the last data that loaded successfully, with a visible "offline data as of <time>" notice.
-- [ ] `gradAudit.js` renders only through `textContent` and DOM APIs: a student name containing `<img src=x onerror=alert(1)>` shows as text.
+- [ ] ไม่มีหน้าใด hard-code URL ของ API หรือค่า Cognito และลบ `auth-config.js` แล้ว
+- [ ] login, callback, การเก็บ token และ redirect ตามบทบาททำงานได้ทั้ง 4 group และผู้ใช้หลาย group
+- [ ] ตรวจ group แบบตรงทุกตัว: group ชื่อ `student-admin` ไม่ได้สิทธิ์ `student`
+- [ ] token หมดอายุถูกล้างและผู้ใช้ถูกส่งไป login ใหม่ อักษรไทยใน claim แสดงถูก
+- [ ] ทุก request timeout ตามที่ตั้ง 401, 403, 404, 409, 429, 503 และ network error แสดงข้อความไทยที่อ่านเข้าใจ
+- [ ] *(SHOULD)* GET retry ได้ไม่เกิน N ครั้งด้วย exponential backoff และ jitter ส่วน POST, PUT และ DELETE ไม่ retry เอง
+- [ ] *(SHOULD)* เมื่อ API ล่ม หน้ารายวิชาแสดงข้อมูลล่าสุดที่โหลดสำเร็จ พร้อมข้อความ "ข้อมูลออฟไลน์ ณ <เวลา>" ที่มองเห็นชัด
+- [ ] `gradAudit.js` แสดงผลผ่าน `textContent` และ DOM API เท่านั้น: ชื่อนักศึกษาที่มี `<img src=x onerror=alert(1)>` แสดงเป็นข้อความ
 
 ### [#93](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/93) · [V4][Frontend] Student graduation page on registrar data
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-TC1. `graduation-requirements.html` is for students only. It calls `GET /graduation/me` instead of using mock data, and keeps the page's existing structure:
-- **Status band:** student status and outstanding debt.
-- **Credits band:** minimum, registered, passed and pending credits.
-- **Duration band:** the 16-regular-semester limit and the semesters studied so far.
-- **GPA band:** the minimum and the current value.
-- **Verdict:** the 3-state verdict, with a checklist of the conditions not yet met.
-- **Data-freshness band.**
-- **Category table:** required, earned, pending, GPA and status per category. Expanding a category shows which courses were counted in it.
-- **Minor progress.**
-- **Source:** the curriculum document the rules come from.
+**รายละเอียด**
+TC1 `graduation-requirements.html` สำหรับนักศึกษาเท่านั้น เรียก `GET /graduation/me` แทน mock data และคงโครงสร้างเดิมของหน้า:
+- **แถบสถานะ:** สถานภาพและหนี้ค้าง
+- **แถบหน่วยกิต:** ขั้นต่ำ, ลงทะเบียน, ผ่าน และรอผล
+- **แถบระยะเวลา:** ขีดจำกัด 16 ภาคปกติและจำนวนภาคที่เรียนมาแล้ว
+- **แถบเกรดเฉลี่ย:** ขั้นต่ำและค่าปัจจุบัน
+- **ผลตรวจ:** 3 สถานะพร้อม checklist ของเงื่อนไขที่ยังไม่ผ่าน
+- **แถบความเป็นปัจจุบันของข้อมูล**
+- **ตารางหมวด:** ต้องการ ได้แล้ว รอผล เกรดเฉลี่ย และสถานะรายหมวด กดขยายหมวดเพื่อดูวิชาที่ถูกนับ
+- **ความคืบหน้าวิชาโท**
+- **ที่มา:** เอกสารหลักสูตรที่กฎมาจาก
 
-**Related issues**
-- Depends on #83 and #92.
-- Used by #104 and #106.
-- Supersedes #43 (with #83).
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #83 และ #92
+- ใช้โดย #104 และ #106
+- แทนที่ #43 (ร่วมกับ #83)
 
 **Definition of Done**
-- [ ] The mock data is removed: the page loads from `GET /graduation/me`, `requireRole('student')` is active, and other roles are redirected.
-- [ ] For every #76 case, the verdict and the list of unmet conditions match the expected results in the sample README.
-- [ ] Outstanding debt, maximum study duration (16 regular semesters) and minimum credits (123) each show pass or fail.
-- [ ] The data-status band shows:
-  - the as-of term and the import date;
-  - any stale or missing terms;
-  - pending courses;
-  - whom to contact.
-- [ ] Expanding a category lists the courses counted in it. A course counted in two categories appears in both.
-- [ ] A student with no registrar record sees a clear message rather than an empty page.
-- [ ] The rules' source (the 2566 curriculum, TQF2) is shown on the page.
+- [ ] ลบ mock data แล้ว หน้าโหลดจาก `GET /graduation/me` มี `requireRole('student')` และบทบาทอื่นถูก redirect
+- [ ] ทุกกรณีของ #76 ผลตรวจและรายการเงื่อนไขที่ไม่ผ่านตรงกับผลที่คาดใน README ของข้อมูลตัวอย่าง
+- [ ] หนี้ค้าง ระยะเวลาศึกษาสูงสุด (16 ภาคปกติ) และหน่วยกิตขั้นต่ำ (123) แสดงผ่านหรือไม่ผ่านทุกข้อ
+- [ ] แถบสถานะข้อมูลแสดง:
+  - ภาคของข้อมูลและวันที่นำเข้า
+  - ภาคที่เก่าหรือขาด
+  - วิชาที่รอผล
+  - ผู้ที่ต้องติดต่อ
+- [ ] ขยายหมวดแล้วเห็นวิชาที่ถูกนับ วิชาที่นับใน 2 หมวดแสดงในทั้งสองหมวด
+- [ ] นักศึกษาที่ไม่มีข้อมูลทะเบียนเห็นข้อความชัดเจนแทนหน้าว่าง
+- [ ] แสดงที่มาของกฎ (หลักสูตร 2566, มคอ.2) บนหน้า
 
 ### [#94](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/94) · [V4][Frontend] Instructor and staff graduation status page
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-TC2. On `graduation-status.html`:
-- an instructor sees a list of their advisees;
-- staff can search for any student;
-- selecting a student shows the same result view as #93, read-only, through the shared `gradAudit.js`.
+**รายละเอียด**
+TC2 ใน `graduation-status.html`:
+- อาจารย์เห็นรายชื่อ advisee ของตน
+- เจ้าหน้าที่ค้นนักศึกษาได้ทุกคน
+- เลือกนักศึกษาแล้วเห็นผลแบบเดียวกับ #93 แบบอ่านอย่างเดียว ผ่าน `gradAudit.js` ตัวเดียวกัน
 
-When registrar data is incomplete, the page must say plainly what is missing, as of when, and whom to contact. TC2 asks exactly how clearly the system states this.
+เมื่อข้อมูลทะเบียนไม่ครบ หน้าเว็บต้องบอกตรง ๆ ว่าขาดอะไร ณ เวลาใด และต้องติดต่อใคร TC2 ถามตรงนี้ว่าระบบบอกได้ชัดแค่ไหน
 
-**Related issues**
-- Depends on #83 and #92.
-- Used by #104 and #106.
-- Supersedes #44 (with #83).
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #83 และ #92
+- ใช้โดย #104 และ #106
+- แทนที่ #44 (ร่วมกับ #83)
 
 **Definition of Done**
-- [ ] An instructor sees only their advisees. Staff can search any student by code or name.
-- [ ] Selecting a student shows the #93 result view, read-only.
-- [ ] For a student with missing terms or no data, the page states what is missing, as of which term and date, and whom to contact. A tester can understand it with no help from the developer.
-- [ ] Opening a non-advisee's result by URL shows a 403 message, not an empty page.
-- [ ] Students who open this page are redirected to their own page. A coordinator in neither `instructor` nor `staff` sees a no-access message.
-- [ ] A test student name containing HTML renders as plain text.
+- [ ] อาจารย์เห็นเฉพาะ advisee ของตน เจ้าหน้าที่ค้นนักศึกษาทุกคนด้วยรหัสหรือชื่อได้
+- [ ] เลือกนักศึกษาแล้วเห็นผลแบบ #93 แบบอ่านอย่างเดียว
+- [ ] นักศึกษาที่ภาคขาดหรือไม่มีข้อมูล หน้าบอกว่าขาดอะไร ณ ภาคและวันที่ใด และต้องติดต่อใคร ผู้ทดสอบเข้าใจได้โดยไม่ต้องให้ผู้พัฒนาช่วย
+- [ ] เปิดผลของคนที่ไม่ใช่ advisee ผ่าน URL แล้วเห็นข้อความ 403 ไม่ใช่หน้าว่าง
+- [ ] นักศึกษาที่เปิดหน้านี้ถูก redirect ไปหน้าของตน coordinator ที่ไม่อยู่ใน `instructor` หรือ `staff` เห็นข้อความไม่มีสิทธิ์
+- [ ] ชื่อนักศึกษาทดสอบที่มี HTML แสดงเป็นข้อความธรรมดา
 
 ### [#95](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/95) · [V4][Frontend] Public graduation requirements on the program page
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-FR1 asks for graduation conditions to be visible without signing in. `program.html` gets a graduation-conditions section, loaded from `/curriculum/{curriculumId}/requirements`. It shows:
-- the category tree, with minimum credits;
-- the curriculum-level rules: total credits, GPAX, maximum study duration and the other conditions;
-- the source document.
+**รายละเอียด**
+FR1 ต้องการให้เห็นเงื่อนไขการจบโดยไม่ต้อง login `program.html` จึงมีส่วนเงื่อนไขการจบที่โหลดจาก `/curriculum/{curriculumId}/requirements` แสดง:
+- tree หมวดพร้อมหน่วยกิตขั้นต่ำ
+- กฎระดับหลักสูตร: หน่วยกิตรวม GPAX ระยะเวลาศึกษาสูงสุด และเงื่อนไขอื่น
+- เอกสารที่มา
 
-**Related issues**
-- Depends on #84 and #92.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #84 และ #92
 
 **Definition of Done**
-- [ ] The section shows the category tree with minimum credits, plus GPAX, maximum study duration, the other conditions and the source.
-- [ ] It works signed out and sends no `Authorization` header.
-- [ ] For `cnc`, it says the requirements are not yet in the system instead of showing an empty table.
-- [ ] Course codes in the tree link to the course details.
+- [ ] ส่วนนี้แสดง tree หมวดพร้อมหน่วยกิตขั้นต่ำ GPAX ระยะเวลาศึกษาสูงสุด เงื่อนไขอื่น และที่มา
+- [ ] ใช้ได้โดยไม่ login และไม่ส่ง header `Authorization`
+- [ ] สำหรับ `cnc` บอกว่าระบบยังไม่มีเกณฑ์ แทนการแสดงตารางว่าง
+- [ ] รหัสวิชาใน tree ลิงก์ไปรายละเอียดวิชา
 
 ### [#96](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/96) · [V4][Frontend] Curriculum editor with change history
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-FR7 and FR8. `curriculum-edit.html` lets a coordinator edit any of the three curricula. Plan options come from real data, which fixes the V3 options that did not match the database. Coordinators can add, move and remove plan entries; a version conflict (409) is handled; and a history panel shows the audit log.
+**รายละเอียด**
+FR7 และ FR8 `curriculum-edit.html` ให้ผู้ดูแลหลักสูตรแก้หลักสูตรใดก็ได้ใน 3 หลักสูตร ตัวเลือกแผนมาจากข้อมูลจริง ซึ่งแก้ตัวเลือกของ V3 ที่ไม่ตรงกับฐานข้อมูล ผู้ดูแลเพิ่ม ย้าย และลบรายการในแผนได้ จัดการ version conflict (409) และมีแผงประวัติแสดง audit log
 
-**Related issues**
-- Depends on #85, #86 and #92.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #85, #86 และ #92
 
 **Definition of Done**
-- [ ] All three curricula can be selected, and plan options come from the API.
-- [ ] A coordinator can add, move and remove a course in a plan, and the change is still there after a reload.
-- [ ] *(SHOULD)* A 409 shows "someone changed this entry first" with the current values, and offers a reload.
-- [ ] The history panel lists changes from `/audit/curriculum-changes` (who, what, when, old → new) and supports the filters.
-- [ ] Non-coordinators are redirected with a message, and the API rejects them anyway.
+- [ ] เลือกได้ทั้ง 3 หลักสูตร และตัวเลือกแผนมาจาก API
+- [ ] ผู้ดูแลเพิ่ม ย้าย และลบวิชาในแผนได้ และการเปลี่ยนแปลงยังอยู่หลัง reload
+- [ ] *(SHOULD)* 409 แสดง "มีผู้แก้รายการนี้ก่อนแล้ว" พร้อมค่าปัจจุบัน และเสนอให้โหลดใหม่
+- [ ] แผงประวัติแสดงการเปลี่ยนแปลงจาก `/audit/curriculum-changes` (ใคร อะไร เมื่อไร เก่า → ใหม่) และรองรับตัวกรอง
+- [ ] ผู้ที่ไม่ใช่ coordinator ถูก redirect พร้อมข้อความ และ API ปฏิเสธอยู่แล้ว
 
 ### [#97](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/97) · [V4][Frontend] Q&A page
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-FR2. The V1 Q&A page was removed. The new `qa.html` searches the FAQ and related courses, and lets a guest submit a question that has no answer yet.
+**รายละเอียด**
+FR2 หน้า Q&A ของ V1 ถูกลบไปแล้ว `qa.html` ใหม่ค้น FAQ และวิชาที่เกี่ยวข้อง และให้ guest ส่งคำถามที่ยังไม่มีคำตอบได้
 
-**Related issues**
-- Depends on #87 and #92.
-- #132 adds the answer-status view.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #87 และ #92
+- หน้าแสดงสถานะการตอบคำถามเลื่อนเป็น future work
 
 **Definition of Done**
-- [ ] Works signed out. The page has a labelled search box, FAQ results with their answer and link, and related courses.
-- [ ] When nothing matches, the user can submit the question, optionally with a contact email, and sees a confirmation. Submitted text renders as plain text.
-- [ ] The page is linked from the menu and from the home page.
-- [ ] A 429 shows a readable "too many requests, try again shortly" message.
+- [ ] ใช้ได้โดยไม่ login หน้ามีช่องค้นที่มี label ผล FAQ พร้อมคำตอบและลิงก์ และวิชาที่เกี่ยวข้อง
+- [ ] เมื่อไม่พบผล ผู้ใช้ส่งคำถามได้ (ใส่อีเมลติดต่อได้ถ้าต้องการ) และเห็นการยืนยัน ข้อความที่ส่งแสดงเป็นข้อความธรรมดา
+- [ ] มีลิงก์ไปหน้านี้จากเมนูและหน้าแรก
+- [ ] 429 แสดงข้อความ "มีคำขอมากเกินไป กรุณาลองใหม่อีกครั้ง" ที่อ่านเข้าใจ
 
 ### [#98](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/98) · [V4][Frontend] Registrar import page
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-FR6. A new staff-only page, `registrar-import.html`, used to:
-- upload a registrar CSV;
-- preview it before uploading;
-- see each upload's outcome, including row errors;
-- browse the history of batches, with the term the data is current to.
+**รายละเอียด**
+FR6 หน้าใหม่สำหรับเจ้าหน้าที่เท่านั้น `registrar-import.html` ใช้เพื่อ:
+- อัปโหลด CSV จากสำนักทะเบียน
+- ดูตัวอย่างก่อนอัปโหลด
+- ดูผลของการอัปโหลดแต่ละครั้งรวมถึง error รายแถว
+- ดูประวัติ batch พร้อมภาคที่ข้อมูลเป็นปัจจุบัน
 
-**Related issues**
-- Depends on #82 and #92.
-- Used by #104.
-- Changed to direct-to-S3 upload by #127.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #82 และ #92
+- ใช้โดย #104
+- การอัปโหลดตรงไป S3 เลื่อนเป็น future work
 
 **Definition of Done**
-- [ ] Only staff can open the page.
-- [ ] Choosing a file and an as-of term shows the row count and the first rows before upload. A file above the #82 limit shows a size warning.
-- [ ] After an upload, the page shows the batch status (`applied`, `partial` or `failed`), its counts, and each rejected row with line number and reason.
-- [ ] The batch history shows status, as-of term, uploader and time, and the current data term is shown prominently.
-- [ ] Re-uploading a file shows "already imported", with the original batch.
+- [ ] เฉพาะเจ้าหน้าที่เปิดหน้านี้ได้
+- [ ] เลือกไฟล์และภาคของข้อมูลแล้วเห็นจำนวนแถวและแถวแรก ๆ ก่อนอัปโหลด ไฟล์ที่เกินขีดของ #82 แสดงคำเตือนขนาด
+- [ ] หลังอัปโหลด หน้าแสดงสถานะ batch (`applied`, `partial` หรือ `failed`) จำนวน และแถวที่ถูกปฏิเสธพร้อมเลขบรรทัดและเหตุผล
+- [ ] ประวัติ batch แสดงสถานะ ภาคของข้อมูล ผู้อัปโหลด และเวลา และแสดงภาคปัจจุบันของข้อมูลเด่นชัด
+- [ ] อัปโหลดไฟล์ซ้ำแสดง "นำเข้าแล้ว" พร้อม batch เดิม
 
 ### [#99](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/99) · [V4][Frontend] Home page with role-based entry points
 
-**Priority:** SHOULD
+**ความสำคัญ:** SHOULD
 
-**Description**
-A new `index.html`. Cards lead to course search, curricula and Q&A, plus role-specific cards:
-- my graduation status;
-- my advisees;
-- registrar import;
-- the curriculum editor.
+**รายละเอียด**
+`index.html` ใหม่ มีการ์ดไปค้นรายวิชา หลักสูตร และ Q&A พร้อมการ์ดตามบทบาท:
+- สถานะการจบของฉัน
+- advisee ของฉัน
+- นำเข้าข้อมูลทะเบียน
+- แก้หลักสูตร
 
-Because the S3 REST endpoint serves no index document, the site's published entry URL names this file explicitly.
+S3 REST endpoint ไม่เสิร์ฟ index document URL เข้าเว็บที่เผยแพร่จึงระบุไฟล์นี้ตรง ๆ
 
-**Related issues**
-- Depends on #92.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #92
 
 **Definition of Done**
-- [ ] Signed-out users see only the public cards; a signed-in user also sees the cards for every role they hold.
-- [ ] All links use explicit `.html` paths.
-- [ ] Works at 375 px.
+- [ ] ผู้ที่ไม่ได้ login เห็นแค่การ์ดสาธารณะ ผู้ที่ login แล้วเห็นการ์ดของทุกบทบาทที่ตนมีด้วย
+- [ ] ทุกลิงก์ใช้ path `.html` ที่ระบุชัด
+- [ ] ใช้ได้ที่ 375 px
 
 ### [#100](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/100) · [V4][Frontend] Fix the course search page
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-FR1 correctness. On `courses.html`:
-- The elective table reads the wrong field names (around `courses.html:356-359`). It should load from `/curriculum/{curriculumId}/electives`.
-- API values are inserted as HTML without escaping.
-- Some filters are missing.
-- Rows cannot be opened with the keyboard.
+**รายละเอียด**
+ความถูกต้องของ FR1 ใน `courses.html`:
+- ตารางวิชาเลือกอ่านชื่อ field ผิด (ราว `courses.html:356-359`) ควรโหลดจาก `/curriculum/{curriculumId}/electives`
+- ค่าจาก API ถูกใส่เป็น HTML โดยไม่ escape
+- ตัวกรองบางตัวหายไป
+- เปิดแถวด้วย keyboard ไม่ได้
 
-**Related issues**
-- Depends on #92.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #92
 
 **Definition of Done**
-- [ ] The elective table shows correct data from `GET /curriculum/{curriculumId}/electives` for all three curricula.
-- [ ] Every API value is rendered as text: a course name containing `<b>` shows literally.
-- [ ] The curriculum, year, semester, category and keyword filters combine correctly.
-- [ ] Course rows open their details with Enter or Space and have a visible focus style.
+- [ ] ตารางวิชาเลือกแสดงข้อมูลถูกต้องจาก `GET /curriculum/{curriculumId}/electives` ทั้ง 3 หลักสูตร
+- [ ] ทุกค่าจาก API แสดงเป็นข้อความ: ชื่อวิชาที่มี `<b>` แสดงตามตัวอักษร
+- [ ] ตัวกรองหลักสูตร ปี ภาค หมวด และคำค้นใช้ร่วมกันได้ถูกต้อง
+- [ ] แถววิชาเปิดรายละเอียดด้วย Enter หรือ Space และมี focus style ที่มองเห็น
 
 ### [#101](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/101) · [V4][Frontend] Role-based sign-in redirect; restyle the about and login pages
 
-**Priority:** MUST (the restyle is SHOULD)
+**ความสำคัญ:** MUST (การปรับหน้าตาเป็น SHOULD)
 
-**Description**
-After sign-in, each role is sent to its own starting page. V3 had no `staff` role and an incomplete redirect. `login.html` and `about-cs.html` also adopt the new design and formatting, and the about page's content is brought in line with the 2566 curriculum.
+**รายละเอียด**
+หลัง login แต่ละบทบาทถูกส่งไปหน้าเริ่มต้นของตน V3 ไม่มีบทบาท `staff` และ redirect ไม่ครบ `login.html` และ `about-cs.html` ใช้ design และรูปแบบใหม่ และเนื้อหาหน้า about ปรับให้ตรงหลักสูตร 2566
 
-**Related issues**
-- Depends on #92.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #92
 
 **Definition of Done**
-- [ ] After sign-in, users land on:
-  - student → their graduation page;
-  - instructor or staff → the graduation status page;
-  - coordinator → the curriculum editor;
-  - a user in several groups → the home page, showing all their cards.
-- [ ] The Google Fonts URL is fixed, and both files are readably formatted (no minified lines).
-- [ ] *(SHOULD)* `about-cs.html` matches the 2566 curriculum: two majors, the 123-credit structure, at most 16 regular semesters, four minors, and career paths.
+- [ ] หลัง login ผู้ใช้ไปที่:
+  - นักศึกษา → หน้าตรวจการจบของตน
+  - อาจารย์หรือเจ้าหน้าที่ → หน้าสถานะการจบ
+  - ผู้ดูแลหลักสูตร → หน้าแก้หลักสูตร
+  - ผู้ใช้หลาย group → หน้าแรกที่แสดงการ์ดทั้งหมดของตน
+- [ ] แก้ Google Fonts URL แล้ว และทั้งสองไฟล์จัดรูปแบบให้อ่านได้ (ไม่มีบรรทัดที่ minify)
+- [ ] *(SHOULD)* `about-cs.html` ตรงกับหลักสูตร 2566: 2 สาขา โครงสร้าง 123 หน่วยกิต ไม่เกิน 16 ภาคปกติ วิชาโท 4 สาขา และเส้นทางอาชีพ
 
 ### [#102](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/102) · [V4][Testing] Unit tests: graduation engine, CSV parser, role parsing
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Unit tests (`node:test` run through `tsx`) cover the logic whose mistakes would give students a wrong answer: the graduation rules, registrar CSV parsing, and parsing of role claims.
+**รายละเอียด**
+unit test (`node:test` รันผ่าน `tsx`) ครอบคลุม logic ที่ถ้าผิดจะทำให้นักศึกษาได้คำตอบผิด: กฎการจบ การ parse CSV ของสำนักทะเบียน และการ parse claim บทบาท
 
-**Related issues**
-- Depends on #80, #81 and #82.
-- Uses #76.
-- Run in CI by #120.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #80, #81 และ #82
+- ใช้ #76
+- รันใน CI โดย #118
 
 **Definition of Done**
-- [ ] `npm test` passes on a clean checkout.
-- [ ] Engine tests include one per #76 case, plus these edge cases:
-  - a repeated course with a better grade;
-  - a course in two categories;
-  - pending I and IP grades;
-  - S and U grades;
-  - a W grade;
-  - free electives excluding 100-level general education;
-  - the other plan's 2.1.3 ignored;
-  - a minor not affecting the verdict;
-  - the `cnc` curriculum.
-- [ ] CSV parser tests cover:
-  - a valid file;
-  - a wrong header;
-  - a UTF-8 BOM and CRLF line endings;
-  - quoted commas;
-  - Thai names;
-  - an invalid grade, a duplicate row, and an empty file.
-- [ ] Role-parsing tests cover every claim format from #80 and the multi-group union.
-- [ ] Test names state the rule being checked. Line coverage of `src/domain/` is reported, with a target of at least 80 %.
+- [ ] `npm test` ผ่านบน checkout ใหม่
+- [ ] test ของ engine มีกรณีละ 1 test ตาม #76 และกรณีขอบดังนี้:
+  - วิชาเรียนซ้ำที่ได้เกรดดีขึ้น
+  - วิชาที่อยู่ 2 หมวด
+  - เกรด I และ IP ที่รอผล
+  - เกรด S และ U
+  - เกรด W
+  - วิชาเลือกเสรีที่ไม่รวมศึกษาทั่วไประดับ 100
+  - ไม่นับ 2.1.3 ของอีกแผน
+  - วิชาโทไม่กระทบผล
+  - หลักสูตร `cnc`
+- [ ] test ของ CSV parser ครอบคลุม:
+  - ไฟล์ที่ถูกต้อง
+  - header ผิด
+  - UTF-8 BOM และบรรทัดแบบ CRLF
+  - comma ใน quote
+  - ชื่อภาษาไทย
+  - เกรดไม่ถูกต้อง แถวซ้ำ และไฟล์ว่าง
+- [ ] test การ parse บทบาทครอบคลุมทุกรูปแบบ claim จาก #80 และ union ของหลาย group
+- [ ] ชื่อ test บอกกฎที่ตรวจ และรายงาน line coverage ของ `src/domain/` เป้าหมายอย่างน้อย 80 %
 
 ### [#103](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/103) · [V4][Testing] Role access matrix and unauthorized-request tests
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-A route-by-role access matrix is written down and tested automatically against the dev server; the deployed API is tested by hand with bad tokens. This replaces #49 and #50.
+**รายละเอียด**
+เขียน access matrix ราย route × บทบาท และ test อัตโนมัติกับ dev server ส่วน API ที่ deploy แล้ว test ด้วยมือด้วย token ผิด แทนที่ #49 และ #50 (V7 ทำเป็น script `scripts/e2e-roles.sh` ใน #133)
 
-**Related issues**
-- Depends on #83 – #89.
-- Supersedes #49 and #50.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #83 – #89
+- แทนที่ #49 และ #50
 
 **Definition of Done**
-- [ ] The matrix (every route × guest, student, instructor, staff, coordinator) is committed to the docs.
-- [ ] Automated tests against the dev server check the expected status for every cell, including:
-  - an instructor opening an advisee versus a non-advisee;
-  - a student opening their own result versus another student's.
-- [ ] On the deployed API, each of these returns 401: no token, an expired token, a token from another user pool, and a tampered token. The `curl` output is kept.
-- [ ] No 4xx response contains data from the protected resource.
-- [ ] #49 and #50 are closed with comments pointing here.
+- [ ] commit matrix (ทุก route × guest, student, instructor, staff, coordinator) ลงในเอกสาร
+- [ ] test อัตโนมัติกับ dev server ตรวจ status ที่คาดของทุกช่อง รวมถึง:
+  - อาจารย์เปิด advisee เทียบกับคนที่ไม่ใช่ advisee
+  - นักศึกษาเปิดผลของตนเทียบกับของคนอื่น
+- [ ] บน API ที่ deploy แล้ว กรณีต่อไปนี้ได้ 401 ทั้งหมด: ไม่มี token, token หมดอายุ, token จาก user pool อื่น และ token ที่ถูกแก้ เก็บผล `curl` ไว้
+- [ ] ไม่มี response 4xx ใดที่มีข้อมูลของ resource ที่ป้องกัน
+- [ ] ปิด #49 และ #50 พร้อม comment ชี้มาที่นี่
 
 ### [#104](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/104) · [V4][Testing] Failure tests: bad registrar file, missing terms, database stopped
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-V4 requires the system to keep working when external data or channels are unavailable. These tests show how it behaves when the registrar sends a bad or incomplete file, when data goes stale, and when the database is down.
+**รายละเอียด**
+V4 กำหนดให้ระบบทำงานต่อได้เมื่อข้อมูลหรือช่องทางภายนอกไม่พร้อม test เหล่านี้แสดงพฤติกรรมเมื่อสำนักทะเบียนส่งไฟล์เสียหรือไม่ครบ เมื่อข้อมูลเก่า และเมื่อฐานข้อมูลล่ม
 
-**Related issues**
-- Depends on #93, #94 and #98.
-- Uses #76 and #90.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #93, #94 และ #98
+- ใช้ #76 และ #90
 
 **Definition of Done**
-- [ ] A malformed file becomes a `failed` batch, and the previous snapshot is unchanged: row counts and one student's verdict are identical before and after.
-- [ ] A partly invalid file becomes a `partial` batch: rejected rows are listed, and valid students are updated.
-- [ ] A student with missing terms gets `INCOMPLETE_DATA` with the missing terms named, on both graduation pages.
-- [ ] Data older than the stale threshold sets `isStale = true` and shows a banner.
-- [ ] With RDS stopped:
-  - public pages show the offline or last-good message *(SHOULD part)*;
-  - protected pages show a 503 message;
-  - `GET /health` reports the database as down;
-  - the alarm email arrives (if #90 is done);
-  - once RDS restarts, everything recovers without a redeploy.
-- [ ] Results are recorded in the V4 test report as a table: scenario, expected, actual, evidence link.
+- [ ] ไฟล์ผิดรูปกลายเป็น batch `failed` และ snapshot เดิมไม่เปลี่ยน: จำนวนแถวและผลตรวจของนักศึกษา 1 คนเหมือนเดิมก่อนและหลัง
+- [ ] ไฟล์ที่ผิดบางส่วนกลายเป็น batch `partial`: แถวที่ถูกปฏิเสธมีรายการ และนักศึกษาที่ถูกต้องถูกอัปเดต
+- [ ] นักศึกษาที่มีภาคขาดได้ `INCOMPLETE_DATA` พร้อมชื่อภาคที่ขาด ในทั้งสองหน้าตรวจการจบ
+- [ ] ข้อมูลที่เก่ากว่าเกณฑ์ตั้ง `isStale = true` และแสดงแถบแจ้ง
+- [ ] เมื่อหยุด RDS:
+  - หน้าสาธารณะแสดงข้อความออฟไลน์หรือข้อมูลล่าสุด *(ส่วน SHOULD)*
+  - หน้าที่ป้องกันแสดงข้อความ 503
+  - `GET /health` รายงานว่าฐานข้อมูลล่ม
+  - อีเมล alarm มาถึง (ถ้าทำ #90 แล้ว)
+  - เมื่อ RDS เปิดอีกครั้ง ทุกอย่างกลับมาโดยไม่ต้อง deploy ใหม่
+- [ ] บันทึกผลในรายงาน test ของ V4 เป็นตาราง: สถานการณ์, ผลที่คาด, ผลจริง, ลิงก์หลักฐาน
 
 ### [#105](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/105) · [V4][Testing] k6 baseline load test
 
-**Priority:** SHOULD
+**ความสำคัญ:** SHOULD
 
-**Description**
-Measure how the deployed system behaves under concurrent use (the Scale & Availability theme), and show that stage throttling actually returns 429. The numbers become the "before" figures for V6.
+**รายละเอียด**
+วัดพฤติกรรมของระบบที่ deploy แล้วเมื่อมีผู้ใช้พร้อมกัน (theme Scale & Availability) และแสดงว่า stage throttling คืน 429 จริง ตัวเลขที่ได้เป็นค่า "ก่อน" ของ V6
 
-**Related issues**
-- Depends on #89.
-- Feeds #122.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #89
+- ส่งต่อให้ #122
 
 **Definition of Done**
-- [ ] k6 scripts for public course search and for `GET /graduation/me` (with a test token) are committed under `tests/load/`.
-- [ ] Load is stepped up until throttling returns 429. p50 and p95 latency, the error rate and the 429 rate are recorded.
-- [ ] For the same time window, these CloudWatch metrics are captured:
-  - Lambda `Duration`, `Init Duration` and `Throttles`;
-  - RDS `DatabaseConnections` and `CPUUtilization`.
-- [ ] The estimated credit spent on the run (target ≤ $1) is recorded.
+- [ ] commit k6 script ของการค้นรายวิชาสาธารณะและ `GET /graduation/me` (ด้วย test token) (V6 ย้ายไปไว้ที่ `perf/k6/`)
+- [ ] เพิ่มโหลดเป็นขั้นจน throttling คืน 429 บันทึก latency p50 และ p95, error rate และอัตรา 429
+- [ ] ในช่วงเวลาเดียวกัน เก็บ CloudWatch metric:
+  - Lambda `Duration`, `Init Duration` และ `Throttles`
+  - RDS `DatabaseConnections` และ `CPUUtilization`
+- [ ] บันทึกเครดิตที่ใช้ในการรันโดยประมาณ (เป้าหมาย ≤ $1)
 
 ### [#106](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/106) · [V4][Testing] User testing of TC1 and TC2 with at least 3 real users
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-The course requires V4 to be tested by at least 3 real users from at least 2 roles. Each tester gets the scenario and the goal only, never step-by-step instructions. For each tester we record:
-- whether they finished on their own;
-- where they got stuck;
-- their suggestions.
+**รายละเอียด**
+รายวิชากำหนดให้ทดสอบ V4 กับผู้ใช้จริงอย่างน้อย 3 คนจาก 2 บทบาทขึ้นไป ผู้ทดสอบแต่ละคนได้รับแค่สถานการณ์และเป้าหมาย ไม่ได้รับขั้นตอนทีละขั้น บันทึกของแต่ละคน:
+- ทำสำเร็จเองหรือไม่
+- ติดตรงไหน
+- ข้อเสนอแนะ
 
-Where possible, testers include the three people suggested in the Group 12 brief, plus students.
+ถ้าเป็นไปได้ ผู้ทดสอบรวมถึง 3 คนที่แนะนำไว้ใน brief ของกลุ่ม 12 และนักศึกษา
 
-**Related issues**
-- Depends on #93 and #94.
-- Uses #69 (tester accounts) and #76 (data).
+> **สถานะ:** issue นี้ปิดบน GitHub แล้ว แต่ยังไม่มีบันทึกผลจริงใน `document/v4/user-testing-v4.md` §6 ต้องหาบันทึกจริงหรือเขียนตามจริงว่าไม่มี (ติดตามใน #138)
+
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #93 และ #94
+- ใช้ #69 (บัญชีผู้ทดสอบ) และ #76 (ข้อมูล)
+- ติดตามต่อใน #138
 
 **Definition of Done**
-- [ ] Sessions are scheduled for 28–30 Oct 2026 with at least 3 real users from at least 2 roles (for example, two students and one instructor or staff member).
-- [ ] TC1: a student works out whether they can graduate, and names the unmet conditions.
-- [ ] TC2: an instructor or staff member checks an advisee whose data is incomplete, and rates how clearly the limitation is stated.
-- [ ] Per tester, the record includes:
-  - role and task;
-  - whether they succeeded without help;
-  - time taken;
-  - where they got stuck;
-  - their suggestions;
-  - consent to keep notes and screenshots.
-- [ ] Every problem found becomes an issue tagged with the tester ID. Fixes made before 2 Nov are linked.
-- [ ] Results are written to `document/v4/user-testing-v4.md`.
+- [ ] นัด session วันที่ 28–30 ต.ค. 2569 กับผู้ใช้จริงอย่างน้อย 3 คนจาก 2 บทบาทขึ้นไป (เช่น นักศึกษา 2 คนและอาจารย์หรือเจ้าหน้าที่ 1 คน)
+- [ ] TC1: นักศึกษาหาคำตอบได้ว่าจบได้หรือไม่ และบอกเงื่อนไขที่ยังไม่ผ่าน
+- [ ] TC2: อาจารย์หรือเจ้าหน้าที่ตรวจ advisee ที่ข้อมูลไม่ครบ และให้คะแนนว่าระบบบอกข้อจำกัดได้ชัดแค่ไหน
+- [ ] บันทึกของผู้ทดสอบแต่ละคนมี:
+  - บทบาทและงาน
+  - ทำสำเร็จโดยไม่ต้องช่วยหรือไม่
+  - เวลาที่ใช้
+  - ติดตรงไหน
+  - ข้อเสนอแนะ
+  - ความยินยอมให้เก็บบันทึกและ screenshot
+- [ ] ทุกปัญหาที่พบกลายเป็น issue พร้อม ID ของผู้ทดสอบ และลิงก์การแก้ที่ทำก่อน 2 พ.ย.
+- [ ] เขียนผลลงใน `document/v4/user-testing-v4.md`
 
 ### [#107](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/107) · [V4][Docs] Code review V4
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Record the V4 code review as evidence of engineering practice. For every finding: where it is, why it matters, what changed, and how the fix was verified.
+**รายละเอียด**
+บันทึก code review ของ V4 เป็นหลักฐาน engineering practice ทุก finding ระบุตำแหน่ง ทำไมสำคัญ สิ่งที่เปลี่ยน และวิธีตรวจว่าแก้แล้ว
 
-**Related issues**
-- Depends on #78 – #101.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #78 – #101
 
 **Definition of Done**
-- [ ] `document/v4/code-review-v4.md` lists each finding with file:line, severity, why it matters, the change, and how it was verified.
-- [ ] It covers these V3 findings:
-  - mock data on both graduation pages;
-  - missing authorization checks;
-  - the XSS in `graduation-status.html`;
-  - the elective field-name bug;
-  - the `students` primary key;
-  - the missing role `CHECK`;
-  - the mutable audit log;
-  - the oversized Lambda zip.
-- [ ] It ends with:
-  - a suggested branch and commit split, by issue;
-  - a warning that local `main` is behind `origin/main`.
+- [ ] `document/v4/code-review-v4.md` แสดงทุก finding พร้อม file:line ระดับความรุนแรง ทำไมสำคัญ สิ่งที่เปลี่ยน และวิธีตรวจ
+- [ ] ครอบคลุม finding ของ V3 เหล่านี้:
+  - mock data ในทั้งสองหน้าตรวจการจบ
+  - ไม่มีการตรวจสิทธิ์
+  - XSS ใน `graduation-status.html`
+  - bug ชื่อ field ของวิชาเลือก
+  - primary key ของ `students`
+  - ไม่มี `CHECK` ของบทบาท
+  - audit log ที่แก้ได้
+  - Lambda zip ที่ใหญ่เกิน
+- [ ] ปิดท้ายด้วย:
+  - การแบ่ง branch และ commit ที่แนะนำตาม issue
+  - คำเตือนว่า `main` ในเครื่องตามหลัง `origin/main`
 
 ### [#108](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/108) · [V4][Docs] Learner Lab deploy guide and local testing guide
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-A step-by-step guide that someone else could follow in a new Learner Lab, plus a guide for testing locally without spending credit.
+**รายละเอียด**
+คู่มือทีละขั้นที่คนอื่นทำตามได้ใน Learner Lab ใหม่ และคู่มือทดสอบบนเครื่องโดยไม่ใช้เครดิต
 
-**Related issues**
-- Depends on #68 – #90.
-- Replaced by the script-based guide in V5-10.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #68 – #90
+- ถูกแทนที่ด้วยคู่มือแบบใช้ script ใน V5 (#120) ขั้นตอน manual ของ V4 เหลือเป็นภาคผนวกของ `document/deploy/deploy-learner-lab.md`
 
 **Definition of Done**
-- [ ] `document/deploy/deploy-learner-lab.md` covers, in order:
-  1. Learner Lab basics: starting the lab, region, credential lifetime, watching the budget, `LabRole`, stopping RDS, the weekly `pg_dump`.
-  2. Step 0: inventory and reuse.
-  3. AWS CLI or CloudShell.
-  4. RDS and its security group.
-  5. Migrations and seeds through DBeaver.
-  6. The S3 HTTPS site.
-  7. The Lambda.
-  8. The HTTP API, with authorizer, throttling and CORS.
-  9. Cognito.
-  10. Alarms and SNS.
-  11. `config.js` and the site upload.
-  12. A per-role test checklist.
-  13. A cost table and a shutdown checklist.
-- [ ] The guide has been followed once from scratch, and the time taken is recorded.
-- [ ] `document/deploy/local-testing.md` covers:
-  - Docker Postgres, the dev server and a static file server;
-  - why LocalStack is not used in V4;
-  - where LocalStack could help in V6.
-- [ ] Neither guide contains secrets or real personal data.
+- [ ] `document/deploy/deploy-learner-lab.md` ครอบคลุมตามลำดับ:
+  1. พื้นฐาน Learner Lab: เริ่ม lab, region, อายุ credential, ดูงบ, `LabRole`, หยุด RDS, `pg_dump` รายสัปดาห์
+  2. Step 0: inventory และการใช้ซ้ำ
+  3. AWS CLI หรือ CloudShell
+  4. RDS และ security group
+  5. Migration และ seed ผ่าน DBeaver
+  6. เว็บ S3 แบบ HTTPS
+  7. Lambda
+  8. HTTP API พร้อม authorizer, throttling และ CORS
+  9. Cognito
+  10. Alarm และ SNS
+  11. `config.js` และการอัปโหลดเว็บ
+  12. checklist ทดสอบรายบทบาท
+  13. ตารางค่าใช้จ่ายและ checklist การปิดระบบ
+- [ ] ทำตามคู่มือตั้งแต่ต้นหนึ่งรอบ และบันทึกเวลาที่ใช้
+- [ ] `document/deploy/local-testing.md` ครอบคลุม:
+  - Postgres ใน Docker, dev server และ static file server
+  - ทำไมไม่ใช้ LocalStack ใน V4
+  - LocalStack อาจช่วยได้ตรงไหนใน V6
+- [ ] ทั้งสองคู่มือไม่มีความลับหรือข้อมูลส่วนบุคคลจริง
 
 ### [#109](https://github.com/Autthapinyakn/Group12-CS361-Project/issues/109) · [V4][Docs] README update
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-The V3 README lists four routes that do not exist. Update it to match the V4 system.
+**รายละเอียด**
+README ของ V3 ระบุ 4 route ที่ไม่มีอยู่จริง ต้องอัปเดตให้ตรงกับระบบ V4
 
-**Related issues**
-- Depends on #108.
+**Issue ที่เกี่ยวข้อง**
+- ขึ้นกับ #108
 
 **Definition of Done**
-- [ ] The README lists only routes that exist, with the access required for each.
-- [ ] It covers setup, build, tests and local running, and links to:
-  - the deploy guide;
-  - the architecture and ER documents;
-  - this issue file.
-- [ ] The AI usage declaration is updated for V4.
+- [ ] README แสดงเฉพาะ route ที่มีอยู่จริง พร้อมสิทธิ์ที่ต้องใช้ของแต่ละ route
+- [ ] ครอบคลุมการติดตั้ง build test และการรันบนเครื่อง และลิงก์ไปที่:
+  - คู่มือ deploy
+  - เอกสาร architecture และ ER
+  - ไฟล์ issue นี้
+- [ ] อัปเดต AI usage declaration สำหรับ V4
 
 ### V4-44 · [V4][Frontend] Header: room for the logo, one-line centred navigation, shorter footer
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Review feedback on the redesigned pages:
+**รายละเอียด**
+feedback จาก review หน้าที่ออกแบบใหม่:
 
-- The logo was squeezed against the top and bottom of the 64 px header.
-- Navigation labels wrapped onto two lines, sat below the vertical centre, and were not centred in their tabs.
-- The footer repeated the curriculum source line ("ข้อมูลหลักสูตรอ้างอิง มคอ.2 หลักสูตรปรับปรุง พ.ศ. 2566"), which belongs on the content pages, not on every page.
+- โลโก้ชิดขอบบนและล่างของ header สูง 64 px
+- ข้อความเมนูขึ้น 2 บรรทัด อยู่ต่ำกว่ากึ่งกลางแนวตั้ง และไม่อยู่กึ่งกลาง tab
+- footer มีบรรทัดที่มาของหลักสูตรซ้ำ ("ข้อมูลหลักสูตรอ้างอิง มคอ.2 หลักสูตรปรับปรุง พ.ศ. 2566") ซึ่งควรอยู่ในหน้าเนื้อหา ไม่ใช่ทุกหน้า
 
-Fix:
+การแก้:
 
-- Header height 72 px; brand badge 42 px.
-- Brand text on one line (`white-space: nowrap`).
-- Navigation links are flex items stretched to the header height, centred with `align-items: center` and `line-height: 1.2`; the active tab's bar sits on the header's bottom edge.
-- The top bar shows public pages only; role pages live in the side menu (V4-45). It is hidden below 1200 px, where the drawer holds every link.
-- On phones the sign-in/out button is icon-only, with a visually hidden label.
-- The source line is removed from the footer.
+- header สูง 72 px, brand badge 42 px
+- ข้อความ brand อยู่บรรทัดเดียว (`white-space: nowrap`)
+- ลิงก์เมนูเป็น flex item ยืดเต็มความสูง header จัดกึ่งกลางด้วย `align-items: center` และ `line-height: 1.2` แถบของ tab ปัจจุบันอยู่ที่ขอบล่างของ header
+- แถบบนแสดงเฉพาะหน้าสาธารณะ หน้าตามบทบาทอยู่ในเมนูข้าง (V4-45) และซ่อนเมื่อกว้างน้อยกว่า 1200 px ซึ่ง drawer มีทุกลิงก์
+- บนมือถือปุ่ม login/logout เป็นไอคอนอย่างเดียว พร้อม label ที่ซ่อนไว้สำหรับ screen reader
+- ลบบรรทัดที่มาออกจาก footer
 
-**Related issues**
-- Follows #91.
-- Related to V4-45 and V4-51.
+**Issue ที่เกี่ยวข้อง**
+- ต่อจาก #91
+- เกี่ยวกับ V4-45 และ V4-51
 
 **Definition of Done**
-- [x] The logo has clear space above and below at every width.
-- [x] Navigation labels stay on one line, vertically and horizontally centred, at 1200 px and wider.
-- [x] No page scrolls horizontally because of the header at 375, 768, 1000, 1280 or 1440 px.
-- [x] The footer no longer shows the มคอ.2 source line.
+- [x] โลโก้มีที่ว่างด้านบนและล่างทุกความกว้าง
+- [x] ข้อความเมนูอยู่บรรทัดเดียว กึ่งกลางทั้งแนวตั้งและแนวนอน ที่ 1200 px ขึ้นไป
+- [x] ไม่มีหน้าใด scroll แนวนอนเพราะ header ที่ 375, 768, 1000, 1280 หรือ 1440 px
+- [x] footer ไม่แสดงบรรทัดที่มา มคอ.2 แล้ว
 
 ### V4-45 · [V4][Frontend] Side navigation on every page
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-The side menu existed but could only be opened below 900 px. On desktop the role pages could only be reached through the top bar, which had no room for them.
+**รายละเอียด**
+เมนูข้างมีอยู่แล้วแต่เปิดได้เฉพาะเมื่อกว้างน้อยกว่า 900 px บน desktop หน้าตามบทบาทเข้าได้ทางแถบบนเท่านั้น ซึ่งไม่มีที่พอ
 
-`layout.js` now wraps the side menu and `<main>` in `.app-shell`:
+ตอนนี้ `layout.js` ครอบเมนูข้างและ `<main>` ด้วย `.app-shell`:
 
-- **1200 px and wider:** the menu is docked beside the content, sticky under the header, and scrolls on its own.
-- **Below 1200 px:** it is an off-canvas drawer opened by the menu button. It closes with the close button, the backdrop or Escape, and focus returns to the menu button.
-- Crossing the breakpoint while the drawer is open resets the drawer state.
-- The menu has two sections: public pages, and pages for the signed-in user's roles. The current page is highlighted (`aria-current="page"`).
-- Every menu item is at least 44 px high.
+- **1200 px ขึ้นไป:** เมนูติดอยู่ข้างเนื้อหา sticky ใต้ header และ scroll แยกได้
+- **ต่ำกว่า 1200 px:** เป็น drawer แบบ off-canvas เปิดด้วยปุ่มเมนู ปิดด้วยปุ่มปิด backdrop หรือ Escape และ focus กลับไปที่ปุ่มเมนู
+- เมื่อข้าม breakpoint ขณะ drawer เปิดอยู่ สถานะ drawer ถูกรีเซ็ต
+- เมนูมี 2 ส่วน: หน้าสาธารณะ และหน้าของบทบาทผู้ใช้ที่ login อยู่ หน้าปัจจุบันถูกไฮไลต์ (`aria-current="page"`)
+- ทุกรายการเมนูสูงอย่างน้อย 44 px
 
-No page markup changed: pages keep `<header id="site-header">`, `<main id="main">` and `<footer id="site-footer">`.
+markup ของหน้าไม่เปลี่ยน: หน้ายังมี `<header id="site-header">`, `<main id="main">` และ `<footer id="site-footer">`
 
-**Related issues**
-- Follows #91.
-- Related to V4-44.
+**Issue ที่เกี่ยวข้อง**
+- ต่อจาก #91
+- เกี่ยวกับ V4-44
 
 **Definition of Done**
-- [x] The side menu is visible on desktop without any click, and is a drawer on tablets and phones.
-- [x] Role pages appear only for users with that role.
-- [x] Keyboard: Tab reaches every item, Escape closes the drawer, and focus is not lost.
-- [x] Tested at 375 px and 1280 px.
+- [x] เมนูข้างเห็นบน desktop โดยไม่ต้องคลิก และเป็น drawer บน tablet และมือถือ
+- [x] หน้าตามบทบาทแสดงเฉพาะผู้ใช้ที่มีบทบาทนั้น
+- [x] Keyboard: Tab ไปถึงทุกรายการ Escape ปิด drawer และ focus ไม่หาย
+- [x] ทดสอบที่ 375 px และ 1280 px
 
 ### V4-46 · [V4][Frontend] Course detail dialog: details smaller than the course name
 
-**Priority:** SHOULD
+**ความสำคัญ:** SHOULD
 
-**Description**
-In the course dialog (`courses.html`, `program.html`), the details (credits, English name, term in the plan, category) used the same size and weight as the Thai course name in the dialog header, so the name did not stand out.
+**รายละเอียด**
+ใน dialog รายวิชา (`courses.html`, `program.html`) รายละเอียด (หน่วยกิต ชื่ออังกฤษ ภาคในแผน หมวด) ใช้ขนาดและน้ำหนักเดียวกับชื่อวิชาภาษาไทยใน header ของ dialog ชื่อวิชาจึงไม่เด่น
 
-The details are now a definition list (`<dl class="detail-list">`): labels muted, values 15 px regular. The course name is 24 px, weight 500.
+ตอนนี้รายละเอียดเป็น definition list (`<dl class="detail-list">`): label สีจาง ค่า 15 px น้ำหนักปกติ ชื่อวิชา 24 px น้ำหนัก 500
 
-**Related issues**
-- Follows #100.
+**Issue ที่เกี่ยวข้อง**
+- ต่อจาก #100
 
 **Definition of Done**
-- [x] The Thai course name is the largest text in the dialog.
-- [x] Detail labels and values are smaller than the name and not bold.
-- [x] Prerequisites still show AND/OR groups.
+- [x] ชื่อวิชาภาษาไทยเป็นข้อความใหญ่ที่สุดใน dialog
+- [x] label และค่าของรายละเอียดเล็กกว่าชื่อและไม่เป็นตัวหนา
+- [x] วิชาบังคับก่อนยังแสดงกลุ่ม AND/OR
 
 ### V4-47 · [V4][Frontend] Program page: curriculum label, study plan by year, requirement course list
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-Three problems on `program.html`:
+**รายละเอียด**
+ปัญหา 3 ข้อใน `program.html`:
 
-1. **"null" above the curriculum chips.**
-   - Cause: `chipGroup()` in `ui.js` passed `null` (no label) to the native `replaceChildren()`, which prints it as the text "null".
-   - Fix: optional children are filtered out first, and the group now has the label "หลักสูตร".
-2. **Uneven term grid.** Term cards wrapped by available width, so one year could be split across rows.
-   - Fix: one row per study year: two equal columns for terms 1 and 2, three when the year has a summer term.
-   - Every row spans the same width, so two-column cards stretch to line up with three-column rows.
-   - On tablets: two columns; on phones: one.
-3. **Overlapping bullets in the graduation requirements.** After "ดูรายวิชา", the course list kept the default list bullets inside a wrapping flex container, and the bullets overlapped the credit numbers.
-   - Fix: a bullet-free grid list with three columns: code | name | credits.
+1. **คำว่า "null" เหนือ chip หลักสูตร**
+   - สาเหตุ: `chipGroup()` ใน `ui.js` ส่ง `null` (ไม่มี label) ให้ `replaceChildren()` ซึ่งพิมพ์เป็นข้อความ "null"
+   - การแก้: กรองลูกที่ไม่มีค่าออกก่อน และกลุ่มมี label "หลักสูตร"
+2. **ตารางภาคไม่เท่ากัน** การ์ดภาคตัดบรรทัดตามความกว้าง ปีเดียวจึงอาจแยกหลายแถว
+   - การแก้: 1 แถวต่อ 1 ปีการศึกษา: 2 คอลัมน์เท่ากันสำหรับภาค 1 และ 2 และ 3 คอลัมน์เมื่อปีนั้นมีภาคฤดูร้อน
+   - ทุกแถวกว้างเท่ากัน การ์ด 2 คอลัมน์จึงยืดให้ตรงกับแถว 3 คอลัมน์
+   - บน tablet: 2 คอลัมน์, บนมือถือ: 1 คอลัมน์
+3. **bullet ซ้อนกันในเงื่อนไขการจบ** หลังกด "ดูรายวิชา" รายการวิชายังมี bullet ของ list ปกติใน flex container ที่ตัดบรรทัด และ bullet ทับตัวเลขหน่วยกิต
+   - การแก้: list แบบ grid ไม่มี bullet 3 คอลัมน์: รหัส | ชื่อ | หน่วยกิต
 
-**Related issues**
-- Follows #95.
+**Issue ที่เกี่ยวข้อง**
+- ต่อจาก #95
 
 **Definition of Done**
-- [x] No "null" text on the page; the curriculum chips are labelled "หลักสูตร".
-- [x] Each study year is one row: 2 columns, or 3 with a summer term; all rows have the same width.
-- [x] Requirement course lists show code, name and credits without overlap.
-- [x] No horizontal scrolling at 375 px.
+- [x] ไม่มีข้อความ "null" บนหน้า และ chip หลักสูตรมี label "หลักสูตร"
+- [x] แต่ละปีการศึกษาเป็น 1 แถว: 2 คอลัมน์ หรือ 3 เมื่อมีภาคฤดูร้อน ทุกแถวกว้างเท่ากัน
+- [x] รายการวิชาในเงื่อนไขการจบแสดงรหัส ชื่อ และหน่วยกิตโดยไม่ทับกัน
+- [x] ไม่มี horizontal scroll ที่ 375 px
 
 ### V4-48 · [V4][Database] Remove the cnc sample student (6809650019) from the registrar test data
 
-**Priority:** SHOULD
+**ความสำคัญ:** SHOULD
 
-**Description**
-The synthetic export contained 6809650019, a cnc student whose curriculum has no graduation requirements in the system. On `graduation-status.html` the student only ever showed "rules not configured", which confused reviewers and added nothing to the TC2 scenarios.
+**รายละเอียด**
+ข้อมูล export สังเคราะห์มี 6809650019 ซึ่งเป็นนักศึกษา cnc ที่หลักสูตรยังไม่มีเกณฑ์การจบในระบบ ใน `graduation-status.html` นักศึกษาคนนี้แสดงแค่ "ยังไม่ได้ตั้งค่าเกณฑ์" ทำให้ผู้ review สับสน และไม่เพิ่มอะไรให้สถานการณ์ TC2
 
-Changes:
+การเปลี่ยนแปลง:
 
-- Removed the student from `db/sample-registrar/generate_samples.py` and regenerated the CSV files. `registrar_2569-1.csv` now has 9 students and 366 rows.
-- The engine behaviour for an unconfigured curriculum (`INCOMPLETE_DATA`) is still unit-tested. The test builds that student in code instead of reading it from the sample file.
-- Updated the counts and the TC2 task list in the V4 documents.
+- ลบนักศึกษาออกจาก `db/sample-registrar/generate_samples.py` และสร้างไฟล์ CSV ใหม่ `registrar_2569-1.csv` เหลือนักศึกษา 9 คน 366 แถว
+- พฤติกรรมของ engine กับหลักสูตรที่ยังไม่ตั้งค่า (`INCOMPLETE_DATA`) ยังมี unit test test สร้างนักศึกษาคนนั้นในโค้ดแทนการอ่านจากไฟล์ตัวอย่าง
+- อัปเดตจำนวนและรายการงาน TC2 ในเอกสาร V4
 
-**Related issues**
-- Follows #76.
-- Related to #102 and #106.
+**Issue ที่เกี่ยวข้อง**
+- ต่อจาก #76
+- เกี่ยวกับ #102 และ #106
 
 **Definition of Done**
-- [x] 6809650019 appears in no sample file, page or document.
-- [x] `npm test` passes, including the unconfigured-curriculum case.
-- [x] The local database is reloaded and the staff list shows 9 students.
+- [x] 6809650019 ไม่อยู่ในไฟล์ตัวอย่าง หน้า หรือเอกสารใด
+- [x] `npm test` ผ่าน รวมถึงกรณีหลักสูตรที่ยังไม่ตั้งค่า
+- [x] โหลดฐานข้อมูลในเครื่องใหม่ และรายชื่อของเจ้าหน้าที่แสดง 9 คน
 
 ### V4-49 · [V4][Frontend] Curriculum editor: added courses not visible in the plan table; history cluttered by seed rows
 
-**Priority:** MUST
+**ความสำคัญ:** MUST
 
-**Description**
-A coordinator added TU111 to the applied-cs "โครงงาน" plan. The change history showed the insert, but the course did not appear in the table, so it could not be edited or deleted.
+**รายละเอียด**
+ผู้ดูแลหลักสูตรเพิ่ม TU111 ในแผน "โครงงาน" ของ applied-cs ประวัติการแก้ไขแสดงการเพิ่ม แต่วิชาไม่ขึ้นในตาราง จึงแก้หรือลบไม่ได้
 
-**Cause.**
+**สาเหตุ**
 
-- The API returned the entry correctly.
-- The table showed one plan at a time and opened on the first plan ("สหกิจศึกษา"), so the new row was filtered out.
-- The history also listed about 200 seed inserts into the graduation-requirement tables, which made it look as if many courses had been added.
+- API คืนรายการถูกต้อง
+- ตารางแสดงทีละแผนและเปิดที่แผนแรก ("สหกิจศึกษา") แถวใหม่จึงถูกกรองออก
+- ประวัติยังแสดง insert จาก seed ราว 200 แถวในตารางเกณฑ์จบ ทำให้ดูเหมือนมีการเพิ่มวิชาจำนวนมาก
 
-**Fix.**
+**การแก้**
 
-- The plan filter defaults to "ทุกแผน" (all plans), and the table has a plan column.
-- After a save, the filters switch to the saved row's plan and code, and the row is highlighted and scrolled into view.
-- The history has a "group" filter, defaulting to study-plan changes:
-  - plan: `curriculum_courses`, `courses`, `course_prerequisites`, `curriculum_elective_courses`;
-  - requirements: `grad_requirement_*`, `curricula`;
-  - all.
-- Backend: `GET /audit/curriculum-changes?group=plan|requirements`; any other value returns 400.
-- Course rows match every curriculum filter, because courses are shared.
+- ตัวกรองแผนเริ่มต้นเป็น "ทุกแผน" และตารางมีคอลัมน์แผน
+- หลังบันทึก ตัวกรองเปลี่ยนเป็นแผนและรหัสของแถวที่บันทึก และแถวถูกไฮไลต์และ scroll มาให้เห็น
+- ประวัติมีตัวกรอง "กลุ่ม" เริ่มต้นที่การเปลี่ยนแผนการเรียน:
+  - แผน: `curriculum_courses`, `courses`, `course_prerequisites`, `curriculum_elective_courses`
+  - เกณฑ์จบ: `grad_requirement_*`, `curricula`
+  - ทั้งหมด
+- Backend: `GET /audit/curriculum-changes?group=plan|requirements` ค่าอื่นคืน 400
+- แถวของ `courses` ตรงกับทุกตัวกรองหลักสูตร เพราะรายวิชาใช้ร่วมกัน
 
-**Related issues**
-- Follows #86 and #96.
+**Issue ที่เกี่ยวข้อง**
+- ต่อจาก #86 และ #96
 
 **Definition of Done**
-- [x] A course added to any plan is visible and highlighted immediately, and can be edited and deleted.
-- [x] The default history shows only study-plan changes; seed rows are reachable through the filter.
-- [x] An invalid `group` value returns 400.
-- [x] The add → edit → delete flow is tested in the browser, and each step appears in the history.
+- [x] วิชาที่เพิ่มในแผนใดก็ตามเห็นและถูกไฮไลต์ทันที และแก้และลบได้
+- [x] ประวัติค่าเริ่มต้นแสดงเฉพาะการเปลี่ยนแผนการเรียน แถวจาก seed ดูได้ผ่านตัวกรอง
+- [x] ค่า `group` ที่ไม่ถูกต้องคืน 400
+- [x] ทดสอบ flow เพิ่ม → แก้ → ลบในเบราว์เซอร์ และทุกขั้นขึ้นในประวัติ
 
 ### V4-50 · [V4][Frontend] Registrar import: column list overflows the format panel
 
-**Priority:** SHOULD
+**ความสำคัญ:** SHOULD
 
-**Description**
-"รูปแบบไฟล์ที่รองรับ" showed the 17 column names as one comma-joined string with no spaces, which cannot wrap and ran outside the panel.
+**รายละเอียด**
+"รูปแบบไฟล์ที่รองรับ" แสดงชื่อ 17 คอลัมน์เป็น string เดียวคั่นด้วย comma ไม่มีช่องว่าง จึงตัดบรรทัดไม่ได้และล้นออกนอกแผง
 
-Fix:
+การแก้:
 
-- The columns are an ordered list of badges that wrap.
-- A "คัดลอกแถวหัวคอลัมน์" button copies the exact header line.
-- Answer text in collapsible panels uses `overflow-wrap: anywhere`.
+- คอลัมน์เป็น ordered list ของ badge ที่ตัดบรรทัดได้
+- ปุ่ม "คัดลอกแถวหัวคอลัมน์" คัดลอกบรรทัด header ที่ถูกต้อง
+- ข้อความคำตอบในแผงที่ยุบได้ใช้ `overflow-wrap: anywhere`
 
-**Related issues**
-- Follows #98.
-- Related to #108 (CSV contract).
+**Issue ที่เกี่ยวข้อง**
+- ต่อจาก #98
+- เกี่ยวกับ #108 (CSV contract)
 
 **Definition of Done**
-- [x] No element of the format panel extends past its border at any tested width.
-- [x] The copied header matches the contract exactly.
+- [x] ไม่มีส่วนใดของแผงรูปแบบไฟล์ล้นขอบที่ความกว้างที่ทดสอบ
+- [x] header ที่คัดลอกตรงกับ contract ทุกตัวอักษร
 
 ### V4-51 · [V4][Frontend] Readability pass: type scale and font weights
 
-**Priority:** SHOULD
+**ความสำคัญ:** SHOULD
 
-**Description**
-Too much text was bold (weight 600), so headings did not stand out from labels, table headers, course codes, badges and numbers. The guidance applied came from the `ui-ux-pro-max` skill:
+**รายละเอียด**
+ข้อความตัวหนา (น้ำหนัก 600) มากเกินไป หัวข้อจึงไม่เด่นจาก label หัวตาราง รหัสวิชา badge และตัวเลข แนวทางที่ใช้มาจาก skill `ui-ux-pro-max`:
 
-- dark body text on a light background;
-- a consistent type scale;
-- body text not smaller than 16 px.
+- ข้อความเนื้อหาสีเข้มบนพื้นสว่าง
+- type scale ที่สม่ำเสมอ
+- ข้อความเนื้อหาไม่เล็กกว่า 16 px
 
-Changes in `style.css`:
+การเปลี่ยนแปลงใน `style.css`:
 
 - **Type scale:**
-  - 13 px: labels and badges;
-  - 15 px: secondary text and tables;
-  - 17 px: body (Sarabun has a small x-height);
-  - 19 px: card titles;
-  - 24 px: section titles;
-  - 32 px: page titles.
-- **Weight 600 is kept only for:** the page title (h1), the hero title and the graduation verdict.
-- **Weight 500 for:** section headings, table headers, course codes, statistic values, the current menu item.
-- **Weight 400 for:** form labels, badges, menu items, FAQ questions, the signed-in user's name.
-- No letter-spacing on Thai text (unchanged rule).
+  - 13 px: label และ badge
+  - 15 px: ข้อความรองและตาราง
+  - 17 px: เนื้อหา (Sarabun มี x-height เล็ก)
+  - 19 px: หัวการ์ด
+  - 24 px: หัวข้อส่วน
+  - 32 px: หัวหน้า
+- **น้ำหนัก 600 ใช้เฉพาะ:** หัวหน้า (h1), หัว hero และผลตรวจการจบ
+- **น้ำหนัก 500 สำหรับ:** หัวข้อส่วน หัวตาราง รหัสวิชา ค่าสถิติ รายการเมนูปัจจุบัน
+- **น้ำหนัก 400 สำหรับ:** label ของฟอร์ม badge รายการเมนู คำถาม FAQ ชื่อผู้ใช้ที่ login
+- ไม่มี letter-spacing บนข้อความไทย (กฎเดิม)
 
-**Related issues**
-- Follows #91.
-- Related to V4-44 – V4-50.
+**Issue ที่เกี่ยวข้อง**
+- ต่อจาก #91
+- เกี่ยวกับ V4-44 – V4-50
 
 **Definition of Done**
-- [x] Bold is limited to the elements listed above on every page.
-- [x] Body text is at least 16 px on phones and desktop.
-- [x] Text contrast stays at WCAG AA (4.5:1) for body text.
-- [x] Every page reviewed at 375 px and 1280 px.
+- [x] ตัวหนาจำกัดเฉพาะ element ที่ระบุข้างบนในทุกหน้า
+- [x] ข้อความเนื้อหาอย่างน้อย 16 px ทั้งมือถือและ desktop
+- [x] contrast ของข้อความเนื้อหายังผ่าน WCAG AA (4.5:1)
+- [x] review ทุกหน้าที่ 375 px และ 1280 px
 
 ---
 

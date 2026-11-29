@@ -1,75 +1,75 @@
 # Registrar CSV contract (V4)
 
-This is the data-exchange contract between the registrar's export and the graduation system (FR6). It is enforced by `backend/src/domain/registrarCsv.ts` and tested in `backend/test/registrarCsv.test.ts`. Sample files are in `db/sample-registrar/`.
+ข้อตกลงการแลกเปลี่ยนข้อมูลระหว่างไฟล์ export ของสำนักทะเบียนกับระบบตรวจการจบ (FR6) บังคับใช้โดย `backend/src/domain/registrarCsv.ts` และมี test ใน `backend/test/registrarCsv.test.ts` ไฟล์ตัวอย่างอยู่ใน `db/sample-registrar/`
 
-## 1. Delivery
+## 1. การส่งข้อมูล
 
-| Item | Rule |
+| รายการ | กติกา |
 |---|---|
-| Channel (V4) | Staff upload the file on `registrar-import.html`, which calls `POST /registrar/imports` (staff role only) |
-| Channel (V6, planned) | Presigned upload to a private S3 bucket, processed by an import worker |
-| Frequency | At least once per term, after grades are final; extra files at any time (for example corrections) |
-| Encoding | UTF-8, BOM optional; RFC 4180 CSV (comma, double-quote quoting, CRLF or LF) |
-| Size | ≤ 5 MB per file (Lambda's synchronous payload limit is 6 MB); split larger exports by curriculum or year |
-| "As of" term | Chosen by staff at upload (`asOfYear` in Buddhist Era, `asOfSemester` 1, 2 or 3). It is the last term whose grades the file contains |
+| ช่องทาง (V4) | เจ้าหน้าที่อัปโหลดไฟล์ที่ `registrar-import.html` ซึ่งเรียก `POST /registrar/imports` (เฉพาะบทบาท staff) |
+| ช่องทาง (อนาคต) | presigned upload ไปยัง S3 bucket ส่วนตัว แล้วให้ import worker ประมวลผล (V6 ตัดสินใจคงแบบ synchronous ไว้ ดู `document/v6/architecture-v6.md`) |
+| ความถี่ | อย่างน้อยภาคละครั้งหลังเกรดออกครบ และส่งไฟล์เพิ่มได้ทุกเมื่อ (เช่น ไฟล์แก้ไข) |
+| Encoding | UTF-8 มีหรือไม่มี BOM ก็ได้; CSV ตาม RFC 4180 (คั่นด้วย comma, quote ด้วย double-quote, CRLF หรือ LF) |
+| ขนาด | ≤ 5 MB ต่อไฟล์ (payload แบบ synchronous ของ Lambda จำกัด 6 MB) ถ้าใหญ่กว่าให้แบ่งตามหลักสูตรหรือชั้นปี (`generate_samples.py --chunk`) |
+| ภาคของข้อมูล ("as of") | เจ้าหน้าที่เลือกตอนอัปโหลด (`asOfYear` เป็นปี พ.ศ., `asOfSemester` 1, 2 หรือ 3) คือภาคสุดท้ายที่มีเกรดอยู่ในไฟล์ |
 
-## 2. Columns
+## 2. คอลัมน์
 
-One row per course record. Student fields repeat on every row of that student and must be identical on each. A student with no course yet may appear on a single row with the five course columns empty. Column order does not matter; names are case-insensitive; extra columns are ignored.
+1 แถวต่อ 1 รายการลงเรียน ข้อมูลของนักศึกษาซ้ำทุกแถวของคนนั้นและต้องเหมือนกันทุกแถว นักศึกษาที่ยังไม่มีวิชาเลยมีได้ 1 แถวโดยเว้นคอลัมน์วิชาทั้ง 5 ว่าง ลำดับคอลัมน์ไม่สำคัญ ชื่อคอลัมน์ไม่สนตัวพิมพ์เล็กใหญ่ คอลัมน์เกินจะถูกข้าม
 
-| Column | Required | Format / allowed values | Used for |
+| คอลัมน์ | บังคับ | รูปแบบ / ค่าที่รับ | ใช้ทำอะไร |
 |---|---|---|---|
-| `student_code` | yes | 10 digits | key |
-| `full_name` | yes | text ≤ 255 | display |
-| `email` | no | e-mail; must equal the student's university (Cognito) e-mail | student sign-in matching (ADR-9) |
-| `curriculum_code` | yes | a code in `curricula.code`: `applied-cs`, `cis-cs`, `cnc` | rules to apply |
-| `plan` | no | study plan as in the curriculum, e.g. `โครงงาน`, `สหกิจศึกษา` | plan-specific categories (2.1.3.x) |
-| `enrollment_year` | yes | BE year 2500–2700 | expected terms |
-| `advisor_email` | no | e-mail | instructor scope |
-| `academic_status` | no (default `normal`) | `normal`, `on_leave`, `retired`, `graduated` | status check |
-| `financial_status` | no (default `unknown`) | `clear`, `outstanding`, `unknown` | debt check (`unknown` → INCOMPLETE_DATA) |
-| `outstanding_amount` | no | number ≥ 0 (THB) | shown to the student |
-| `gpax` | no | 0.00–4.00 | GPAX check (computed from grades if empty) |
-| `regular_semesters` | no | whole number 0–40; regular semesters enrolled, excluding summer and leave | 16-semester limit, missing-term detection |
-| `course_code` | with a course | letters + 3 digits, e.g. `CS361` (spaces removed, upper-cased) | category mapping |
-| `academic_year` | with a course | BE year | term |
-| `semester` | with a course | `1`, `2`, `3` (summer) | term |
-| `grade` | with a course | `A`, `B+`, `B`, `C+`, `C`, `D+`, `D`, `F`, `S`, `U`, `W`, `I`, `IP` | pass / fail / pending |
-| `credits` | with a course | number ≥ 0 | credit totals |
+| `student_code` | ใช่ | ตัวเลข 10 หลัก | key |
+| `full_name` | ใช่ | ข้อความ ≤ 255 | แสดงผล |
+| `email` | ไม่ | อีเมล ต้องตรงกับอีเมลมหาวิทยาลัย (Cognito) ของนักศึกษา | จับคู่ตอนนักศึกษา login (ADR-9) |
+| `curriculum_code` | ใช่ | รหัสใน `curricula.code`: `applied-cs`, `cis-cs`, `cnc` | เลือกกฎที่ใช้ |
+| `plan` | ไม่ | แผนการเรียนตามหลักสูตร เช่น `โครงงาน`, `สหกิจศึกษา` | หมวดเฉพาะแผน (2.1.3.x) |
+| `enrollment_year` | ใช่ | ปี พ.ศ. 2500–2700 | ภาคที่ควรมี |
+| `advisor_email` | ไม่ | อีเมล | ขอบเขตของอาจารย์ |
+| `academic_status` | ไม่ (ค่าเริ่มต้น `normal`) | `normal`, `on_leave`, `retired`, `graduated` | ตรวจสถานภาพ |
+| `financial_status` | ไม่ (ค่าเริ่มต้น `unknown`) | `clear`, `outstanding`, `unknown` | ตรวจหนี้ (`unknown` → INCOMPLETE_DATA) |
+| `outstanding_amount` | ไม่ | ตัวเลข ≥ 0 (บาท) | แสดงให้นักศึกษาเห็น |
+| `gpax` | ไม่ | 0.00–4.00 | ตรวจ GPAX (ถ้าว่างคำนวณจากเกรด) |
+| `regular_semesters` | ไม่ | จำนวนเต็ม 0–40 คือจำนวนภาคปกติที่ลงทะเบียน ไม่รวมภาคฤดูร้อนและลาพัก | ขีดจำกัด 16 ภาค, ตรวจภาคที่ขาด |
+| `course_code` | เมื่อมีวิชา | ตัวอักษร + ตัวเลข 3 หลัก เช่น `CS361` (ตัดช่องว่าง แปลงเป็นตัวใหญ่) | จับคู่หมวด |
+| `academic_year` | เมื่อมีวิชา | ปี พ.ศ. | ภาค |
+| `semester` | เมื่อมีวิชา | `1`, `2`, `3` (ฤดูร้อน) | ภาค |
+| `grade` | เมื่อมีวิชา | `A`, `B+`, `B`, `C+`, `C`, `D+`, `D`, `F`, `S`, `U`, `W`, `I`, `IP` | ผ่าน / ไม่ผ่าน / รอผล |
+| `credits` | เมื่อมีวิชา | ตัวเลข ≥ 0 | รวมหน่วยกิต |
 
-Header line (copy exactly):
+บรรทัด header (คัดลอกตามนี้):
 
 ```
 student_code,full_name,email,curriculum_code,plan,enrollment_year,advisor_email,academic_status,financial_status,outstanding_amount,gpax,regular_semesters,course_code,academic_year,semester,grade,credits
 ```
 
-## 3. Semantics
+## 3. ความหมาย
 
-1. **Full snapshot per student.** A file must contain *all* course records of every student it mentions. Importing a student replaces that student's records completely (records that disappeared are deleted). Students not in the file are untouched.
-2. **All-or-nothing per student.** If any row of a student is invalid, none of that student's rows are applied, because a partial transcript would give a wrong result. Other students in the file still apply → batch status `partial`.
-3. **Never move backwards.** If the database already holds data for a student from a *later* as-of term, that student is skipped with a message.
-4. **Idempotent.** The SHA-256 of the file text identifies it. Uploading the same file again returns `409 duplicate` and changes nothing. A file that failed completely can be uploaded again after fixing.
-5. **Retakes.** The same course in different terms is allowed (credits counted once, best grade used for minimum-grade rules). The same course twice in the same term is an error.
-6. **Unknown course codes** are accepted (the registrar may know courses the catalogue does not); they can only count as free electives.
+1. **Snapshot เต็มต่อนักศึกษา.** ไฟล์ต้องมีรายการลงเรียน *ทั้งหมด* ของนักศึกษาทุกคนที่อยู่ในไฟล์ การนำเข้านักศึกษาคนหนึ่งจะแทนที่ข้อมูลของคนนั้นทั้งหมด (รายการที่หายไปถูกลบ) นักศึกษาที่ไม่อยู่ในไฟล์ไม่ถูกแตะ
+2. **ทั้งหมดหรือไม่เลยต่อนักศึกษา.** ถ้ามีแถวใดของนักศึกษาไม่ถูกต้อง จะไม่ใช้แถวใดของคนนั้นเลย เพราะ transcript ไม่ครบจะให้ผลผิด นักศึกษาคนอื่นในไฟล์ยังถูกนำเข้า → batch สถานะ `partial`
+3. **ไม่ถอยหลัง.** ถ้าฐานข้อมูลมีข้อมูลของนักศึกษาจากภาคที่ *ใหม่กว่า* อยู่แล้ว จะข้ามคนนั้นพร้อมข้อความ
+4. **Idempotent.** ใช้ SHA-256 ของเนื้อหาไฟล์ระบุไฟล์ อัปโหลดไฟล์เดิมซ้ำได้ `409 duplicate` และไม่มีอะไรเปลี่ยน ไฟล์ที่ล้มเหลวทั้งไฟล์อัปโหลดใหม่ได้หลังแก้ไข
+5. **เรียนซ้ำ.** วิชาเดียวกันต่างภาคได้ (นับหน่วยกิตครั้งเดียว ใช้เกรดที่ดีที่สุดกับกฎเกรดขั้นต่ำ) วิชาเดียวกัน 2 ครั้งในภาคเดียวกันเป็น error
+6. **รหัสวิชาที่ไม่รู้จัก** ถูกรับไว้ (สำนักทะเบียนอาจมีวิชาที่คลังรายวิชาไม่มี) นับได้แค่เป็นวิชาเลือกเสรี
 
-## 4. Responses
+## 4. Response
 
-| Outcome | HTTP | Batch status | Data changed |
+| ผลลัพธ์ | HTTP | สถานะ batch | ข้อมูลเปลี่ยนหรือไม่ |
 |---|---|---|---|
-| Every row valid | 201 | `applied` | yes, all students in the file |
-| Some students invalid or skipped | 201 | `partial` | yes, valid students only; errors listed per row |
-| Wrong header, empty file, or no valid student | 422 | `failed` | no |
-| Same file already applied | 409 | (earlier batch returned) | no |
-| Not staff | 403 | — | no |
+| ทุกแถวถูกต้อง | 201 | `applied` | เปลี่ยน ทุกคนในไฟล์ |
+| นักศึกษาบางคนไม่ถูกต้องหรือถูกข้าม | 201 | `partial` | เปลี่ยนเฉพาะคนที่ถูกต้อง พร้อมรายการ error รายแถว |
+| header ผิด, ไฟล์ว่าง หรือไม่มีนักศึกษาที่ถูกต้องเลย | 422 | `failed` | ไม่เปลี่ยน |
+| ไฟล์เดิมเคยนำเข้าแล้ว | 409 | (คืน batch ก่อนหน้า) | ไม่เปลี่ยน |
+| ไม่ใช่ staff | 403 | — | ไม่เปลี่ยน |
 
-Row errors are stored with the batch (first 200) as `{ line, studentCode, field, message }` and shown on the import page and in the import history.
+error รายแถวเก็บไว้กับ batch (200 รายการแรก) ในรูป `{ line, studentCode, field, message }` และแสดงในหน้านำเข้าและประวัติการนำเข้า
 
-## 5. Sample files
+## 5. ไฟล์ตัวอย่าง
 
-| File | Purpose | Expected result |
+| ไฟล์ | จุดประสงค์ | ผลที่คาด |
 |---|---|---|
-| `registrar_2569-1.csv` | 9 students, term 1/2569, covering TC1/TC2 cases | `applied`, 366 rows |
-| `registrar_with_errors.csv` | one student with 3 bad rows + one valid student | `partial` |
-| `registrar_broken.csv` | wrong header | `failed`, nothing changed |
+| `registrar_2569-1.csv` | นักศึกษา 9 คน ภาค 1/2569 ครอบคลุมกรณี TC1/TC2 | `applied`, 366 แถว |
+| `registrar_with_errors.csv` | นักศึกษา 1 คนที่มีแถวผิด 3 แถว + นักศึกษาที่ถูกต้อง 1 คน | `partial` |
+| `registrar_broken.csv` | header ผิด | `failed`, ไม่มีอะไรเปลี่ยน |
 
-Regenerate them with `python db/sample-registrar/generate_samples.py`. Expected verdicts per student are listed in `document/v4/user-testing-v4.md` and asserted in `backend/test/graduationAudit.test.ts`.
+สร้างใหม่ได้ด้วย `python db/sample-registrar/generate_samples.py` (V6 เพิ่ม `--students N --out <dir> --chunk 250` สำหรับ load test) ผลที่คาดของแต่ละคนอยู่ใน `document/v4/user-testing-v4.md` และ assert ใน `backend/test/graduationAudit.test.ts`

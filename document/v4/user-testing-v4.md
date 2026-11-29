@@ -1,85 +1,87 @@
-# User testing V4 — TC1 and TC2
+# User testing V4 — TC1 และ TC2
 
-Requirement: test with at least **3 real users in at least 2 roles**, covering:
+ข้อกำหนด: ทดสอบกับ**ผู้ใช้จริงอย่างน้อย 3 คนใน 2 บทบาทขึ้นไป** ครอบคลุม:
 
-- **TC1 (student):** a student checks whether they can graduate and understands what is still missing.
-- **TC2 (instructor / staff):** an instructor or staff member checks a student whose registrar data is incomplete, and understands what the system can and cannot conclude.
+- **TC1 (นักศึกษา):** นักศึกษาตรวจว่าตนเองจบได้หรือไม่ และเข้าใจว่ายังขาดอะไร
+- **TC2 (อาจารย์ / เจ้าหน้าที่):** อาจารย์หรือเจ้าหน้าที่ตรวจนักศึกษาที่ข้อมูลทะเบียนไม่ครบ และเข้าใจว่าระบบสรุปอะไรได้และอะไรไม่ได้
 
-Planned window: Wed 28 – Fri 30 Oct 2026, on the deployed system (Learner Lab). The local environment (`document/deploy/local-testing.md`) is the fallback if the lab is unavailable.
+ช่วงเวลาที่วางแผน: พ. 28 – ศ. 30 ต.ค. 2569 บนระบบที่ deploy แล้ว (Learner Lab) ถ้า lab ใช้ไม่ได้ให้ใช้ environment บนเครื่อง (`document/deploy/local-testing.md`) แทน
 
-## 1. Participants
+> **สถานะ (30 พ.ย. 2569):** ยังไม่มีบันทึกผลการทดสอบจริงใน §6 ต้องหาบันทึกจริงหรือทดสอบเพิ่ม 1 รอบ ถ้าไม่มีให้รายงานตามจริงว่าไม่มี **ห้ามเติมผลที่ไม่ได้เกิดขึ้นจริง** (Evidence E32)
 
-| # | Role | Who | Cognito group(s) | Signs in as / looks at |
+## 1. ผู้เข้าร่วม
+
+| # | บทบาท | ใคร | Cognito group | login เป็น / ดูข้อมูลของ |
 |---|---|---|---|---|
-| P1 | Instructor | อ.ศาตนาฎ (or another advisor) | `instructor` | advisor of the TC2 students |
-| P2 | Instructor or staff | อ.วนิดา | `instructor` or `staff` | — |
-| P3 | Staff | พี่ริน (programme office) | `staff` | registrar import + any student |
-| P4 | Student | CS student volunteer | `student` | mapped to a synthetic record |
-| P5 | Student | CS student volunteer | `student` | mapped to a synthetic record |
+| P1 | อาจารย์ | อ.ศาตนาฎ (หรืออาจารย์ที่ปรึกษาท่านอื่น) | `instructor` | อาจารย์ที่ปรึกษาของนักศึกษา TC2 |
+| P2 | อาจารย์หรือเจ้าหน้าที่ | อ.วนิดา | `instructor` หรือ `staff` | — |
+| P3 | เจ้าหน้าที่ | พี่ริน (สำนักงานหลักสูตร) | `staff` | นำเข้าข้อมูลทะเบียน + นักศึกษาทุกคน |
+| P4 | นักศึกษา | อาสาสมัครนักศึกษา CS | `student` | จับคู่กับข้อมูลสังเคราะห์ |
+| P5 | นักศึกษา | อาสาสมัครนักศึกษา CS | `student` | จับคู่กับข้อมูลสังเคราะห์ |
 
-Real people sign in with their own university e-mail. Before the session, the facilitator copies one synthetic student row in the test CSV and replaces its `email` (and `advisor_email` for instructors) with the participant's real e-mail, then imports that file. No real grades are used.
+ผู้เข้าร่วมจริง login ด้วยอีเมลมหาวิทยาลัยของตนเอง ก่อนเริ่ม ผู้ดำเนินการคัดลอกแถวนักศึกษาสังเคราะห์ 1 แถวใน CSV ทดสอบ แล้วเปลี่ยน `email` (และ `advisor_email` สำหรับอาจารย์) เป็นอีเมลจริงของผู้เข้าร่วม แล้วนำเข้าไฟล์นั้น ไม่ใช้เกรดจริง
 
-## 2. Test data (synthetic, `db/sample-registrar/registrar_2569-1.csv`)
+## 2. ข้อมูลทดสอบ (สังเคราะห์, `db/sample-registrar/registrar_2569-1.csv`)
 
-| Student | Case | Expected verdict | Used in |
+| นักศึกษา | กรณี | ผลที่คาด | ใช้ใน |
 |---|---|---|---|
-| 6609650011 | complete record | ELIGIBLE | TC1 baseline |
-| 6609650012 | missing category credits (CS367 F, CS287 W) | NOT_ELIGIBLE | **TC1-A** |
-| 6609650013 | CS102 D+ (needs ≥ C) | NOT_ELIGIBLE | TC1-B |
-| 6609650014 | 8-course average < 2.00 | NOT_ELIGIBLE | spare |
-| 6609650015 | CS404 grade I (pending) | INCOMPLETE_DATA | TC2-B |
-| 6609650016 | cis-cs, term 2/2568 missing | INCOMPLETE_DATA | **TC2-A** |
-| 6609650017 | outstanding debt 12,500 THB | NOT_ELIGIBLE | TC1-C |
-| 6009650018 | enrolled 2560, 17 regular semesters | NOT_ELIGIBLE | spare |
-| 6709650020 | second-year student | NOT_ELIGIBLE | spare |
+| 6609650011 | ข้อมูลครบ | ELIGIBLE | baseline ของ TC1 |
+| 6609650012 | หน่วยกิตหมวดไม่ครบ (CS367 F, CS287 W) | NOT_ELIGIBLE | **TC1-A** |
+| 6609650013 | CS102 ได้ D+ (ต้อง ≥ C) | NOT_ELIGIBLE | TC1-B |
+| 6609650014 | ค่าเฉลี่ย 8 วิชา < 2.00 | NOT_ELIGIBLE | สำรอง |
+| 6609650015 | CS404 เกรด I (รอผล) | INCOMPLETE_DATA | TC2-B |
+| 6609650016 | cis-cs, ขาดภาค 2/2568 | INCOMPLETE_DATA | **TC2-A** |
+| 6609650017 | หนี้ค้าง 12,500 บาท | NOT_ELIGIBLE | TC1-C |
+| 6009650018 | เข้าปี 2560, 17 ภาคปกติ | NOT_ELIGIBLE | สำรอง |
+| 6709650020 | นักศึกษาปี 2 | NOT_ELIGIBLE | สำรอง |
 
-## 3. Session script (20–25 minutes per participant)
+## 3. ขั้นตอน session (20–25 นาทีต่อคน)
 
-1. **Intro (2 min).** Purpose, think-aloud, "we test the system, not you", consent to note-taking and screenshots (no recording of faces).
-2. **Sign-in (2 min).** Start at `index.html`, sign in with the university account. Note any confusion.
-3. **Tasks** (below) without help. The facilitator only reads the task card.
-4. **Questions (5 min)** in §5.
-5. **Debrief.** Answer their questions; note suggestions.
+1. **แนะนำ (2 นาที).** จุดประสงค์, คิดออกเสียง, "เราทดสอบระบบ ไม่ได้ทดสอบคุณ", ขอความยินยอมจดบันทึกและถ่าย screenshot (ไม่บันทึกใบหน้า)
+2. **Login (2 นาที).** เริ่มที่ `index.html` login ด้วยบัญชีมหาวิทยาลัย จดสิ่งที่สับสน
+3. **ทำงาน** (ด้านล่าง) โดยไม่ช่วย ผู้ดำเนินการอ่านการ์ดงานให้ฟังเท่านั้น
+4. **คำถาม (5 นาที)** ตาม §5
+5. **สรุป.** ตอบคำถามของผู้เข้าร่วม จดข้อเสนอแนะ
 
-### TC1 — student tasks
+### TC1 — งานของนักศึกษา
 
-| Task | Card read to participant | Success criteria |
+| งาน | การ์ดที่อ่านให้ฟัง | เกณฑ์สำเร็จ |
 |---|---|---|
-| TC1-A | "Can you graduate now? If not, what exactly is missing?" | States the verdict and names the failing category and credit gap within 2 min, without scrolling the whole category table |
-| TC1-B | (record switched to 6609650013) "Your friend says they have enough credits. Why does the system still say no?" | Finds the minimum-grade rule for CS102 |
-| TC1-C | (record switched to 6609650017) "Is there anything other than courses stopping you?" | Finds the debt condition and the amount |
-| TC1-D | "How up to date is this information, and who do you contact if it is wrong?" | Reads the as-of term / import time and the contact text |
-| TC1-E | "Without signing in, find how many credits the programme needs and the maximum study duration." | Uses `program.html#requirements` or Q&A |
+| TC1-A | "ตอนนี้คุณจบได้หรือยัง ถ้ายัง ขาดอะไรบ้าง" | บอกผลและชื่อหมวดที่ไม่ผ่านพร้อมหน่วยกิตที่ขาดภายใน 2 นาที โดยไม่ต้องเลื่อนดูตารางหมวดทั้งหมด |
+| TC1-B | (เปลี่ยนเป็น 6609650013) "เพื่อนบอกว่าหน่วยกิตครบแล้ว ทำไมระบบยังบอกว่าไม่ผ่าน" | พบกฎเกรดขั้นต่ำของ CS102 |
+| TC1-C | (เปลี่ยนเป็น 6609650017) "มีอะไรอื่นนอกจากรายวิชาที่ทำให้ยังจบไม่ได้ไหม" | พบเงื่อนไขหนี้และจำนวนเงิน |
+| TC1-D | "ข้อมูลนี้เป็นปัจจุบันแค่ไหน และถ้าผิดต้องติดต่อใคร" | อ่านภาคของข้อมูล / เวลานำเข้า และข้อความติดต่อ |
+| TC1-E | "โดยไม่ login ให้หาว่าหลักสูตรต้องใช้กี่หน่วยกิตและเรียนได้นานสุดกี่ภาค" | ใช้ `program.html#requirements` หรือ Q&A |
 
-### TC2 — instructor / staff tasks
+### TC2 — งานของอาจารย์ / เจ้าหน้าที่
 
-| Task | Card | Success criteria |
+| งาน | การ์ด | เกณฑ์สำเร็จ |
 |---|---|---|
-| TC2-A | "Check student 6609650016. Can the system say whether they graduate? Why not?" | Says the result is incomplete, names missing term 2/2568, understands that the shown numbers may change |
-| TC2-B | "Check 6609650015. What is pending?" | Finds CS404 grade I as pending |
-| TC2-C (instructor) | "Open a student who is not your advisee." | Sees the "not your advisee" message, not someone else's data |
-| TC2-D (staff) | "Import `registrar_with_errors.csv`. What happened to each student?" | Explains partial import: one student updated, one kept old data, can name the bad rows |
-| TC2-E (staff) | "Import the same file again." | Understands the duplicate message; nothing changed |
+| TC2-A | "ตรวจนักศึกษา 6609650016 ระบบบอกได้ไหมว่าจบหรือไม่ ทำไม" | บอกว่าผลยังไม่ครบ ระบุภาคที่ขาด 2/2568 และเข้าใจว่าตัวเลขที่แสดงอาจเปลี่ยน |
+| TC2-B | "ตรวจ 6609650015 มีอะไรรอผลอยู่" | พบว่า CS404 เกรด I รอผล |
+| TC2-C (อาจารย์) | "เปิดดูนักศึกษาที่ไม่ใช่ advisee ของคุณ" | เห็นข้อความ "ไม่ใช่นักศึกษาในความดูแล" ไม่เห็นข้อมูลของคนอื่น |
+| TC2-D (เจ้าหน้าที่) | "นำเข้า `registrar_with_errors.csv` เกิดอะไรขึ้นกับนักศึกษาแต่ละคน" | อธิบายการนำเข้าแบบ partial: 1 คนถูกอัปเดต อีกคนคงข้อมูลเดิม และบอกแถวที่ผิดได้ |
+| TC2-E (เจ้าหน้าที่) | "นำเข้าไฟล์เดิมอีกครั้ง" | เข้าใจข้อความไฟล์ซ้ำ และไม่มีอะไรเปลี่ยน |
 
-## 4. Observation sheet (one per participant)
+## 4. แบบบันทึกการสังเกต (1 แผ่นต่อคน)
 
-| Task | Completed (Y / with help / N) | Time | Errors / hesitations | Quote | Severity (1 cosmetic – 4 blocker) |
+| งาน | ทำได้ (Y / ช่วยแล้วได้ / N) | เวลา | ข้อผิดพลาด / ลังเล | คำพูด | ความรุนแรง (1 ความสวยงาม – 4 ทำต่อไม่ได้) |
 |---|---|---|---|---|---|
 | | | | | | |
 
-## 5. Questions after the tasks (1 = strongly disagree … 5 = strongly agree)
+## 5. คำถามหลังทำงาน (1 = ไม่เห็นด้วยอย่างยิ่ง … 5 = เห็นด้วยอย่างยิ่ง)
 
-1. I understood whether I (the student) can graduate.
-2. I understood what is missing and what to do next.
-3. I could tell how up to date the data was.
-4. When data was missing, the system made that clear instead of giving a wrong answer.
-5. I would trust this result enough to act on it.
-6. Pages were easy to read on my device.
-7. Open: what was confusing? What would you change first?
+1. ฉันเข้าใจว่าฉัน (นักศึกษา) จบได้หรือไม่
+2. ฉันเข้าใจว่าขาดอะไรและต้องทำอะไรต่อ
+3. ฉันบอกได้ว่าข้อมูลเป็นปัจจุบันแค่ไหน
+4. เมื่อข้อมูลขาด ระบบบอกชัดเจนแทนที่จะให้คำตอบผิด
+5. ฉันเชื่อผลนี้มากพอที่จะลงมือทำตาม
+6. หน้าเว็บอ่านง่ายบนอุปกรณ์ของฉัน
+7. คำถามปลายเปิด: อะไรที่สับสน อยากเปลี่ยนอะไรก่อน
 
-## 6. Results (fill in after the sessions)
+## 6. ผลการทดสอบ (เติมหลัง session จริงเท่านั้น)
 
-| Participant | Role | Tasks passed | Main issues | Changes made |
+| ผู้เข้าร่วม | บทบาท | งานที่ผ่าน | ปัญหาหลัก | สิ่งที่แก้ |
 |---|---|---|---|---|
 | P1 | | | | |
 | P2 | | | | |
@@ -87,4 +89,4 @@ Real people sign in with their own university e-mail. Before the session, the fa
 | P4 | | | | |
 | P5 | | | | |
 
-Summary of findings → fixes (with commit/issue links) → re-test notes. Evidence (screenshots, completed sheets) goes in `document/v4/evidence/`.
+สรุปสิ่งที่พบ → การแก้ไข (พร้อมลิงก์ commit/issue) → บันทึกการทดสอบซ้ำ หลักฐาน (screenshot, แบบบันทึกที่กรอกแล้ว) เก็บใน `document/v4/evidence/`
