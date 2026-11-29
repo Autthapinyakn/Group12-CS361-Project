@@ -55,8 +55,9 @@ cd "$ROOT"
 step "network lookup (default VPC)"
 VPC_ID=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query 'Vpcs[0].VpcId' --output text)
 [[ $VPC_ID == vpc-* ]] || die "no default VPC"
+# Lambda cannot attach to subnets in AZ ID use1-az3, and the same subnets are shared by RDS and Lambda.
 SUBNETS=$(aws ec2 describe-subnets --filters Name=vpc-id,Values="$VPC_ID" Name=default-for-az,Values=true \
-  --query 'Subnets[].SubnetId' --output text | tr '\t' ',' )
+  --query "Subnets[?AvailabilityZoneId!='use1-az3'].SubnetId" --output text | tr '\t' ',' )
 [[ $(tr ',' '\n' <<<"$SUBNETS" | wc -l) -ge 2 ]] || die "need at least two default subnets"
 echo "vpc: $VPC_ID   subnets: $SUBNETS"
 
