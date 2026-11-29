@@ -23,7 +23,9 @@ for f in "$@"; do
   json=$(sed '$d' <<<"$out")
   echo "http $meta"
   jq -c '{duplicate, status: .batch.status, students: .batch.studentsCount, accepted: .batch.acceptedRows, rejected: .batch.rejectedRows} // .' <<<"$json" || echo "$json"
-  [[ ${meta%% *} == 201 || ${meta%% *} == 409 ]] || FAILS=$((FAILS + 1))
+  # 201 applied/partial, 409 duplicate, 422 rejected file (expected for registrar_broken.csv) are answers;
+  # anything else (5xx, timeout) is a failure of the import path itself.
+  [[ ${meta%% *} == 201 || ${meta%% *} == 409 || ${meta%% *} == 422 ]] || FAILS=$((FAILS + 1))
   sleep 1.5   # POST /registrar/imports has a 1 request/s route throttle
 done
 rm -f "$BODY"

@@ -85,7 +85,7 @@ sam deploy --template-file infra/app.yaml --stack-name "$APP_STACK" --resolve-s3
   --capabilities CAPABILITY_AUTO_EXPAND --no-confirm-changeset --no-fail-on-empty-changeset \
   --parameter-overrides \
     DbEndpoint="$DB_ENDPOINT" \
-    DbSecretArn="$(stack_output "$DATA_STACK" DbSecretArn)" \
+    DbSecretArn="$(stack_output "$DATA_STACK" DbSecretArn)"     AppDbSecretArn="$(stack_output "$DATA_STACK" AppDbSecretArn)" \
     DbInstanceId="$(stack_output "$DATA_STACK" DbInstanceId)" \
     LambdaSecurityGroupId="$(stack_output "$DATA_STACK" LambdaSecurityGroupId)" \
     SubnetIds="$SUBNETS" AlertEmail="$ALERT_EMAIL" MemorySize="$MEMORY" Nonce="$NONCE" CacheTtlSeconds="$CACHE_TTL"
@@ -96,6 +96,8 @@ BUCKET=$(stack_output "$APP_STACK" SiteBucketName)
 
 step "database migrations (db-admin, inside the VPC)"
 db_admin '{"command":"migrate"}'
+# The api function connects as the least-privilege app_api role (migration 0007); give it its password.
+db_admin '{"command":"set-app-password"}'
 db_admin '{"command":"status"}' "$LOG_DIR/db-status-$TS.json" >/dev/null
 jq '{applied: [.result.applied[] | "\(.version) \(.name)"], pending: .result.pending, historyOk: .result.historyOk, forceSsl: .result.forceSsl, tls: .result.connectionUsesTls}' "$LOG_DIR/db-status-$TS.json"
 if [[ $SEED == 1 ]]; then db_admin '{"command":"seed-sample"}'; fi

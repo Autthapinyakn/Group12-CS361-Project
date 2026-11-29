@@ -20,11 +20,20 @@ import * as curriculumAdmin from '../providers/curriculumAdminProvider';
 import * as audit from '../providers/auditProvider';
 import * as qa from '../providers/qaProvider';
 import { recordSignIn } from '../providers/userProvider';
+import { recordUsage, usageSummary, type UsageEvent } from '../providers/usageProvider';
 
 const catalog = new PostgresCourseProvider();
 const router = new Router();
 const actorOf = (p: Principal): Actor => ({ email: p.email, role: primaryRole(p) });
 const MAX_CSV_BYTES = 5 * 1024 * 1024; // Lambda's synchronous payload limit is 6 MB
+
+// FR9: one anonymous usage event per meaningful action (role only, never identity). Editor reads
+// (?fresh=1) are not counted, so curriculum maintenance does not inflate the statistics.
+const usage = (event: ApiEvent, e: Omit<UsageEvent, 'role'>) => {
+  if (query(event, 'fresh') === '1') return Promise.resolve();
+  const p = getPrincipal(event);
+  return recordUsage({ ...e, role: (p && primaryRole(p)) ?? 'guest' });
+};
 
 // Reference data that browsers may reuse for the cache TTL (V6). ?fresh=1 responses are not cacheable.
 const publicJson = (event: ApiEvent, body: unknown) =>
@@ -53,6 +62,7 @@ router.add({
   handler: async ({ event, params }) => {
     const entries = await catalog.getCurriculum(params.curriculumId);
     if (!entries) throw notFound('curriculum_not_found');
+    await usage(event, { type: 'catalog_view', curriculumCode: params.curriculumId });
     return publicJson(event, entries);
   },
 });
@@ -69,6 +79,7 @@ router.add({
   handler: async ({ event, params }) => {
     const req = await graduation.getRequirements(params.curriculumId);
     if (!req) throw notFound('curriculum_not_found');
+    await usage(event, { type: 'requirements_view', curriculumCode: req.curriculum.code });
     return publicJson(event, req);
   },
 });
@@ -77,7 +88,9 @@ router.add({
   handler: async ({ event }) => {
     const q = query(event, 'q');
     if (!q) return json(event, 200, { query: '', faqs: await qa.listFaqs(), courses: [] });
-    return json(event, 200, await qa.search(requireString(q, 'q', { max: 200 })));
+    const result = await qa.search(requireString(q, 'q', { max: 200 }));
+    await usage(event, { type: 'qa_search', query: q, outcome: result.faqs.length ? 'faq_found' : result.courses.length ? 'courses_only' : 'no_answer' });
+    return json(event, 200, result);
   },
 });
 router.add({
@@ -87,7 +100,9 @@ router.add({
     const text = requireString(body.question, 'question', { min: 3, max: 1000 });
     const contact = optionalEmail(body.contactEmail, 'contactEmail');
     const p = getPrincipal(event); // optional: signed-in users are recorded, guests may ask too
-    return json(event, 201, await qa.submitQuestion(text, contact, p?.email ?? null));
+    const saved = await qa.submitQuestion(text, contact, p?.email ?? null);
+    await usage(event, { type: 'question_submitted' });
+    return json(event, 201, saved);
   },
 });
 
@@ -121,7 +136,9 @@ router.add({
         latestImport: latest ? { asOfTerm: latest.asOfTerm, createdAt: latest.createdAt } : null,
       }, { private: true });
     }
-    return json(event, 200, await graduation.auditStudent(s), { private: true });
+    const result = await graduation.auditStudent(s);
+    await usage(event, { type: 'graduation_check', curriculumCode: s.curriculum_code, outcome: result.verdict });
+    return json(event, 200, result, { private: true });
   },
 });
 
@@ -153,7 +170,9 @@ router.add({
     if (!s) throw notFound('student_record_not_found', 'No registrar record for this student code');
     const advises = !!p.email && !!s.advisor_email && s.advisor_email.toLowerCase() === p.email;
     if (!p.roles.has('staff') && !advises) throw forbidden('This student is not one of your advisees');
-    return json(event, 200, await graduation.auditStudent(s), { private: true });
+    const result = await graduation.auditStudent(s);
+    await usage(event, { type: 'graduation_check', curriculumCode: s.curriculum_code, outcome: result.verdict });
+    return json(event, 200, result, { private: true });
   },
 });
 
@@ -283,6 +302,17 @@ router.add({
       before: before ? uuid(before, 'before') : undefined,
       limit: query(event, 'limit') ? requireInt(query(event, 'limit'), 'limit', 1, 200) : 50,
     }), { private: true });
+  },
+});
+
+// FR9: usage statistics for the people who run the programme.
+router.add({
+  method: 'GET', path: '/stats/summary', auth: true,
+  handler: async ({ event }) => {
+    const p = requirePrincipal(event);
+    requireRole(p, 'coordinator', 'staff');
+    const days = query(event, 'days') ? requireInt(query(event, 'days'), 'days', 1, 365) : 30;
+    return json(event, 200, await usageSummary(days), { private: true });
   },
 });
 

@@ -17,6 +17,7 @@ const ROLE_NAV = [
   { href: 'graduation-status.html', label: 'สถานะจบของนักศึกษา', icon: 'user-check', roles: ['instructor', 'staff'] },
   { href: 'registrar-import.html', label: 'นำเข้าข้อมูลทะเบียน', icon: 'file-import', roles: ['staff'] },
   { href: 'curriculum-edit.html', label: 'จัดการหลักสูตร', icon: 'pen-to-square', roles: ['coordinator'] },
+  { href: 'stats.html', label: 'สถิติการใช้งาน', icon: 'chart-column', roles: ['coordinator', 'staff'] },
 ];
 
 const currentPage = () => window.location.pathname.split('/').pop() || 'index.html';

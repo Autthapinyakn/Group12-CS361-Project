@@ -6,7 +6,7 @@ import path from 'path';
  * TLS is verified against the AWS RDS CA bundle (shipped in dist/certs). Set DB_SSL=disable only
  * for the local Docker database. Do not put sslmode in DATABASE_URL: it overrides this object.
  */
-function sslConfig() {
+export function sslConfig() {
   if (process.env.DB_SSL === 'disable') return false;
   const caPath = process.env.DB_CA_PATH ?? path.join(__dirname, '..', 'certs', 'rds-global-bundle.pem');
   return { ca: readFileSync(caPath, 'utf8') };
