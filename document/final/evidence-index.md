@@ -23,9 +23,9 @@
 
 | ID | หลักฐาน | ที่อยู่ | ใช้ในส่วนรายงาน | สถานะ |
 |---|---|---|---|---|
-| E06 | IaC templates | `infra/data.yaml`, `infra/app.yaml` | 4 | รอผลจริง |
+| E06 | IaC templates | `infra/data.yaml`, `infra/app.yaml` | 4 | ✅ (PR #140, #142) |
 | E07 | Deploy/teardown scripts + README ขั้นตอนทำซ้ำ | `scripts/`, `README.md`, `document/deploy/deploy-learner-lab.md` | 4 | รอผลจริง |
-| E08 | CI run (typecheck, tests, migrations บน Postgres, cfn-lint) | ลิงก์ GitHub Actions run | 4, 7 | รอผลจริง |
+| E08 | CI run (typecheck, tests, migrations บน Postgres, cfn-lint) | GitHub Actions ของ PR #140 (backend 27 s, templates 16 s) และ PR ถัดไป | 4, 7 | ✅ PR #140 |
 | E09 | Log deploy ครั้งแรก (มีเวลาเริ่ม/จบ และ smoke test) | `evidence/v5/deploy-*.log` | 4 | รอผลจริง |
 | E10 | Log teardown → rebuild จาก DB ว่าง พร้อมเวลารวม | `evidence/v5/teardown-*.log`, `evidence/v5/deploy-*.log` | 4 | รอผลจริง |
 | E11 | CloudFormation stack events หลัง rebuild | `evidence/v5/stack-events-*.json` | 4 | รอผลจริง |
@@ -35,7 +35,7 @@
 
 | ID | หลักฐาน | ที่อยู่ | ใช้ในส่วนรายงาน | สถานะ |
 |---|---|---|---|---|
-| E13 | k6 scripts + วิธีรัน | `perf/k6/` | 5 | รอผลจริง |
+| E13 | k6 scripts + วิธีรัน | `perf/k6/`, `perf/README.md`, `scripts/perf-run.sh` | 5 | ✅ (PR #141) |
 | E14 | Dataset ที่ใช้วัด (generator + จำนวนนักศึกษา/แถว) | `db/sample-registrar/generate_samples.py`, `evidence/v6/dataset.txt` | 5 | รอผลจริง |
 | E15 | Baseline: k6 summary + Logs Insights (duration, initDuration, dbMs, queries) | `evidence/v6/baseline/` | 5 | รอผลจริง |
 | E16 | หลัง esbuild bundle | `evidence/v6/esbuild/` | 5 | รอผลจริง |
@@ -48,13 +48,13 @@
 
 | ID | หลักฐาน | ที่อยู่ | ใช้ในส่วนรายงาน | สถานะ |
 |---|---|---|---|---|
-| E21 | E2E / access matrix 5 role (200/401/403) | `evidence/v7/e2e-roles-*.txt` | 6 | รอผลจริง |
+| E21 | E2E / access matrix 5 role (200/401/403) | `evidence/v7/e2e-roles-*.log` (`scripts/e2e-roles.sh`) | 6 | รอผลจริง |
 | E22 | Screenshot TC1 (นักศึกษา) และ TC2 (อาจารย์/เจ้าหน้าที่) บนระบบ AWS | `evidence/v7/screenshots/` | 2, 6 | รอผลจริง |
-| E23 | Failure: RDS หยุด → `/health` 503 + หน้าสาธารณะใช้ cache + alarm email | `evidence/v7/failure-rds-stop/` | 6 | รอผลจริง |
-| E24 | Failure: throttling → 429 | `evidence/v6/step-load/` | 6 | รอผลจริง |
-| E25 | Failure: ไฟล์ทะเบียนเสียไม่ทับข้อมูลเดิม (batch failed/partial) | `evidence/v7/import-failure/` | 6 | รอผลจริง |
-| E26 | Least privilege: `app_api` ทำ DDL หรือแก้ audit log ไม่ได้ | `evidence/v7/db-role-check.txt` | 6 | รอผลจริง |
-| E27 | Restore drill (RTO/RPO) | `evidence/v7/restore-drill/` | 6 | รอผลจริง |
+| E23 | Failure: RDS หยุด → `/health` 503 + หน้าสาธารณะใช้ cache + alarm email | `evidence/v7/failure-rds-stop-*.log` (`scripts/failure-rds-stop.sh`) + screenshot หน้าเว็บตอน DB ล่ม + อีเมล alarm | 6 | รอผลจริง |
+| E24 | Failure: throttling → 429 | `evidence/v6/step/step.json` (`perf/k6/step.js`) | 6 | รอผลจริง |
+| E25 | Failure: ไฟล์ทะเบียนเสียไม่ทับข้อมูลเดิม (batch failed/partial) | `evidence/v6/import-*.log` (`scripts/import-csv.sh db/sample-registrar/registrar_broken.csv db/sample-registrar/registrar_with_errors.csv`) | 6 | รอผลจริง |
+| E26 | Least privilege: `app_api` ทำ DDL หรือแก้ audit log ไม่ได้ | `evidence/v7/db-admin-verify-app-role-*.json` (`scripts/db-admin.sh verify-app-role`) | 6 | รอผลจริง |
+| E27 | Restore drill (RTO/RPO) | `evidence/v7/restore-drill-*.log`, `restore-drill-markers-*.json` (`scripts/restore-drill.sh`) | 6 | รอผลจริง |
 | E28 | FR9 หน้า stats + ข้อมูล usage จริงจากการทดสอบ | `evidence/v7/screenshots/stats.png` | 1, 6 | รอผลจริง |
 | E29 | Well-Architected review (6 pillars) | `document/v7/architecture-v7.md` §WA | 6 | รอผลจริง |
 
@@ -62,8 +62,8 @@
 
 | ID | หลักฐาน | ที่อยู่ | ใช้ในส่วนรายงาน | สถานะ |
 |---|---|---|---|---|
-| E30 | Issues V4 (#67–#109) และ V5–V7 บน GitHub + milestones | repo → Issues / Milestones | 7 | ✅ V4 · รอ V5–V7 |
-| E31 | Pull requests (V4: #110–#112, V5–V7) | repo → Pull requests | 7 | ✅ V4 · รอ V5–V7 |
+| E30 | Issues V4 (#67–#109) และ V5–V7 (#113–#138) บน GitHub + milestones | repo → Issues / Milestones | 7 | ✅ |
+| E31 | Pull requests (V4: #110–#112, V5–V7: #139–#142) | repo → Pull requests | 7 | ✅ |
 | E32 | Feedback ผู้ใช้จริงจาก V4 (ผู้ทดสอบ บทบาท วันที่ ผล สิ่งที่แก้) | `document/v4/user-testing-v4.md` §ผลการทดสอบ | 7 | **ยังไม่มีบันทึก ต้องหาบันทึกจริง** |
 | E33 | การแก้ไขจาก feedback / review (V4-44 – V4-51) | `document/plan/issues-v4-v7.md` | 7 | ✅ |
 | E34 | AI Usage Declaration | Final Report ส่วนที่ 7 | 7 | รอผลจริง |

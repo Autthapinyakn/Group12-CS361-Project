@@ -164,7 +164,7 @@ scripts/e2e-roles.sh
 
 ## 7. วัดผล V6 (performance & cost)
 
-ใช้ `perf/README.md` (k6 + Logs Insights) **สรุปเงื่อนไขการวัด:**
+ทำตาม `perf/README.md` (k6 + Logs Insights) **สรุปเงื่อนไขการวัด:**
 - environment เดียวกัน ข้อมูลชุดเดียวกัน วันเดียวกัน
 - เปลี่ยนทีละอย่าง: baseline → esbuild → cache → memory
 - รอบละ 3 นาที รัน 3 ครั้ง แล้วใช้ median
@@ -177,29 +177,22 @@ scripts/deploy.sh --memory 1024 --skip-tests        # memory sweep
 scripts/deploy.sh --nonce cold-$(date +%s)          # บังคับ execution environment ใหม่
 ```
 
-## 8. Restore drill (V7, issue #134)
+## 8. หลักฐาน V7: least privilege, failure test, restore drill
 
-1. เขียน marker row (เวลา T0) ผ่านหน้า curriculum editor หรือ import
-2. สร้าง manual snapshot:
+```bash
+scripts/db-admin.sh verify-app-role     # app_api อ่านและเขียนได้ แต่ CREATE/DROP/ALTER, แก้ audit log, แก้ migration history ไม่ได้ (E26)
+scripts/failure-rds-stop.sh             # หยุด RDS → /health 503 → alarm → เปิด RDS → กลับมา 200 (E23) ~20–30 นาที
+scripts/restore-drill.sh                # marker → snapshot → marker → restore → วัด RPO/RTO (E27) ~30–45 นาที
+```
 
-   ```bash
-   DB=$(aws cloudformation describe-stacks --stack-name g12-data --query "Stacks[0].Outputs[?OutputKey=='DbInstanceId'].OutputValue" --output text)
-   aws rds create-db-snapshot --db-instance-identifier "$DB" --db-snapshot-identifier g12-drill-$(date +%Y%m%d%H%M)
-   aws rds wait db-snapshot-available --db-snapshot-identifier g12-drill-<เวลา>
-   ```
+**ระหว่าง `failure-rds-stop.sh` (DB ล่ม)**
+- เปิด `courses.html` ในเบราว์เซอร์แล้ว capture หน้าจอ: ต้องเห็นแถบ "แสดงข้อมูลที่บันทึกไว้ล่าสุด"
+- เก็บอีเมล alarm จาก SNS เป็นหลักฐาน
 
-3. เขียน marker row ที่สอง (เวลา T1)
-4. restore โดย update data stack เดิม แล้ว app stack จะได้ endpoint ใหม่ให้อัตโนมัติ:
-
-   ```bash
-   time scripts/deploy.sh --snapshot g12-drill-<เวลา> --skip-tests
-   ```
-
-5. **ผลที่ต้องได้**
-   - marker แรกยังอยู่ marker ที่สองหายไป
-   - **RPO** = เวลาระหว่าง snapshot ถึง T1
-   - **RTO** = เวลาของคำสั่งในข้อ 4 จนถึง smoke test ผ่าน
-6. **ข้อควรระวัง:** หลัง restore ต้องส่ง `--snapshot` เดิมทุกครั้งที่ deploy (script จำค่าจาก stack ให้) ถ้าล้างค่า CloudFormation จะสร้าง DB ว่างใหม่แทน
+**`restore-drill.sh`**
+- เรียก `deploy.sh --snapshot <id>` ให้เอง
+- data stack จะแทน RDS ด้วย instance ที่ restore จาก snapshot (instance เดิมถูกเก็บ snapshot ก่อนลบ)
+- หลังจากนี้ `deploy.sh` จะใช้ snapshot เดิมต่อไปโดยอัตโนมัติ **ห้ามล้างค่านี้** ไม่อย่างนั้น CloudFormation จะสร้าง DB ว่างใหม่
 
 ## 9. ควบคุมค่าใช้จ่าย
 

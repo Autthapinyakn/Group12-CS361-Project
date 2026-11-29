@@ -1,95 +1,124 @@
 # Group12-CS361-Project
 
-Curriculum Information & Graduation Verification System — CS361 Cloud-based Software Architecting, Thammasat University (Group 12).
+**ระบบข้อมูลหลักสูตรและตรวจสอบการสำเร็จการศึกษา** (Curriculum Information & Graduation Verification System)
+CS361 Cloud-based Software Architecting, มหาวิทยาลัยธรรมศาสตร์ · กลุ่ม 12
 
-The system lets anyone browse the Computer Science curricula, study plans, courses, prerequisites and graduation conditions, and ask questions. Signed-in students check whether they can graduate from the registrar's data; instructors and staff check their students; staff import registrar data; curriculum coordinators edit study plans with a full change history.
+ระบบนี้ใช้งานได้ตามบทบาท:
 
-Current version: **V4** — graduation verification from registrar data, external data exchange, scale & availability.
-
-## Repository map
-
-| Path | Contents |
+| ผู้ใช้ | ทำอะไรได้ |
 |---|---|
-| `frontend/` | Static site (HTML, CSS, ES modules). `config.js` holds the API URL and Cognito settings |
-| `backend/` | One AWS Lambda (TypeScript): `src/functions/api.ts` router, `src/domain/` audit engine and CSV parser, `src/providers/` SQL, `test/`, `dev/server.ts` local server |
-| `db/` | `schema_v3.sql`, `seed_curricula.sql`, `migration_v4.sql`, `seed_v4_requirements.sql`, `seed_v4_faq.sql`, `sample-registrar/` synthetic CSV files, `local/apply-all.sh` |
-| `document/context/` | Course brief, requirements PDFs, curriculum document (มคอ.2 2566), `context.md` summary |
-| `document/v4/` | Architecture + ADRs, code review, registrar CSV contract, user-testing plan |
-| `document/v5/`–`v7/` | Architecture designs for later versions |
-| `document/er/` | ER diagram V1–V7 |
-| `document/plan/issues-v4-v7.md` | All V4–V7 issues with Definition of Done |
-| `document/deploy/` | Learner Lab deploy guide, local testing guide |
-| `docker-compose.yml` | Local PostgreSQL |
+| ทุกคน | ค้นข้อมูลหลักสูตร แผนการเรียน รายวิชา วิชาบังคับก่อน และเงื่อนไขการจบ รวมถึงถามคำถามได้ |
+| นักศึกษา | ตรวจว่าจบได้หรือยังจากข้อมูลสำนักทะเบียน |
+| อาจารย์และเจ้าหน้าที่ | ตรวจนักศึกษาในความดูแล |
+| เจ้าหน้าที่ | นำเข้าข้อมูลทะเบียน |
+| ผู้ดูแลหลักสูตร | แก้แผนการเรียนโดยมีประวัติตรวจสอบได้ |
+| ผู้ดูแลหลักสูตรและเจ้าหน้าที่ | ดูสถิติการใช้งาน |
 
-## Architecture (V4)
+เวอร์ชันปัจจุบัน: **V7 (Integrated System)** · ข้อกำหนดและสถานะทั้งหมดอยู่ใน [`document/context/context.md`](document/context/context.md)
+
+## Architecture (V7)
 
 ```mermaid
 flowchart LR
-  U[Browser] -- HTTPS --> S3[S3 REST endpoint<br/>static site]
+  U[Browser] -- HTTPS --> S3[S3 site<br/>REST endpoint + CSP]
   U -- Hosted UI + PKCE --> COG[Cognito<br/>student / instructor / staff / coordinator]
   U -- HTTPS + ID token --> API[API Gateway HTTP API<br/>JWT authorizer, throttling]
-  API --> L[Lambda api<br/>router + role checks]
+  API --> L[Lambda api<br/>router + role/scope checks + cache]
+  EB[EventBridge rule] --> D[Lambda db-admin<br/>migrations, purge]
   subgraph VPC
-    L -- TLS --> RDS[(RDS PostgreSQL)]
+    L -- TLS as app_api --> RDS[(RDS PostgreSQL<br/>private)]
+    D -- TLS --> RDS
   end
   L -.-> CW[CloudWatch alarms] --> SNS[SNS email]
 ```
 
-Details and the twelve architecture decisions: [`document/v4/architecture-v4.md`](document/v4/architecture-v4.md).
+| เอกสาร | ที่อยู่ |
+|---|---|
+| Diagram, trust boundaries, ADR index, Well-Architected review | [`document/v7/architecture-v7.md`](document/v7/architecture-v7.md) |
+| V4 | [`document/v4/architecture-v4.md`](document/v4/architecture-v4.md) |
+| V5 automation | [`document/v5/architecture-v5.md`](document/v5/architecture-v5.md) |
+| V6 performance & cost | [`document/v6/architecture-v6.md`](document/v6/architecture-v6.md) |
 
-## Run locally (no AWS credit)
+## โครงสร้าง repository
+
+| Path | เนื้อหา |
+|---|---|
+| `frontend/` | HTML, CSS และ ES modules (UI ภาษาไทย) script ของแต่ละหน้าอยู่ใน `frontend/pages/` |
+| `backend/` | Lambda TypeScript ประกอบด้วย:<br/>- `src/functions/api.ts` (router 20 route)<br/>- `src/functions/dbAdmin.ts` (migration, maintenance)<br/>- `src/domain/` (graduation engine, CSV parser)<br/>- `test/` และ `dev/server.ts` (dev server บนเครื่อง) |
+| `db/migrations/` | SQL migration มีเลขลำดับ (0001–0007) |
+| `db/sample-registrar/` | ข้อมูลทะเบียนสังเคราะห์ และ generator (`--students N` สำหรับ load test) |
+| `infra/` | AWS SAM templates: `data.yaml` (RDS, secrets) และ `app.yaml` (S3, Cognito, Lambda, HTTP API, alarms) |
+| `scripts/` | deploy, teardown, seed users, e2e, import, perf, cold start, failure test, restore drill |
+| `perf/` | k6 scenario และ Logs Insights query (V6) |
+| `evidence/` | log และผลรันจริงที่อ้างใน Evidence Index |
+| `.github/workflows/ci.yml` | CI ทุก PR |
+| `document/` | เอกสารทั้งหมด (ภาษาไทย) |
+
+## รันบนเครื่อง (ไม่ใช้เครดิต AWS)
 
 ```bash
 docker compose up -d db
-docker compose exec db sh /db/local/apply-all.sh
 cd backend
 npm ci
+npm run db:migrate
+npx tsx scripts/db-admin.ts seed-sample
 npm test
 npm run dev
 ```
 
-Open http://localhost:3001/index.html, sign in as one of the sample users on `login.html`, and import `db/sample-registrar/registrar_2569-1.csv` as staff. Full guide: [`document/deploy/local-testing.md`](document/deploy/local-testing.md).
+เปิด http://localhost:3001/index.html แล้วเลือกผู้ใช้ตัวอย่างในหน้า `login.html` รายละเอียดอยู่ใน [`document/deploy/local-testing.md`](document/deploy/local-testing.md)
 
-## Deploy (AWS Academy Learner Lab)
+## Deploy บน AWS Academy Learner Lab (จาก CloudShell)
 
 ```bash
-cd backend
-npm run package
+git clone https://github.com/Autthapinyakn/Group12-CS361-Project.git && cd Group12-CS361-Project
+scripts/deploy.sh --alert-email <อีเมล> --seed-sample     # สร้างหรืออัปเดตทั้งระบบ + migrate + smoke test
+cp scripts/users.example.csv scripts/users.local.csv     # ตั้งรหัสผ่านทดสอบ (ไฟล์นี้ไม่ถูก commit)
+scripts/seed-users.sh
+scripts/e2e-roles.sh                                      # access matrix 5 บทบาท
 ```
 
-Then follow [`document/deploy/deploy-learner-lab.md`](document/deploy/deploy-learner-lab.md): S3 over HTTPS → RDS → schema and seeds → Lambda in the VPC (LabRole) → Cognito groups and app client → HTTP API with JWT authorizer → alarms → `config.js` and upload.
+| งาน | คำสั่ง |
+|---|---|
+| สร้างระบบใหม่ทั้งหมด (rebuild rehearsal) | `scripts/teardown.sh` แล้ว `scripts/deploy.sh --seed-sample` |
+| วัดผล V6 | ดู [`perf/README.md`](perf/README.md) |
+| Failure test | `scripts/failure-rds-stop.sh` |
+| Restore drill | `scripts/restore-drill.sh` |
+| ตรวจสิทธิ์ DB | `scripts/db-admin.sh verify-app-role` |
+
+คู่มือเต็ม: [`document/deploy/deploy-learner-lab.md`](document/deploy/deploy-learner-lab.md)
 
 ## API
 
-| Method and path | Access | Purpose |
+| Method และ path | สิทธิ์ | หน้าที่ |
 |---|---|---|
-| `GET /health` | public | API and database status |
-| `GET /courses`, `GET /courses/{id}`, `GET /curricula` | public | catalogue |
-| `GET /curriculum/{curriculumId}` (`/electives`, `/requirements`) | public | study plan, elective groups, graduation conditions |
-| `GET /qa/search?q=`, `POST /qa/questions` | public | Q&A |
-| `GET /me` | signed in | identity and roles |
-| `GET /graduation/me` | student | own graduation audit |
-| `GET /graduation/students`, `GET /graduation/students/{studentCode}` | instructor (advisees), staff (all) | students' audits |
-| `POST /registrar/imports`, `GET /registrar/imports` | staff | registrar CSV import and history |
-| `POST`, `PUT`, `DELETE /curriculum/{curriculumId}/entries` | coordinator | edit study plans (optimistic locking) |
-| `GET /audit/curriculum-changes` | coordinator, staff | change history |
+| `GET /health` | สาธารณะ | สถานะ API และฐานข้อมูล |
+| `GET /courses`, `GET /courses/{id}`, `GET /curricula` | สาธารณะ | คลังรายวิชา |
+| `GET /curriculum/{curriculumId}` (`/electives`, `/requirements`) | สาธารณะ | แผนการเรียน กลุ่มวิชาเลือก เงื่อนไขการจบ |
+| `GET /qa/search?q=`, `POST /qa/questions` | สาธารณะ | Q&A |
+| `GET /me` | login แล้ว | ตัวตนและบทบาท |
+| `GET /graduation/me` | student | ตรวจการจบของตนเอง |
+| `GET /graduation/students`, `GET /graduation/students/{studentCode}` | instructor (advisee), staff (ทุกคน) | ตรวจนักศึกษา |
+| `POST`, `GET /registrar/imports` | staff | นำเข้าข้อมูลทะเบียนและประวัติ |
+| `POST`, `PUT`, `DELETE /curriculum/{curriculumId}/entries` | coordinator | แก้แผนการเรียน (optimistic locking) |
+| `GET /audit/curriculum-changes` | coordinator, staff | ประวัติการแก้ไข |
+| `GET /stats/summary` | coordinator, staff | สถิติการใช้งาน (FR9) |
 
-`{curriculumId}` accepts the UUID or the code (`applied-cs`, `cis-cs`, `cnc`).
+## เวอร์ชัน
 
-## Versions
-
-| Version | Scope |
+| เวอร์ชัน | ขอบเขต |
 |---|---|
-| V1 | Problem, actors, system boundary; static pages |
-| V2 | Curriculum database and public read API |
-| V3 | Sign-in with Cognito, role-based pages, curriculum editing prototype |
-| **V4** | Graduation verification from registrar data, CSV exchange, availability under missing data, audit trail, Q&A |
-| V5 | Infrastructure as code (SAM), private database, automated deploy — [design](document/v5/architecture-v5.md) |
-| V6 | Performance and cost measurement and tuning — [design](document/v6/architecture-v6.md) |
-| V7 | Usage statistics (FR9), Q&A workflow, security and recovery review — [design](document/v7/architecture-v7.md) |
+| V1 | ปัญหา ผู้ใช้ ขอบเขตระบบ หน้า static |
+| V2 | ฐานข้อมูลหลักสูตรและ API อ่านข้อมูล |
+| V3 | login ด้วย Cognito หน้าแยกตามบทบาท แก้ไขหลักสูตร |
+| V4 | ตรวจการจบจากข้อมูลทะเบียน, CSV exchange, ความพร้อมใช้งานเมื่อข้อมูลไม่ครบ, audit trail, Q&A |
+| V5 | IaC (SAM), RDS private, migration อัตโนมัติ, deploy ด้วย script, CI |
+| V6 | วัด critical path แล้วปรับปรุงด้วย esbuild, cache, memory พร้อม cost model |
+| V7 | สถิติการใช้งาน (FR9), DB role แบบ least privilege, CSP, failure test, restore drill, Well-Architected review |
 
-## Project vision (from V1)
+## หลักฐานและการใช้ AI
 
-Users find it hard to get accurate, current information about curricula, study plans, courses, prerequisites and graduation requirements because it is scattered across department documents, announcements and informal advice. The system is the single source for that information, and grows into graduation verification against real registrar data and controlled curriculum management by authorised staff.
-
-Primary users: prospective and current students, instructors, programme staff, curriculum coordinators, visitors.
+- รายการหลักฐานทั้งหมด: [`document/final/evidence-index.md`](document/final/evidence-index.md) ทุกรายการมาจากการรันจริง
+- **การใช้ AI:** ใช้ Claude Code ช่วยออกแบบ เขียนโค้ด test และเอกสาร
+- **การตรวจสอบ:** ผู้พัฒนาตรวจทุกการเปลี่ยนแปลงด้วย test, CI และการรันจริงบน AWS
+- **การรันวัดผล:** ผู้พัฒนาเป็นผู้รันการวัดผลและ deploy ทั้งหมดเอง

@@ -1,7 +1,8 @@
 erDiagram
     %% Group 12 CS361 - one ER diagram for V1-V7.
     %% V1 had no database. The comment string on each column names the version that added it.
-    %% V2-V4 tables exist in db/schema_v3.sql and db/migration_v4.sql; V5-V7 tables are designs.
+    %% Every table exists in db/migrations/0001-0007 (V2-V7). graduation_results (V6 precompute) was
+    %% considered and deferred to future work, so it is not in this diagram.
 
     %% ===== V2: curriculum data =====
     CURRICULA ||--o{ CURRICULUM_COURSES : "plans"
@@ -27,12 +28,8 @@ erDiagram
     COURSES ||--o{ GRAD_REQUIREMENT_COURSES : "counts toward"
     CURRICULA |o--o{ FAQ_ENTRIES : "about"
 
-    %% ===== V6: precomputed results =====
-    STUDENTS ||--o| GRADUATION_RESULTS : "cached verdict"
-    REGISTRAR_IMPORT_BATCHES ||--o{ GRADUATION_RESULTS : "computed from"
-
-    %% ===== V7: usage statistics =====
-    QUESTIONS |o..o{ USAGE_EVENTS : "may reference"
+    %% ===== V7: usage statistics (no identity: no link to users or students) =====
+    CURRICULA |o..o{ USAGE_EVENTS : "curriculum_code (not an FK)"
 
     CURRICULA {
         uuid id PK "V2"
@@ -44,7 +41,6 @@ erDiagram
         numeric min_gpax "V4 2.00"
         int max_regular_semesters "V4 16"
         text requirements_source "V4 reference document"
-        int requirements_version "V6 bumps when rules change"
     }
     COURSES {
         uuid id PK "V2"
@@ -108,14 +104,13 @@ erDiagram
         string file_sha256 "V4 unique unless failed"
         int as_of_year "V4"
         int as_of_semester "V4"
-        string status "V4 applied / partial / failed, V6 + pending / processing"
+        string status "V4 applied / partial / failed"
         int total_rows "V4"
         int accepted_rows "V4"
         int rejected_rows "V4"
         int students_count "V4"
         jsonb errors "V4 row errors"
         string uploaded_by_email "V4"
-        string s3_key "V6 async import"
         timestamptz created_at "V4"
     }
     STUDENTS {
@@ -174,7 +169,6 @@ erDiagram
         string link_url "V4"
         boolean is_published "V4"
         int sort_order "V4"
-        string category "V7 question type"
         timestamptz created_at "V4"
         timestamptz updated_at "V4"
     }
@@ -184,34 +178,25 @@ erDiagram
         string contact_email "V4"
         string asked_by_email "V4"
         string status "V4 open / answered / closed"
-        text answer "V4 column, workflow in V7"
+        text answer "V4 column (answer workflow: future work)"
         string answered_by_email "V4"
-        string category "V7"
-        uuid promoted_faq_id FK "V7"
         timestamptz created_at "V4"
         timestamptz answered_at "V4"
     }
     SCHEMA_MIGRATIONS {
-        int version PK "V5"
-        string name "V5"
-        string checksum "V5 sha256 of the file"
+        int version PK "V5 file number"
+        text name "V5"
+        string sha256 "V5 checksum of the file (LF)"
         timestamptz applied_at "V5"
-        string applied_by "V5"
-    }
-    GRADUATION_RESULTS {
-        string student_code PK, FK "V6"
-        uuid batch_id FK "V6 input snapshot"
-        int requirements_version "V6 stale when it differs"
-        string verdict "V6 ELIGIBLE / NOT_ELIGIBLE / INCOMPLETE_DATA"
-        jsonb result "V6 full audit response"
-        timestamptz computed_at "V6"
+        text applied_by "V5 database user"
+        boolean baseline "V5 true = recorded without running (pre-V5 DB)"
     }
     USAGE_EVENTS {
         bigint id PK "V7"
-        string event_type "V7 qa_search / course_search / graduation_check / question_submitted"
-        string role "V7 guest or caller role, no email"
+        string event_type "V7 catalog_view / requirements_view / qa_search / question_submitted / graduation_check"
+        string role "V7 guest or caller role; no email or student code"
         string curriculum_code "V7"
-        string query_norm "V7 normalised search text"
-        string outcome "V7 verdict or hit / miss"
-        timestamptz occurred_at "V7 partition by month"
+        string query_norm "V7 normalised search text, long numbers masked"
+        string outcome "V7 verdict or faq_found / courses_only / no_answer"
+        timestamptz occurred_at "V7 purged after 180 days (EventBridge rule)"
     }
