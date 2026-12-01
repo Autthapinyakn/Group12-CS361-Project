@@ -135,8 +135,16 @@ def write(name, rows, header=HEADER):
     print(f'{name}: {len(rows)} rows')
 
 
-def load_test_batch(n, seed=361):
+# Load-test student numbers start at sequence 1000 so they can never reuse a fixture student's code
+# (66096500xx, 60096500xx, 67096500xx). The V6 measurements (29-30 Nov 2569) used sequence 0, which
+# reused 6609650016 and 6609650017 and replaced those test students; --legacy-codes reproduces that dataset.
+LOAD_CODE_OFFSET = 1000
+
+
+def load_test_batch(n, seed=361, offset=LOAD_CODE_OFFSET):
     """N students across both configured curricula and plans, 20 advisors, varied progress."""
+    if offset + n > 10000:
+        raise SystemExit(f'--students {n} does not fit in the 4-digit sequence after offset {offset}')
     rng = random.Random(seed)
     grades = ['A', 'A', 'B+', 'B+', 'B', 'B', 'C+', 'C', 'D+', 'F', 'W']
     plans = [('applied-cs', 'โครงงาน', APPLIED_PROJECT), ('applied-cs', 'สหกิจศึกษา', APPLIED_COOP),
@@ -145,7 +153,7 @@ def load_test_batch(n, seed=361):
     for i in range(n):
         curriculum, plan, plan_map = plans[i % len(plans)]
         enrolled = rng.choice([2565, 2566, 2566, 2566, 2567, 2568])
-        code = f'{enrolled - 2500}0965{i:04d}'
+        code = f'{enrolled - 2500}0965{offset + i:04d}'
         overrides = {c: rng.choice(grades) for cs in plan_map.values() for c in cs if rng.random() < 0.15}
         financial = 'outstanding' if rng.random() < 0.05 else 'clear'
         rows = student(code, f'นักศึกษาทดสอบ {i:04d}', curriculum, plan, enrolled,
@@ -156,9 +164,13 @@ def load_test_batch(n, seed=361):
     return out
 
 
-def write_load_test(n, out_dir, chunk):
+def write_load_test(n, out_dir, chunk, offset=LOAD_CODE_OFFSET):
     os.makedirs(out_dir, exist_ok=True)
-    students = load_test_batch(n)
+    students = load_test_batch(n, offset=offset)
+    fixtures = {r[0] for r in main_batch()}
+    clash = sorted({s[0][0] for s in students} & fixtures)
+    if clash:
+        print(f'WARNING: load-test codes reuse fixture students {clash}; importing them replaces those test students')
     total = 0
     for k in range(0, n, chunk):
         rows = [r for s in students[k:k + chunk] for r in s]
@@ -177,9 +189,11 @@ if __name__ == '__main__':
     ap.add_argument('--students', type=int, help='write a load-test dataset of N students instead of the samples')
     ap.add_argument('--out', default=os.path.join(HERE, '..', '..', 'perf', 'data'))
     ap.add_argument('--chunk', type=int, default=250)
+    ap.add_argument('--legacy-codes', action='store_true',
+                    help='number load-test students from 0 (the exact V6 dataset; collides with fixtures)')
     args = ap.parse_args()
     if args.students:
-        write_load_test(args.students, args.out, args.chunk)
+        write_load_test(args.students, args.out, args.chunk, offset=0 if args.legacy_codes else LOAD_CODE_OFFSET)
         raise SystemExit(0)
     rows = main_batch()
     write('registrar_2569-1.csv', rows)

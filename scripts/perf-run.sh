@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
 done
 K6=$(command -v k6 || echo "$HOME/bin/k6")
 [[ -x "$K6" ]] || die "k6 not found (see perf/README.md)"
-[[ -s "$ROOT/perf/data/student-codes.txt" ]] || die "run scripts/import-csv.sh first"
+[[ -s "$ROOT/perf/data/student-codes.txt" ]] || die "run scripts/import-csv.sh --k6-codes perf/data/load-students-*.csv first"
 
 start_log "v6/$LABEL" perf
 OUT=$LOG_DIR

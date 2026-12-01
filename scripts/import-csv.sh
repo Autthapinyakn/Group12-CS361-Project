@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 # Import registrar CSV files through the API as the staff test user (the real FR6 path), timing
-# each upload. Used for the V6 load-test dataset; also writes perf/data/student-codes.txt.
+# each upload.
 #
 #   python db/sample-registrar/generate_samples.py --students 1000 --out perf/data
-#   scripts/import-csv.sh perf/data/load-students-*.csv
+#   scripts/import-csv.sh --k6-codes perf/data/load-students-*.csv   # V6 dataset + k6 student list
+#   scripts/import-csv.sh some-file.csv                              # any other import
+#
+# --k6-codes (re)writes perf/data/student-codes.txt, the student list the k6 graduation scenario uses.
+# Without it that file is left alone, so a one-off import cannot replace the load-test list.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
-[[ $# -gt 0 ]] || die "usage: import-csv.sh <file.csv>..."
+K6_CODES=0
+if [[ ${1:-} == --k6-codes ]]; then K6_CODES=1; shift; fi
+[[ $# -gt 0 ]] || die "usage: import-csv.sh [--k6-codes] <file.csv>..."
 start_log v6 import
 
 API=$(stack_output "$APP_STACK" ApiUrl)
@@ -30,10 +36,12 @@ for f in "$@"; do
 done
 rm -f "$BODY"
 
-step "student codes for the k6 graduation scenario"
-mkdir -p "$ROOT/perf/data"
-cut -d, -f1 "$@" | grep -E '^[0-9]{10}$' | sort -u > "$ROOT/perf/data/student-codes.txt"
-wc -l < "$ROOT/perf/data/student-codes.txt"
+if [[ $K6_CODES == 1 ]]; then
+  step "student codes for the k6 graduation scenario"
+  mkdir -p "$ROOT/perf/data"
+  cut -d, -f1 "$@" | grep -E '^[0-9]{10}$' | sort -u > "$ROOT/perf/data/student-codes.txt"
+  wc -l < "$ROOT/perf/data/student-codes.txt"
+fi
 
 finish
 [[ $FAILS == 0 ]] || die "$FAILS import(s) failed"
