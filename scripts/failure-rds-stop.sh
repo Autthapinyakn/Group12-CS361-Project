@@ -41,6 +41,11 @@ aws cloudwatch describe-alarm-history --alarm-name "$ALARM" --history-item-type 
   --query 'AlarmHistoryItems[].[Timestamp,HistorySummary]' --output table
 
 step "start RDS and wait for recovery"
+# The alarm can fire while the instance is still "stopping", and start-db-instance only accepts
+# "stopped" (there is no db-instance-stopped waiter), so poll until it is.
+db_state() { aws rds describe-db-instances --db-instance-identifier "$DB_ID" --query 'DBInstances[0].DBInstanceStatus' --output text; }
+while [[ $(db_state) != stopped ]]; do echo "  $(date -u +%H:%M:%SZ) rds: $(db_state)"; sleep 20; done
+echo "rds stopped $(( $(date +%s) - T_STOP )) s after the stop request"
 aws rds start-db-instance --db-instance-identifier "$DB_ID" >/dev/null
 T_START=$(date +%s)
 aws rds wait db-instance-available --db-instance-identifier "$DB_ID"
