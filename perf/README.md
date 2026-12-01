@@ -23,8 +23,10 @@ mkdir -p ~/bin && curl -sL https://github.com/grafana/k6/releases/download/v0.54
 
 # 2) สร้าง dataset 1,000 คน (deterministic, seed คงที่) แล้ว import ผ่าน API (วัด path C ไปด้วย)
 python3 db/sample-registrar/generate_samples.py --students 1000 --out perf/data
-scripts/import-csv.sh perf/data/load-students-*.csv      # log -> evidence/v6/import-*.log
+scripts/import-csv.sh --k6-codes perf/data/load-students-*.csv      # log -> evidence/v6/import-*.log
 ```
+
+รหัสนักศึกษาของ dataset เริ่มที่ลำดับ 1000 (เช่น `6609651000`) จึงไม่ทับนักศึกษาทดสอบ ผลวัด V6 (29–30 พ.ย. 2569) ใช้ dataset รุ่นก่อนที่เริ่มลำดับ 0 ซึ่งทับ 6609650016, 6609650017 และ 6709650020 ถ้าจะสร้าง dataset ชุดนั้นซ้ำให้ตรงทุก byte ให้เพิ่ม `--legacy-codes`
 
 ต้องมีผู้ใช้ทดสอบจาก `scripts/seed-users.sh` (`staff@example.ac.th`, `s6609650016@student.example.ac.th`) และข้อมูลตัวอย่าง (`deploy.sh --seed-sample`)
 

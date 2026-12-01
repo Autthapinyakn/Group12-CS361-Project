@@ -4,7 +4,7 @@
 #   scripts/deploy.sh [options]
 #     --alert-email EMAIL   SNS alarm recipient (first deploy; confirm the subscription mail)
 #     --memory MB           api Lambda memory (256|512|1024|1769, default: keep current or 512)
-#     --build tsc|esbuild   package style (default tsc; esbuild = V6 bundle)
+#     --build tsc|esbuild   package style (default esbuild, the V6 choice; tsc = the V5/V6 baseline zip)
 #     --nonce VALUE         change to force new Lambda execution environments (V6 cold starts)
 #     --cache-ttl SECONDS   Lambda reference-data cache + public Cache-Control (0 = off; default keep or 300)
 #     --seed-sample         import db/sample-registrar/registrar_2569-1.csv after migrating
@@ -17,7 +17,7 @@
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
-ALERT_EMAIL="" MEMORY="" BUILD=tsc NONCE="" CACHE_TTL="" SEED=0 SNAPSHOT="" SKIP_TESTS=0
+ALERT_EMAIL="" MEMORY="" BUILD=esbuild NONCE="" CACHE_TTL="" SEED=0 SNAPSHOT="" SKIP_TESTS=0
 while [[ $# -gt 0 ]]; do
   case $1 in
     --alert-email) ALERT_EMAIL=$2; shift 2 ;;
