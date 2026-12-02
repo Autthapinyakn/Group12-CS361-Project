@@ -1,0 +1,22 @@
+nohup: ignoring input
+10:09:01Z ENIs: available	available
+
+aws: [ERROR]: An error occurred (DependencyViolation) when calling the DeleteSecurityGroup operation: resource sg-08ccb8fb9524b7ee5 has a dependent object
+10:11:03Z ENIs: available	available
+
+aws: [ERROR]: An error occurred (DependencyViolation) when calling the DeleteSecurityGroup operation: resource sg-08ccb8fb9524b7ee5 has a dependent object
+10:13:05Z ENIs: available	available
+
+aws: [ERROR]: An error occurred (DependencyViolation) when calling the DeleteSecurityGroup operation: resource sg-08ccb8fb9524b7ee5 has a dependent object
+10:15:07Z ENIs: available	available
+
+aws: [ERROR]: An error occurred (DependencyViolation) when calling the DeleteSecurityGroup operation: resource sg-08ccb8fb9524b7ee5 has a dependent object
+10:17:08Z ENIs: available	available
+
+aws: [ERROR]: An error occurred (DependencyViolation) when calling the DeleteSecurityGroup operation: resource sg-08ccb8fb9524b7ee5 has a dependent object
+10:19:11Z ENIs: available	available
+
+aws: [ERROR]: An error occurred (DependencyViolation) when calling the DeleteSecurityGroup operation: resource sg-08ccb8fb9524b7ee5 has a dependent object
+10:21:12Z ENIs: 
+
+aws: [ERROR]: An error occurred (InvalidGroup.NotFound) when calling the DeleteSecurityGroup operation: The security group 'sg-08ccb8fb9524b7ee5' does not exist

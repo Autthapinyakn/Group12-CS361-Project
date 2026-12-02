@@ -1,0 +1,33 @@
+log: evidence/v7/failure-rds-stop-20261201T081525Z.log
+
+== [08:15:28Z] before: system healthy
+health: 200   alarm g12-app-Api5xxAlarm-3FAYINQ9wtOz: OK
+   done: before: system healthy (0 s)
+
+== [08:15:28Z] stop RDS (g12-data-database-nxrmft7ahfmd)
+health 503 after 32 s
+   done: stop RDS (g12-data-database-nxrmft7ahfmd) (32 s)
+
+== [08:16:00Z] behaviour while the database is down
+PASS  GET /health reports degraded -> 503
+{"status":"degraded","database":"unavailable","time":"2026-12-01T08:16:00.613Z"}
+GET /curriculum/applied-cs -> 503  (browser pages fall back to their cached copy)
+   done: behaviour while the database is down (0 s)
+
+== [08:16:00Z] wait for the 5xx alarm (requests keep the metric above threshold)
+  08:16:01Z alarm: OK
+  08:16:32Z alarm: OK
+  08:17:03Z alarm: OK
+  08:17:35Z alarm: OK
+  08:18:13Z alarm: ALARM
+------------------------------------------------------------------------------------
+|                               DescribeAlarmHistory                               |
++-----------------------------------+----------------------------------------------+
+|  2026-12-01T08:17:49.444000+00:00 |  Alarm updated from OK to ALARM              |
+|  2026-11-29T23:24:49.445000+00:00 |  Alarm updated from INSUFFICIENT_DATA to OK  |
++-----------------------------------+----------------------------------------------+
+   done: wait for the 5xx alarm (requests keep the metric above threshold) (134 s)
+
+== [08:18:14Z] start RDS and wait for recovery
+
+aws: [ERROR]: An error occurred (InvalidDBInstanceState) when calling the StartDBInstance operation: Instance g12-data-database-nxrmft7ahfmd cannot be started as it is not in one of the following statuses: 'stopped, inaccessible-encryption-credentials-recoverable, incompatible-network (only valid for non-SqlServer instances)'.

@@ -1,0 +1,19 @@
+log: evidence/v6/import-20261201T073835Z.log
+
+== [07:38:39Z] import registrar_broken.csv (2 lines, 0 KB)
+http 422 0.177663
+{"duplicate":false,"status":"failed","students":0,"accepted":0,"rejected":1}
+   done: import registrar_broken.csv (2 lines, 0 KB) (1 s)
+
+== [07:38:40Z] import registrar_with_errors.csv (45 lines, 9 KB)
+http 201 0.155712
+{"duplicate":false,"status":"partial","students":1,"accepted":41,"rejected":3}
+   done: import registrar_with_errors.csv (45 lines, 9 KB) (2 s)
+
+== [07:38:42Z] student codes for the k6 graduation scenario
+2
+   done: student codes for the k6 graduation scenario (0 s)
+
+== [07:38:42Z] finished
+TOTAL: 7 s
+IMPORT OK

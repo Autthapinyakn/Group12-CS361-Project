@@ -1,0 +1,239 @@
+log: evidence/v5/deploy-20261129T211315Z.log
+
+== [21:13:15Z] preflight
+account: <ACCOUNT_ID>   region: us-east-1
+sam: SAM CLI, version 1.166.2   node: v20.20.2
+git: b88fd2e (main)   build: tsc
+   done: preflight (1 s)
+
+== [21:13:16Z] build backend (tsc)
+
+added 25 packages in 3s
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> cs361-group12-api@1.0.0 test
+> tsx --test test/*.test.ts
+
+TAP version 13
+# {"level":"info","method":"GET","path":"/graduation/me","status":401,"ms":1,"queries":0,"dbMs":0,"connectMs":0,"cacheHits":0,"cacheMisses":0,"cold":true,"memoryMb":0,"role":"guest","requestId":"test"}
+# {"level":"info","method":"GET","path":"/graduation/me","status":403,"ms":1,"queries":0,"dbMs":0,"connectMs":0,"cacheHits":0,"cacheMisses":0,"cold":false,"memoryMb":0,"role":"instructor","requestId":"test"}
+# {"level":"info","method":"POST","path":"/registrar/imports","status":403,"ms":1,"queries":0,"dbMs":0,"connectMs":0,"cacheHits":0,"cacheMisses":0,"cold":false,"memoryMb":0,"role":"student","requestId":"test"}
+# {"level":"info","method":"PUT","path":"/curriculum/applied-cs/entries","status":403,"ms":0,"queries":0,"dbMs":0,"connectMs":0,"cacheHits":0,"cacheMisses":0,"cold":false,"memoryMb":0,"role":"staff","requestId":"test"}
+# Subtest: groups arrive in every format API Gateway uses
+ok 1 - groups arrive in every format API Gateway uses
+  ---
+  duration_ms: 1.803079
+  ...
+# Subtest: only exact group names become roles (no substring matching)
+ok 2 - only exact group names become roles (no substring matching)
+  ---
+  duration_ms: 0.330629
+  ...
+# Subtest: access tokens and unverified emails do not identify a user
+ok 3 - access tokens and unverified emails do not identify a user
+  ---
+  duration_ms: 0.211014
+  ...
+# Subtest: router extracts params and tells wrong method from unknown path
+ok 4 - router extracts params and tells wrong method from unknown path
+  ---
+  duration_ms: 0.523376
+  ...
+# Subtest: secure routes answer 401 without claims and 403 for the wrong role (no database needed)
+ok 5 - secure routes answer 401 without claims and 403 for the wrong role (no database needed)
+  ---
+  duration_ms: 3.791807
+  ...
+# Subtest: caches within the TTL and counts hits
+ok 6 - caches within the TTL and counts hits
+  ---
+  duration_ms: 1.875499
+  ...
+# Subtest: TTL 0 disables the cache (V6 baseline)
+ok 7 - TTL 0 disables the cache (V6 baseline)
+  ---
+  duration_ms: 0.223221
+  ...
+# Subtest: ?fresh=1 requests bypass the cache; invalidate drops entries
+ok 8 - ?fresh=1 requests bypass the cache; invalidate drops entries
+  ---
+  duration_ms: 0.226387
+  ...
+# Subtest: null results are not cached (unknown curriculum may be created later)
+ok 9 - null results are not cached (unknown curriculum may be created later)
+  ---
+  duration_ms: 0.280045
+  ...
+# Subtest: sample file parses without errors
+ok 10 - sample file parses without errors
+  ---
+  duration_ms: 1.778816
+  ...
+# Subtest: complete record is ELIGIBLE and categories add up
+ok 11 - complete record is ELIGIBLE and categories add up
+  ---
+  duration_ms: 5.410151
+  ...
+# Subtest: failed major course and missing free elective -> NOT_ELIGIBLE with the categories named
+ok 12 - failed major course and missing free elective -> NOT_ELIGIBLE with the categories named
+  ---
+  duration_ms: 1.051615
+  ...
+# Subtest: grade below C in CS102 fails the minimum-grade rule
+ok 13 - grade below C in CS102 fails the minimum-grade rule
+  ---
+  duration_ms: 1.13129
+  ...
+# Subtest: average of the 8 core courses below 2.00 fails
+ok 14 - average of the 8 core courses below 2.00 fails
+  ---
+  duration_ms: 0.862943
+  ...
+# Subtest: pending grade (I) gives INCOMPLETE_DATA, not NOT_ELIGIBLE
+ok 15 - pending grade (I) gives INCOMPLETE_DATA, not NOT_ELIGIBLE
+  ---
+  duration_ms: 0.70506
+  ...
+# Subtest: TC2: missing registrar term is reported and blocks a definite verdict
+ok 16 - TC2: missing registrar term is reported and blocks a definite verdict
+  ---
+  duration_ms: 0.438163
+  ...
+# Subtest: outstanding debt makes a complete record NOT_ELIGIBLE
+ok 17 - outstanding debt makes a complete record NOT_ELIGIBLE
+  ---
+  duration_ms: 0.486925
+  ...
+# Subtest: more than 16 regular semesters fails
+ok 18 - more than 16 regular semesters fails
+  ---
+  duration_ms: 1.556422
+  ...
+# Subtest: curriculum without requirements (cnc) gives INCOMPLETE_DATA
+ok 19 - curriculum without requirements (cnc) gives INCOMPLETE_DATA
+  ---
+  duration_ms: 0.349275
+  ...
+# Subtest: second-year student with complete data is NOT_ELIGIBLE yet, without data gaps
+ok 20 - second-year student with complete data is NOT_ELIGIBLE yet, without data gaps
+  ---
+  duration_ms: 0.457161
+  ...
+# Subtest: retake counts credits once and uses the best grade
+ok 21 - retake counts credits once and uses the best grade
+  ---
+  duration_ms: 0.4563
+  ...
+# Subtest: stale data is flagged when the last import predates the last completed term
+ok 22 - stale data is flagged when the last import predates the last completed term
+  ---
+  duration_ms: 0.582493
+  ...
+# Subtest: repository migrations load in order without BEGIN/COMMIT
+ok 23 - repository migrations load in order without BEGIN/COMMIT
+  ---
+  duration_ms: 5.913443
+  ...
+# Subtest: checksum ignores CRLF vs LF
+ok 24 - checksum ignores CRLF vs LF
+  ---
+  duration_ms: 1.747006
+  ...
+# Subtest: a file with its own transaction is rejected
+ok 25 - a file with its own transaction is rejected
+  ---
+  duration_ms: 1.684501
+  ...
+# Subtest: duplicate versions are rejected
+ok 26 - duplicate versions are rejected
+  ---
+  duration_ms: 0.957235
+  ...
+# Subtest: history check catches an edited or missing migration
+ok 27 - history check catches an edited or missing migration
+  ---
+  duration_ms: 1.179795
+  ...
+# Subtest: parseCsv handles quotes, escaped quotes, CRLF and BOM
+ok 28 - parseCsv handles quotes, escaped quotes, CRLF and BOM
+  ---
+  duration_ms: 1.669038
+  ...
+# Subtest: a file with the wrong header is a structural error
+ok 29 - a file with the wrong header is a structural error
+  ---
+  duration_ms: 0.837029
+  ...
+# Subtest: invalid rows reject the whole student; valid students still apply
+ok 30 - invalid rows reject the whole student; valid students still apply
+  ---
+  duration_ms: 3.59192
+  ...
+# Subtest: student-only rows (no course yet) are accepted
+ok 31 - student-only rows (no course yet) are accepted
+  ---
+  duration_ms: 0.562556
+  ...
+# Subtest: duplicate course in the same term is rejected
+ok 32 - duplicate course in the same term is rejected
+  ---
+  duration_ms: 0.49771
+  ...
+# Subtest: infra/app.yaml routes match the router (method, path, public/private)
+ok 33 - infra/app.yaml routes match the router (method, path, public/private)
+  ---
+  duration_ms: 1.860187
+  ...
+# Subtest: template creates no IAM resources (Learner Lab allows LabRole only)
+ok 34 - template creates no IAM resources (Learner Lab allows LabRole only)
+  ---
+  duration_ms: 0.526412
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4178.333738
+
+> cs361-group12-api@1.0.0 package
+> npm run build && node scripts/package.mjs
+
+
+> cs361-group12-api@1.0.0 build
+> node scripts/clean.mjs dist && tsc -p tsconfig.json && node scripts/copy-assets.mjs
+
+copied certs, migrations and sample data -> dist/
+
+added 14 packages in 540ms
+lambda.zip 331 KB, 213 entries (tsc + node_modules)
+-rw-r--r--. 1 cloudshell-user cloudshell-user 338546 Nov 29 21:13 lambda.zip
+   done: build backend (tsc) (10 s)
+
+== [21:13:26Z] network lookup (default VPC)
+vpc: vpc-072e4296501f64e40   subnets: subnet-0b9120eb185881b6e,subnet-0a9a14d514e7653f5,subnet-0387d1da489613994,subnet-01812fdd3445a7436,subnet-09fb6f712fdc91803
+   done: network lookup (default VPC) (2 s)
+
+== [21:13:28Z] data stack (g12-data)
+engine: postgres 16.16   snapshot: <none>
+
+	SAM CLI now collects telemetry to better understand customer needs.
+
+	You can OPT OUT and disable telemetry collection by setting the
+	environment variable SAM_CLI_TELEMETRY=0 in your shell.
+	Thanks for your help!
+
+	Learn More: https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-telemetry.html
+
+
+Usage: sam deploy [OPTIONS]
+Try 'sam deploy -h' for help.
+
+Error: Invalid value for '--parameter-overrides': SnapshotIdentifier= is not a valid format. It must look something like 'ParameterKey=KeyPairName,ParameterValue=MyKey ParameterKey=InstanceType,ParameterValue=t1.micro', 'KeyPairName=MyKey InstanceType=t1.micro', or 'file://MyParams.yaml'

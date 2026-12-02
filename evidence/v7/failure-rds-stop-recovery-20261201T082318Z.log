@@ -1,0 +1,19 @@
+== 08:23:18Z recovery: failure-rds-stop.sh exited at 'start RDS' because the instance was still stopping (InvalidDBInstanceState)
+status now: stopped
+
+aws: [ERROR]: An error occurred (ParamValidation): argument subcommand: Found invalid choice 'db-instance-stopped'
+
+
+usage: aws [options] <command> <subcommand> [<subcommand> ...] [parameters]
+To see help text, you can run:
+
+  aws help
+  aws <command> help
+  aws <command> <subcommand> help
+08:23:20Z instance stopped
+starting
+08:23:21Z start requested
+08:26:53Z instance available (212 s after start)
+08:26:53Z health 200 again 212 s after start
+{"status":"ok","database":"ok","time":"2026-12-01T08:26:53.838Z"}
+RECOVERY DONE

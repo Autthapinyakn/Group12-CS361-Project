@@ -1,0 +1,18 @@
+{
+  "label": "baseline",
+  "git": "8f55bb5",
+  "rateRps": "10",
+  "duration": "2m",
+  "runs": "3",
+  "lambda": {
+    "memoryMb": 512,
+    "codeSizeBytes": 338546,
+    "runtime": "nodejs22.x",
+    "architectures": [
+      "x86_64"
+    ]
+  },
+  "cacheTtlSeconds": "0",
+  "throttleRps": "20",
+  "datasetStudents": "1000"
+}

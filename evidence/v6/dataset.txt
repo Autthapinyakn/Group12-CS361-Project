@@ -1,0 +1,5 @@
+total 6864
+-rw-r--r--. 1 cloudshell-user cloudshell-user 1758886 Nov 29 23:43 load-students-01.csv
+-rw-r--r--. 1 cloudshell-user cloudshell-user 1736452 Nov 29 23:43 load-students-02.csv
+-rw-r--r--. 1 cloudshell-user cloudshell-user 1762533 Nov 29 23:43 load-students-03.csv
+-rw-r--r--. 1 cloudshell-user cloudshell-user 1763442 Nov 29 23:43 load-students-04.csv

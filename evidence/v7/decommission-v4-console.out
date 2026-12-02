@@ -1,0 +1,92 @@
+nohup: ignoring input
+== 2026-12-01T09:48:04Z decommission V4 and pre-V4 leftovers
+new site: https://g12-app-sitebucket-vxkmhosy8tjw.s3.us-east-1.amazonaws.com/index.html
+
+## API Gateway
+aekfus24ab: cs361-api-v4
++ aws apigatewayv2 delete-api --api-id aekfus24ab
+  OK
+s98zfaauq3: CS361-Group12
++ aws apigatewayv2 delete-api --api-id s98zfaauq3
+  OK
+
+## Lambda cs361-api
++ aws lambda delete-function --function-name cs361-api
+{
+    "StatusCode": 204
+}
+  OK
+
+## RDS cs361-db (final snapshot)
+available	True	False	20
++ aws rds delete-db-instance --db-instance-identifier cs361-db --final-db-snapshot-identifier cs361-db-v4-final-20261201 --query DBInstance.DBInstanceStatus --output text
+deleting
+  OK
+
+## Cognito <USER_POOL_ID>
+User pool - rtws4h	12	us-east-1is2j9avr9	ACTIVE
++ aws cognito-idp delete-user-pool-domain --user-pool-id <USER_POOL_ID> --domain us-east-1is2j9avr9
+  OK
++ aws cognito-idp update-user-pool --user-pool-id <USER_POOL_ID> --deletion-protection INACTIVE
+  OK
++ aws cognito-idp delete-user-pool --user-pool-id <USER_POOL_ID>
+  OK
+
+## CloudWatch alarms + SNS
++ aws cloudwatch delete-alarms --alarm-names cs361-api-5xx cs361-lambda-errors cs361-lambda-throttles cs361-rds-connections cs361-rds-cpu cs361-rds-storage
+  OK
++ aws sns delete-topic --topic-arn arn:aws:sns:us-east-1:<ACCOUNT_ID>:cs361-alerts
+  OK
+
+## Log groups
++ aws logs delete-log-group --log-group-name /aws/lambda/cs361-api
+  OK
++ aws logs delete-log-group --log-group-name /aws/lambda/getCourseById
+  OK
++ aws logs delete-log-group --log-group-name /aws/lambda/getCourses
+  OK
++ aws logs delete-log-group --log-group-name /aws/lambda/getCurriculum
+  OK
+
+## S3 cs361-group12 -> redirect page
+versioning: None   objects before: 18
++ aws s3 rm s3://cs361-group12 --recursive --quiet
+  OK
++ aws s3 cp /tmp/redirect.html s3://cs361-group12/index.html --content-type text/html; charset=utf-8 --cache-control no-cache
+Completed 476 Bytes/476 Bytes (7.3 KiB/s) with 1 file(s) remainingupload: ../../../tmp/redirect.html to s3://cs361-group12/index.html
+  OK
+objects after: 1
+
+## wait for RDS deletion (~10 min)
+09:52:59Z cs361-db deleted
+cs361-db-v4-final-20261201	available	2026-12-01T09:52:36.632000+00:00
+
+## Security groups (may fail until Lambda ENIs are released, 20-40 min)
+sg-031b68592635208e5: cs361-rds-sg   ENIs: 0
++ aws ec2 delete-security-group --group-id sg-031b68592635208e5
+{
+    "Return": true,
+    "GroupId": "sg-031b68592635208e5"
+}
+  OK
+sg-0456e74012dc0134b: group12-security-group   ENIs: 0
++ aws ec2 delete-security-group --group-id sg-0456e74012dc0134b
+{
+    "Return": true,
+    "GroupId": "sg-0456e74012dc0134b"
+}
+  OK
+sg-08ccb8fb9524b7ee5: cs361-lambda-sg   ENIs: 2
++ aws ec2 delete-security-group --group-id sg-08ccb8fb9524b7ee5
+
+aws: [ERROR]: An error occurred (DependencyViolation) when calling the DeleteSecurityGroup operation: resource sg-08ccb8fb9524b7ee5 has a dependent object
+  FAILED (exit 254)
+sg-0b6c714df4ccb1494: lambda-sg   ENIs: 0
++ aws ec2 delete-security-group --group-id sg-0b6c714df4ccb1494
+{
+    "Return": true,
+    "GroupId": "sg-0b6c714df4ccb1494"
+}
+  OK
+
+== 2026-12-01T09:53:12Z DECOMMISSION DONE

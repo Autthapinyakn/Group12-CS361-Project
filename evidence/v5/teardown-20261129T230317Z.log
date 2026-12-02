@@ -1,0 +1,29 @@
+log: evidence/v5/teardown-20261129T230317Z.log
+
+== [23:03:17Z] empty the site bucket
+   done: empty the site bucket (2 s)
+
+== [23:03:19Z] delete app stack (g12-app)
+   done: delete app stack (g12-app) (63 s)
+
+== [23:04:22Z] delete data stack (g12-data; final RDS snapshot is kept)
+  23:04:25Z DELETE_IN_PROGRESS
+  23:05:25Z DELETE_IN_PROGRESS
+  23:06:26Z DELETE_IN_PROGRESS
+  23:07:27Z DELETE_IN_PROGRESS
+  23:08:28Z DELETE_IN_PROGRESS
+  23:09:29Z DELETE_COMPLETE
+   done: delete data stack (g12-data; final RDS snapshot is kept) (307 s)
+
+== [23:09:29Z] final snapshots of g12-data-database-kzmlhckwg6ue
+----------------------------------------------------------------------------------------------------------
+|                                           DescribeDBSnapshots                                          |
++------------------------------------------------------+------------------------------------+------------+
+|  g12-data-snapshot-database-zz6ts1mqawca             |  2026-11-29T23:08:53.149000+00:00  |  available |
+|  rds:g12-data-database-kzmlhckwg6ue-2026-11-29-21-26 |  2026-11-29T21:26:52.380000+00:00  |  available |
++------------------------------------------------------+------------------------------------+------------+
+   done: final snapshots of g12-data-database-kzmlhckwg6ue (1 s)
+
+== [23:09:30Z] finished
+TOTAL: 373 s
+TEARDOWN OK

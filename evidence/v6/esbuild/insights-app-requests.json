@@ -1,0 +1,167 @@
+{
+    "queryLanguage": "CWLI",
+    "results": [
+        [
+            {
+                "field": "route",
+                "value": "GET /graduation/students/{studentCode}"
+            },
+            {
+                "field": "requests",
+                "value": "3372"
+            },
+            {
+                "field": "avgMs",
+                "value": "13.3624"
+            },
+            {
+                "field": "p50Ms",
+                "value": "10"
+            },
+            {
+                "field": "p95Ms",
+                "value": "24"
+            },
+            {
+                "field": "avgDbMs",
+                "value": "11.9401"
+            },
+            {
+                "field": "avgConnectMs",
+                "value": "0.3491"
+            },
+            {
+                "field": "avgQueries",
+                "value": "6"
+            },
+            {
+                "field": "avgCacheHits",
+                "value": "0"
+            }
+        ],
+        [
+            {
+                "field": "route",
+                "value": "GET /curriculum/{curriculumId}"
+            },
+            {
+                "field": "requests",
+                "value": "2107"
+            },
+            {
+                "field": "avgMs",
+                "value": "9.5031"
+            },
+            {
+                "field": "p50Ms",
+                "value": "8"
+            },
+            {
+                "field": "p95Ms",
+                "value": "11"
+            },
+            {
+                "field": "avgDbMs",
+                "value": "8.7432"
+            },
+            {
+                "field": "avgConnectMs",
+                "value": "0.1804"
+            },
+            {
+                "field": "avgQueries",
+                "value": "4"
+            },
+            {
+                "field": "avgCacheHits",
+                "value": "0"
+            }
+        ],
+        [
+            {
+                "field": "route",
+                "value": "GET /curriculum/{curriculumId}/requirements"
+            },
+            {
+                "field": "requests",
+                "value": "2094"
+            },
+            {
+                "field": "avgMs",
+                "value": "11.6012"
+            },
+            {
+                "field": "p50Ms",
+                "value": "10"
+            },
+            {
+                "field": "p95Ms",
+                "value": "15"
+            },
+            {
+                "field": "avgDbMs",
+                "value": "11.042"
+            },
+            {
+                "field": "avgConnectMs",
+                "value": "0.007163"
+            },
+            {
+                "field": "avgQueries",
+                "value": "6"
+            },
+            {
+                "field": "avgCacheHits",
+                "value": "0"
+            }
+        ],
+        [
+            {
+                "field": "route",
+                "value": "GET /graduation/me"
+            },
+            {
+                "field": "requests",
+                "value": "832"
+            },
+            {
+                "field": "avgMs",
+                "value": "13.125"
+            },
+            {
+                "field": "p50Ms",
+                "value": "10"
+            },
+            {
+                "field": "p95Ms",
+                "value": "23"
+            },
+            {
+                "field": "avgDbMs",
+                "value": "11.6322"
+            },
+            {
+                "field": "avgConnectMs",
+                "value": "0.3462"
+            },
+            {
+                "field": "avgQueries",
+                "value": "6"
+            },
+            {
+                "field": "avgCacheHits",
+                "value": "0"
+            }
+        ]
+    ],
+    "statistics": {
+        "recordsMatched": 8405.0,
+        "recordsScanned": 33641.0,
+        "estimatedRecordsSkipped": 0.0,
+        "bytesScanned": 6260709.0,
+        "estimatedBytesSkipped": 0.0,
+        "logGroupsScanned": 1.0,
+        "resultCount": 4.0
+    },
+    "status": "Complete"
+}

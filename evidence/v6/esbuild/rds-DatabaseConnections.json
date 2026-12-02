@@ -1,0 +1,89 @@
+{
+    "Label": "DatabaseConnections",
+    "Datapoints": [
+        {
+            "Timestamp": "2026-11-30T00:09:00+00:00",
+            "Average": 11.0,
+            "Maximum": 11.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:18:00+00:00",
+            "Average": 4.0,
+            "Maximum": 4.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:10:00+00:00",
+            "Average": 5.0,
+            "Maximum": 5.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:19:00+00:00",
+            "Average": 4.0,
+            "Maximum": 4.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:11:00+00:00",
+            "Average": 3.0,
+            "Maximum": 3.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:20:00+00:00",
+            "Average": 4.0,
+            "Maximum": 4.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:21:00+00:00",
+            "Average": 4.0,
+            "Maximum": 4.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:12:00+00:00",
+            "Average": 3.0,
+            "Maximum": 3.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:13:00+00:00",
+            "Average": 4.0,
+            "Maximum": 4.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:22:00+00:00",
+            "Average": 3.0,
+            "Maximum": 3.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:14:00+00:00",
+            "Average": 3.0,
+            "Maximum": 3.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:15:00+00:00",
+            "Average": 3.0,
+            "Maximum": 3.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:16:00+00:00",
+            "Average": 4.0,
+            "Maximum": 4.0,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:17:00+00:00",
+            "Average": 4.0,
+            "Maximum": 4.0,
+            "Unit": "Count"
+        }
+    ]
+}

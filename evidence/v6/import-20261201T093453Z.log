@@ -1,0 +1,14 @@
+log: evidence/v6/import-20261201T093453Z.log
+
+== [09:34:56Z] import fixture-repair-6709650020.csv (34 lines, 6 KB)
+http 201 0.828862
+{"duplicate":false,"status":"applied","students":1,"accepted":33,"rejected":0}
+   done: import fixture-repair-6709650020.csv (34 lines, 6 KB) (3 s)
+
+== [09:34:59Z] student codes for the k6 graduation scenario
+1
+   done: student codes for the k6 graduation scenario (0 s)
+
+== [09:34:59Z] finished
+TOTAL: 6 s
+IMPORT OK

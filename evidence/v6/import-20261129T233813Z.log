@@ -1,0 +1,3 @@
+log: evidence/v6/import-20261129T233813Z.log
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the DescribeStacks operation: User: arn:aws:sts::<ACCOUNT_ID>:assumed-role/voclabs/<SESSION> is not authorized to perform: cloudformation:DescribeStacks on resource: arn:aws:cloudformation:us-east-1:<ACCOUNT_ID>:stack/g12-app/d4fc1a70-ec4b-11f1-9f5e-12ffc19f0339 with an explicit deny in an identity-based policy: arn:aws:iam::<ACCOUNT_ID>:policy/voc-cancel-cred

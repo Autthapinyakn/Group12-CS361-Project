@@ -1,0 +1,6 @@
+log: evidence/v5/teardown-20261129T224025Z.log
+
+== [22:40:36Z] empty the site bucket
+   done: empty the site bucket (3 s)
+
+== [22:40:39Z] delete app stack (g12-app)

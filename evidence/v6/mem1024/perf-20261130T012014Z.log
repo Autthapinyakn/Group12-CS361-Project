@@ -1,0 +1,82 @@
+log: evidence/v6/mem1024/perf-20261130T012014Z.log
+
+== [01:20:16Z] configuration
+{
+  "label": "mem1024",
+  "git": "8f55bb5",
+  "rateRps": "10",
+  "duration": "2m",
+  "runs": "3",
+  "lambda": {
+    "memoryMb": 1024,
+    "codeSizeBytes": 188426,
+    "runtime": "nodejs22.x",
+    "architectures": [
+      "x86_64"
+    ]
+  },
+  "cacheTtlSeconds": "300",
+  "throttleRps": "20",
+  "datasetStudents": "1000"
+}
+   done: configuration (3 s)
+
+== [01:20:19Z] tokens (60-minute lifetime; fetched fresh for this stage)
+   done: tokens (60-minute lifetime; fetched fresh for this stage) (6 s)
+
+== [01:20:25Z] graduation: warm-up 1m (not counted)
+   done: graduation: warm-up 1m (not counted) (60 s)
+
+== [01:21:25Z] graduation: run 1/3 (10 req/s for 2m)
+graduation run 1: reqs=1200 rps=9 ok-p50=25ms ok-p95=34ms ok-p99=47ms failed=0%
+   done: graduation: run 1/3 (10 req/s for 2m) (120 s)
+
+== [01:23:25Z] graduation: run 2/3 (10 req/s for 2m)
+graduation run 2: reqs=1201 rps=10 ok-p50=26ms ok-p95=34ms ok-p99=46ms failed=0%
+   done: graduation: run 2/3 (10 req/s for 2m) (120 s)
+
+== [01:25:25Z] graduation: run 3/3 (10 req/s for 2m)
+graduation run 3: reqs=1201 rps=10 ok-p50=28ms ok-p95=36ms ok-p99=44ms failed=0%
+   done: graduation: run 3/3 (10 req/s for 2m) (120 s)
+
+== [01:27:25Z] public: warm-up 1m (not counted)
+   done: public: warm-up 1m (not counted) (60 s)
+
+== [01:28:25Z] public: run 1/3 (10 req/s for 2m)
+public run 1: reqs=1200 rps=9 ok-p50=23ms ok-p95=31ms ok-p99=34ms failed=0%
+   done: public: run 1/3 (10 req/s for 2m) (120 s)
+
+== [01:30:25Z] public: run 2/3 (10 req/s for 2m)
+public run 2: reqs=1201 rps=10 ok-p50=23ms ok-p95=31ms ok-p99=36ms failed=0%
+   done: public: run 2/3 (10 req/s for 2m) (121 s)
+
+== [01:32:26Z] public: run 3/3 (10 req/s for 2m)
+public run 3: reqs=1200 rps=9 ok-p50=24ms ok-p95=32ms ok-p99=43ms failed=0%
+   done: public: run 3/3 (10 req/s for 2m) (120 s)
+
+== [01:34:26Z] median of runs (successful requests only)
+graduation  med        26.0 ms
+graduation  p(95)      34.6 ms
+graduation  p(99)      46.8 ms
+public      med        23.8 ms
+public      p(95)      31.8 ms
+public      p(99)      36.7 ms
+   done: median of runs (successful requests only) (0 s)
+
+== [01:34:26Z] Logs Insights (Lambda report + application log) for the measured window
+invocations=8405  avgMs=7.4012  p50Ms=6.2724  p95Ms=12.9804  p99Ms=19.2026  avgBilledMs=7.9139  maxMemoryMB=169  memorySizeMB=1024
+route=GET /graduation/students/{studentCode}  requests=3387  avgMs=7.0921  p50Ms=5  p95Ms=12  avgDbMs=6.3661  avgConnectMs=0.06318  avgQueries=3.0044  avgCacheHits=1.9973
+route=GET /curriculum/{curriculumId}/requirements  requests=2111  avgMs=4.2151  p50Ms=4  p95Ms=5  avgDbMs=3.8195  avgConnectMs=0.04642  avgQueries=1.0081  avgCacheHits=1.0005
+route=GET /curriculum/{curriculumId}  requests=2091  avgMs=4.143  p50Ms=4  p95Ms=5  avgDbMs=3.7049  avgConnectMs=0  avgQueries=1.0057  avgCacheHits=0.9981
+route=GET /graduation/me  requests=816  avgMs=7.1826  p50Ms=5  p95Ms=12  avgDbMs=6.4118  avgConnectMs=0.1164  avgQueries=3.0061  avgCacheHits=1.9963
+   done: Logs Insights (Lambda report + application log) for the measured window (35 s)
+
+== [01:35:01Z] RDS metrics for the window
+CPUUtilization: max=6.4912368302791235
+DatabaseConnections: max=2.0
+CPUCreditBalance: max=9.328536966666666
+   done: RDS metrics for the window (3 s)
+
+== [01:35:04Z] finished
+TOTAL: 890 s
+PERF RUN OK -> evidence/v6/mem1024/

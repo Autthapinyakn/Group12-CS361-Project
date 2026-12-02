@@ -1,0 +1,870 @@
+log: evidence/v5/deploy-20261129T231429Z.log
+
+== [23:14:29Z] preflight
+account: <ACCOUNT_ID>   region: us-east-1
+sam: SAM CLI, version 1.166.2   node: v20.20.2
+git: 8f55bb5 (main)   build: tsc
+   done: preflight (1 s)
+
+== [23:14:30Z] build backend (tsc)
+
+added 25 packages in 4s
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> cs361-group12-api@1.0.0 test
+> tsx --test test/*.test.ts
+
+TAP version 13
+# {"level":"info","method":"GET","path":"/graduation/me","status":401,"ms":1,"queries":0,"dbMs":0,"connectMs":0,"cacheHits":0,"cacheMisses":0,"cold":true,"memoryMb":0,"role":"guest","requestId":"test"}
+# {"level":"info","method":"GET","path":"/graduation/me","status":403,"ms":0,"queries":0,"dbMs":0,"connectMs":0,"cacheHits":0,"cacheMisses":0,"cold":false,"memoryMb":0,"role":"instructor","requestId":"test"}
+# {"level":"info","method":"POST","path":"/registrar/imports","status":403,"ms":0,"queries":0,"dbMs":0,"connectMs":0,"cacheHits":0,"cacheMisses":0,"cold":false,"memoryMb":0,"role":"student","requestId":"test"}
+# {"level":"info","method":"PUT","path":"/curriculum/applied-cs/entries","status":403,"ms":25,"queries":0,"dbMs":0,"connectMs":0,"cacheHits":0,"cacheMisses":0,"cold":false,"memoryMb":0,"role":"staff","requestId":"test"}
+# Subtest: groups arrive in every format API Gateway uses
+ok 1 - groups arrive in every format API Gateway uses
+  ---
+  duration_ms: 2.537661
+  ...
+# Subtest: only exact group names become roles (no substring matching)
+ok 2 - only exact group names become roles (no substring matching)
+  ---
+  duration_ms: 0.479539
+  ...
+# Subtest: access tokens and unverified emails do not identify a user
+ok 3 - access tokens and unverified emails do not identify a user
+  ---
+  duration_ms: 0.326567
+  ...
+# Subtest: router extracts params and tells wrong method from unknown path
+ok 4 - router extracts params and tells wrong method from unknown path
+  ---
+  duration_ms: 0.70545
+  ...
+# Subtest: secure routes answer 401 without claims and 403 for the wrong role (no database needed)
+ok 5 - secure routes answer 401 without claims and 403 for the wrong role (no database needed)
+  ---
+  duration_ms: 29.042482
+  ...
+# Subtest: caches within the TTL and counts hits
+ok 6 - caches within the TTL and counts hits
+  ---
+  duration_ms: 2.695614
+  ...
+# Subtest: TTL 0 disables the cache (V6 baseline)
+ok 7 - TTL 0 disables the cache (V6 baseline)
+  ---
+  duration_ms: 0.293025
+  ...
+# Subtest: ?fresh=1 requests bypass the cache; invalidate drops entries
+ok 8 - ?fresh=1 requests bypass the cache; invalidate drops entries
+  ---
+  duration_ms: 0.311182
+  ...
+# Subtest: null results are not cached (unknown curriculum may be created later)
+ok 9 - null results are not cached (unknown curriculum may be created later)
+  ---
+  duration_ms: 0.417863
+  ...
+# Subtest: sample file parses without errors
+ok 10 - sample file parses without errors
+  ---
+  duration_ms: 2.157937
+  ...
+# Subtest: complete record is ELIGIBLE and categories add up
+ok 11 - complete record is ELIGIBLE and categories add up
+  ---
+  duration_ms: 5.062705
+  ...
+# Subtest: failed major course and missing free elective -> NOT_ELIGIBLE with the categories named
+ok 12 - failed major course and missing free elective -> NOT_ELIGIBLE with the categories named
+  ---
+  duration_ms: 0.799634
+  ...
+# Subtest: grade below C in CS102 fails the minimum-grade rule
+ok 13 - grade below C in CS102 fails the minimum-grade rule
+  ---
+  duration_ms: 0.935019
+  ...
+# Subtest: average of the 8 core courses below 2.00 fails
+ok 14 - average of the 8 core courses below 2.00 fails
+  ---
+  duration_ms: 0.991722
+  ...
+# Subtest: pending grade (I) gives INCOMPLETE_DATA, not NOT_ELIGIBLE
+ok 15 - pending grade (I) gives INCOMPLETE_DATA, not NOT_ELIGIBLE
+  ---
+  duration_ms: 0.817672
+  ...
+# Subtest: TC2: missing registrar term is reported and blocks a definite verdict
+ok 16 - TC2: missing registrar term is reported and blocks a definite verdict
+  ---
+  duration_ms: 0.615555
+  ...
+# Subtest: outstanding debt makes a complete record NOT_ELIGIBLE
+ok 17 - outstanding debt makes a complete record NOT_ELIGIBLE
+  ---
+  duration_ms: 0.669056
+  ...
+# Subtest: more than 16 regular semesters fails
+ok 18 - more than 16 regular semesters fails
+  ---
+  duration_ms: 15.426944
+  ...
+# Subtest: curriculum without requirements (cnc) gives INCOMPLETE_DATA
+ok 19 - curriculum without requirements (cnc) gives INCOMPLETE_DATA
+  ---
+  duration_ms: 0.418362
+  ...
+# Subtest: second-year student with complete data is NOT_ELIGIBLE yet, without data gaps
+ok 20 - second-year student with complete data is NOT_ELIGIBLE yet, without data gaps
+  ---
+  duration_ms: 0.559321
+  ...
+# Subtest: retake counts credits once and uses the best grade
+ok 21 - retake counts credits once and uses the best grade
+  ---
+  duration_ms: 0.637684
+  ...
+# Subtest: stale data is flagged when the last import predates the last completed term
+ok 22 - stale data is flagged when the last import predates the last completed term
+  ---
+  duration_ms: 0.771861
+  ...
+# Subtest: repository migrations load in order without BEGIN/COMMIT
+ok 23 - repository migrations load in order without BEGIN/COMMIT
+  ---
+  duration_ms: 4.819081
+  ...
+# Subtest: checksum ignores CRLF vs LF
+ok 24 - checksum ignores CRLF vs LF
+  ---
+  duration_ms: 0.36588
+  ...
+# Subtest: a file with its own transaction is rejected
+ok 25 - a file with its own transaction is rejected
+  ---
+  duration_ms: 1.854783
+  ...
+# Subtest: duplicate versions are rejected
+ok 26 - duplicate versions are rejected
+  ---
+  duration_ms: 1.103319
+  ...
+# Subtest: history check catches an edited or missing migration
+ok 27 - history check catches an edited or missing migration
+  ---
+  duration_ms: 1.754137
+  ...
+# Subtest: parseCsv handles quotes, escaped quotes, CRLF and BOM
+ok 28 - parseCsv handles quotes, escaped quotes, CRLF and BOM
+  ---
+  duration_ms: 2.433519
+  ...
+# Subtest: a file with the wrong header is a structural error
+ok 29 - a file with the wrong header is a structural error
+  ---
+  duration_ms: 1.007209
+  ...
+# Subtest: invalid rows reject the whole student; valid students still apply
+ok 30 - invalid rows reject the whole student; valid students still apply
+  ---
+  duration_ms: 5.036772
+  ...
+# Subtest: student-only rows (no course yet) are accepted
+ok 31 - student-only rows (no course yet) are accepted
+  ---
+  duration_ms: 0.650238
+  ...
+# Subtest: duplicate course in the same term is rejected
+ok 32 - duplicate course in the same term is rejected
+  ---
+  duration_ms: 0.630916
+  ...
+# Subtest: infra/app.yaml routes match the router (method, path, public/private)
+ok 33 - infra/app.yaml routes match the router (method, path, public/private)
+  ---
+  duration_ms: 2.785945
+  ...
+# Subtest: template creates no IAM resources (Learner Lab allows LabRole only)
+ok 34 - template creates no IAM resources (Learner Lab allows LabRole only)
+  ---
+  duration_ms: 0.70209
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5700.292696
+
+> cs361-group12-api@1.0.0 package
+> npm run build && node scripts/package.mjs
+
+
+> cs361-group12-api@1.0.0 build
+> node scripts/clean.mjs dist && tsc -p tsconfig.json && node scripts/copy-assets.mjs
+
+copied certs, migrations and sample data -> dist/
+
+added 14 packages in 759ms
+lambda.zip 331 KB, 213 entries (tsc + node_modules)
+-rw-r--r--. 1 cloudshell-user cloudshell-user 338546 Nov 29 23:14 lambda.zip
+   done: build backend (tsc) (14 s)
+
+== [23:14:44Z] network lookup (default VPC)
+vpc: vpc-072e4296501f64e40   subnets: subnet-0b9120eb185881b6e,subnet-0a9a14d514e7653f5,subnet-0387d1da489613994,subnet-01812fdd3445a7436,subnet-09fb6f712fdc91803
+   done: network lookup (default VPC) (2 s)
+
+== [23:14:46Z] data stack (g12-data)
+engine: postgres 16.16   snapshot: <none>
+
+	Managed S3 bucket: aws-sam-cli-managed-default-samclisourcebucket-xavv1rqgfxor
+	Auto resolution of buckets can be turned off by setting resolve_s3=False
+	To use a specific S3 bucket, set --s3-bucket=<bucket_name>
+	Above settings can be stored in samconfig.toml
+
+	Deploying with following values
+	===============================
+	Stack name                   : g12-data
+	Region                       : us-east-1
+	Confirm changeset            : False
+	Disable rollback             : False
+	Deployment s3 bucket         : aws-sam-cli-managed-default-samclisourcebucket-xavv1rqgfxor
+	Capabilities                 : null
+	Parameter overrides          : {"VpcId": "vpc-072e4296501f64e40", "SubnetIds": "subnet-0b9120eb185881b6e,subnet-0a9a14d514e7653f5,subnet-0387d1da489613994,subnet-01812fdd3445a7436,subnet-09fb6f712fdc91803", "EngineVersion": "16.16"}
+	Signing Profiles             : {}
+
+Initiating deployment
+=====================
+
+
+	File with same data already exists at 5aa8784e83a13cb20d7e3bc10c8d6dd8.template, skipping upload
+
+
+Waiting for changeset to be created..
+
+CloudFormation stack changeset
+-------------------------------------------------------------------------------------------------
+Operation                LogicalResourceId        ResourceType             Replacement            
+-------------------------------------------------------------------------------------------------
++ Add                    AppDbSecret              AWS::SecretsManager::S   N/A                    
+                                                  ecret                                           
++ Add                    Database                 AWS::RDS::DBInstance     N/A                    
++ Add                    DbSecret                 AWS::SecretsManager::S   N/A                    
+                                                  ecret                                           
++ Add                    DbSecurityGroup          AWS::EC2::SecurityGrou   N/A                    
+                                                  p                                               
++ Add                    DbSubnetGroup            AWS::RDS::DBSubnetGrou   N/A                    
+                                                  p                                               
++ Add                    LambdaSecurityGroup      AWS::EC2::SecurityGrou   N/A                    
+                                                  p                                               
+-------------------------------------------------------------------------------------------------
+
+
+Changeset created successfully. arn:aws:cloudformation:us-east-1:<ACCOUNT_ID>:changeSet/samcli-deploy1795994092/d5d0bd5e-9a75-4f72-9140-48b77fa20a6e
+
+
+2026-11-29 23:14:58 - Waiting for stack create/update to complete
+
+CloudFormation events from stack operations (refresh every 5.0 seconds)
+-------------------------------------------------------------------------------------------------
+ResourceStatus           ResourceType             LogicalResourceId        ResourceStatusReason   
+-------------------------------------------------------------------------------------------------
+CREATE_IN_PROGRESS       AWS::CloudFormation::S   g12-data                 User Initiated         
+                         tack                                                                     
+CREATE_IN_PROGRESS       AWS::SecretsManager::S   AppDbSecret              -                      
+                         ecret                                                                    
+CREATE_IN_PROGRESS       AWS::SecretsManager::S   DbSecret                 -                      
+                         ecret                                                                    
+CREATE_IN_PROGRESS       AWS::EC2::SecurityGrou   LambdaSecurityGroup      -                      
+                         p                                                                        
+CREATE_IN_PROGRESS       AWS::RDS::DBSubnetGrou   DbSubnetGroup            -                      
+                         p                                                                        
+CREATE_IN_PROGRESS       AWS::RDS::DBSubnetGrou   DbSubnetGroup            Resource creation      
+                         p                                                 Initiated              
+CREATE_IN_PROGRESS       AWS::EC2::SecurityGrou   LambdaSecurityGroup      Resource creation      
+                         p                                                 Initiated              
+CREATE_IN_PROGRESS -     AWS::EC2::SecurityGrou   LambdaSecurityGroup      Eventual consistency   
+CONFIGURATION_COMPLETE   p                                                 check initiated        
+CREATE_IN_PROGRESS       AWS::SecretsManager::S   DbSecret                 Resource creation      
+                         ecret                                             Initiated              
+CREATE_IN_PROGRESS       AWS::SecretsManager::S   AppDbSecret              Resource creation      
+                         ecret                                             Initiated              
+CREATE_IN_PROGRESS       AWS::EC2::SecurityGrou   DbSecurityGroup          -                      
+                         p                                                                        
+CREATE_COMPLETE          AWS::RDS::DBSubnetGrou   DbSubnetGroup            -                      
+                         p                                                                        
+CREATE_COMPLETE          AWS::SecretsManager::S   AppDbSecret              -                      
+                         ecret                                                                    
+CREATE_COMPLETE          AWS::SecretsManager::S   DbSecret                 -                      
+                         ecret                                                                    
+CREATE_IN_PROGRESS       AWS::EC2::SecurityGrou   DbSecurityGroup          Resource creation      
+                         p                                                 Initiated              
+CREATE_COMPLETE          AWS::EC2::SecurityGrou   LambdaSecurityGroup      -                      
+                         p                                                                        
+CREATE_COMPLETE          AWS::EC2::SecurityGrou   DbSecurityGroup          -                      
+                         p                                                                        
+CREATE_IN_PROGRESS       AWS::RDS::DBInstance     Database                 -                      
+CREATE_IN_PROGRESS       AWS::RDS::DBInstance     Database                 Resource creation      
+                                                                           Initiated              
+CREATE_COMPLETE          AWS::RDS::DBInstance     Database                 -                      
+CREATE_COMPLETE          AWS::CloudFormation::S   g12-data                 -                      
+                         tack                                                                     
+-------------------------------------------------------------------------------------------------
+
+CloudFormation outputs from deployed stack
+-------------------------------------------------------------------------------------------------
+Outputs                                                                                         
+-------------------------------------------------------------------------------------------------
+Key                 DbEndpoint                                                                  
+Description         -                                                                           
+Value               g12-data-database-nxrmft7ahfmd.celmzi7cgmaj.us-east-1.rds.amazonaws.com     
+
+Key                 DbSecretArn                                                                 
+Description         -                                                                           
+Value               arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:DbSecret-              
+fuzq8mmyTVuA-7IeXkM                                                                             
+
+Key                 AppDbSecretArn                                                              
+Description         -                                                                           
+Value               arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:AppDbSecret-           
+VphN42YOfVbZ-kOzmnm                                                                             
+
+Key                 DbInstanceId                                                                
+Description         -                                                                           
+Value               g12-data-database-nxrmft7ahfmd                                              
+
+Key                 SubnetIds                                                                   
+Description         -                                                                           
+Value                                                                                           
+subnet-0b9120eb185881b6e,subnet-0a9a14d514e7653f5,subnet-0387d1da489613994,subnet-01812fdd3445a7436,subnet-09fb6f712fdc91803
+
+Key                 LambdaSecurityGroupId                                                       
+Description         -                                                                           
+Value               sg-03590653570e59408                                                        
+-------------------------------------------------------------------------------------------------
+
+
+Successfully created/updated stack - g12-data in us-east-1
+
+database: g12-data-database-nxrmft7ahfmd.celmzi7cgmaj.us-east-1.rds.amazonaws.com (private)
+   done: data stack (g12-data) (492 s)
+
+== [23:22:58Z] app stack (g12-app)
+memory: 512 MB   cache ttl: 300 s   nonce: 0   alerts: set
+
+	Managed S3 bucket: aws-sam-cli-managed-default-samclisourcebucket-xavv1rqgfxor
+	Auto resolution of buckets can be turned off by setting resolve_s3=False
+	To use a specific S3 bucket, set --s3-bucket=<bucket_name>
+	Above settings can be stored in samconfig.toml
+	Uploading to a006052ad078c3ac099cfd78f3303c08  338546 / 338546  (100.00%)
+
+	File with same data already exists at a006052ad078c3ac099cfd78f3303c08, skipping upload
+
+	Deploying with following values
+	===============================
+	Stack name                   : g12-app
+	Region                       : us-east-1
+	Confirm changeset            : False
+	Disable rollback             : False
+	Deployment s3 bucket         : aws-sam-cli-managed-default-samclisourcebucket-xavv1rqgfxor
+	Capabilities                 : ["CAPABILITY_AUTO_EXPAND"]
+	Parameter overrides          : {"DbEndpoint": "g12-data-database-nxrmft7ahfmd.celmzi7cgmaj.us-east-1.rds.amazonaws.com", "DbSecretArn": "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:DbSecret-fuzq8mmyTVuA-7IeXkM", "AppDbSecretArn": "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:AppDbSecret-VphN42YOfVbZ-kOzmnm", "DbInstanceId": "g12-data-database-nxrmft7ahfmd", "LambdaSecurityGroupId": "sg-03590653570e59408", "SubnetIds": "subnet-0b9120eb185881b6e,subnet-0a9a14d514e7653f5,subnet-0387d1da489613994,subnet-01812fdd3445a7436,subnet-09fb6f712fdc91803", "MemorySize": "512", "Nonce": "0", "CacheTtlSeconds": "300", "AlertEmail": "<EMAIL>"}
+	Signing Profiles             : {}
+
+Initiating deployment
+=====================
+
+	Uploading to 2432754d7e85ca4f3ff41f43fe289266.template  17575 / 17575  (100.00%)
+
+
+Waiting for changeset to be created..
+
+CloudFormation stack changeset
+-------------------------------------------------------------------------------------------------
+Operation                LogicalResourceId        ResourceType             Replacement            
+-------------------------------------------------------------------------------------------------
++ Add                    AlertTopic               AWS::SNS::Topic          N/A                    
++ Add                    Api5xxAlarm              AWS::CloudWatch::Alarm   N/A                    
++ Add                    ApiAccessLogGroup        AWS::Logs::LogGroup      N/A                    
++ Add                    ApiErrorsAlarm           AWS::CloudWatch::Alarm   N/A                    
++ Add                    ApiFunctionAuditChange   AWS::Lambda::Permissio   N/A                    
+                         sPermission              n                                               
++ Add                    ApiFunctionCoursePermi   AWS::Lambda::Permissio   N/A                    
+                         ssion                    n                                               
++ Add                    ApiFunctionCoursesPerm   AWS::Lambda::Permissio   N/A                    
+                         ission                   n                                               
++ Add                    ApiFunctionCurriculaPe   AWS::Lambda::Permissio   N/A                    
+                         rmission                 n                                               
++ Add                    ApiFunctionCurriculumP   AWS::Lambda::Permissio   N/A                    
+                         ermission                n                                               
++ Add                    ApiFunctionElectivesPe   AWS::Lambda::Permissio   N/A                    
+                         rmission                 n                                               
++ Add                    ApiFunctionEntryCreate   AWS::Lambda::Permissio   N/A                    
+                         Permission               n                                               
++ Add                    ApiFunctionEntryDelete   AWS::Lambda::Permissio   N/A                    
+                         Permission               n                                               
++ Add                    ApiFunctionEntryUpdate   AWS::Lambda::Permissio   N/A                    
+                         Permission               n                                               
++ Add                    ApiFunctionGraduationM   AWS::Lambda::Permissio   N/A                    
+                         ePermission              n                                               
++ Add                    ApiFunctionGraduationS   AWS::Lambda::Permissio   N/A                    
+                         tudentPermission         n                                               
++ Add                    ApiFunctionGraduationS   AWS::Lambda::Permissio   N/A                    
+                         tudentsPermission        n                                               
++ Add                    ApiFunctionHealthPermi   AWS::Lambda::Permissio   N/A                    
+                         ssion                    n                                               
++ Add                    ApiFunctionImportCreat   AWS::Lambda::Permissio   N/A                    
+                         ePermission              n                                               
++ Add                    ApiFunctionImportListP   AWS::Lambda::Permissio   N/A                    
+                         ermission                n                                               
++ Add                    ApiFunctionMePermissio   AWS::Lambda::Permissio   N/A                    
+                         n                        n                                               
++ Add                    ApiFunctionQaQuestionP   AWS::Lambda::Permissio   N/A                    
+                         ermission                n                                               
++ Add                    ApiFunctionQaSearchPer   AWS::Lambda::Permissio   N/A                    
+                         mission                  n                                               
++ Add                    ApiFunctionRequirement   AWS::Lambda::Permissio   N/A                    
+                         sPermission              n                                               
++ Add                    ApiFunctionStatsSummar   AWS::Lambda::Permissio   N/A                    
+                         yPermission              n                                               
++ Add                    ApiFunction              AWS::Lambda::Function    N/A                    
++ Add                    ApiLogGroup              AWS::Logs::LogGroup      N/A                    
++ Add                    ApiThrottlesAlarm        AWS::CloudWatch::Alarm   N/A                    
++ Add                    CoordinatorGroup         AWS::Cognito::UserPool   N/A                    
+                                                  Group                                           
++ Add                    DbAdminFunctionWeeklyP   AWS::Lambda::Permissio   N/A                    
+                         urgePermission           n                                               
++ Add                    DbAdminFunctionWeeklyP   AWS::Events::Rule        N/A                    
+                         urge                                                                     
++ Add                    DbAdminFunction          AWS::Lambda::Function    N/A                    
++ Add                    DbAdminLogGroup          AWS::Logs::LogGroup      N/A                    
++ Add                    DbCpuAlarm               AWS::CloudWatch::Alarm   N/A                    
++ Add                    DbStorageAlarm           AWS::CloudWatch::Alarm   N/A                    
++ Add                    HttpApiApiGatewayDefau   AWS::ApiGatewayV2::Sta   N/A                    
+                         ltStage                  ge                                              
++ Add                    HttpApi                  AWS::ApiGatewayV2::Api   N/A                    
++ Add                    InstructorGroup          AWS::Cognito::UserPool   N/A                    
+                                                  Group                                           
++ Add                    PerfClient               AWS::Cognito::UserPool   N/A                    
+                                                  Client                                          
++ Add                    SiteBucketPolicy         AWS::S3::BucketPolicy    N/A                    
++ Add                    SiteBucket               AWS::S3::Bucket          N/A                    
++ Add                    StaffGroup               AWS::Cognito::UserPool   N/A                    
+                                                  Group                                           
++ Add                    StudentGroup             AWS::Cognito::UserPool   N/A                    
+                                                  Group                                           
++ Add                    UserPoolDomain           AWS::Cognito::UserPool   N/A                    
+                                                  Domain                                          
++ Add                    UserPool                 AWS::Cognito::UserPool   N/A                    
++ Add                    WebClient                AWS::Cognito::UserPool   N/A                    
+                                                  Client                                          
+-------------------------------------------------------------------------------------------------
+
+
+Changeset created successfully. arn:aws:cloudformation:us-east-1:<ACCOUNT_ID>:changeSet/samcli-deploy1795994586/a38fd593-8906-478f-acb5-131da92dc47d
+
+
+2026-11-29 23:23:17 - Waiting for stack create/update to complete
+
+CloudFormation events from stack operations (refresh every 5.0 seconds)
+-------------------------------------------------------------------------------------------------
+ResourceStatus           ResourceType             LogicalResourceId        ResourceStatusReason   
+-------------------------------------------------------------------------------------------------
+CREATE_IN_PROGRESS       AWS::CloudFormation::S   g12-app                  User Initiated         
+                         tack                                                                     
+CREATE_IN_PROGRESS       AWS::Logs::LogGroup      ApiAccessLogGroup        -                      
+CREATE_IN_PROGRESS       AWS::Logs::LogGroup      DbAdminLogGroup          -                      
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   UserPool                 -                      
+CREATE_IN_PROGRESS       AWS::SNS::Topic          AlertTopic               -                      
+CREATE_IN_PROGRESS       AWS::Logs::LogGroup      ApiLogGroup              -                      
+CREATE_IN_PROGRESS       AWS::S3::Bucket          SiteBucket               -                      
+CREATE_IN_PROGRESS       AWS::Logs::LogGroup      DbAdminLogGroup          Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS       AWS::Logs::LogGroup      ApiAccessLogGroup        Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS       AWS::Logs::LogGroup      ApiLogGroup              Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS       AWS::S3::Bucket          SiteBucket               Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   UserPool                 Resource creation      
+                                                                           Initiated              
+CREATE_COMPLETE          AWS::Cognito::UserPool   UserPool                 -                      
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   StaffGroup               -                      
+                         Group                                                                    
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   CoordinatorGroup         -                      
+                         Group                                                                    
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   UserPoolDomain           -                      
+                         Domain                                                                   
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   PerfClient               -                      
+                         Client                                                                   
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   StudentGroup             -                      
+                         Group                                                                    
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   InstructorGroup          -                      
+                         Group                                                                    
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   CoordinatorGroup         Resource creation      
+                         Group                                             Initiated              
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   StudentGroup             Resource creation      
+                         Group                                             Initiated              
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   InstructorGroup          Resource creation      
+                         Group                                             Initiated              
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   StaffGroup               Resource creation      
+                         Group                                             Initiated              
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   UserPoolDomain           Resource creation      
+                         Domain                                            Initiated              
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   PerfClient               Resource creation      
+                         Client                                            Initiated              
+CREATE_COMPLETE          AWS::Cognito::UserPool   PerfClient               -                      
+                         Client                                                                   
+CREATE_COMPLETE          AWS::Cognito::UserPool   UserPoolDomain           -                      
+                         Domain                                                                   
+CREATE_IN_PROGRESS       AWS::SNS::Topic          AlertTopic               Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS -     AWS::SNS::Topic          AlertTopic               Eventual consistency   
+CONFIGURATION_COMPLETE                                                     check initiated        
+CREATE_IN_PROGRESS       AWS::CloudWatch::Alarm   DbCpuAlarm               -                      
+CREATE_IN_PROGRESS       AWS::CloudWatch::Alarm   DbStorageAlarm           -                      
+CREATE_IN_PROGRESS       AWS::CloudWatch::Alarm   DbCpuAlarm               Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS       AWS::CloudWatch::Alarm   DbStorageAlarm           Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS -     AWS::Logs::LogGroup      DbAdminLogGroup          Eventual consistency   
+CONFIGURATION_COMPLETE                                                     check initiated        
+CREATE_IN_PROGRESS -     AWS::Logs::LogGroup      ApiLogGroup              Eventual consistency   
+CONFIGURATION_COMPLETE                                                     check initiated        
+CREATE_IN_PROGRESS -     AWS::Logs::LogGroup      ApiAccessLogGroup        Eventual consistency   
+CONFIGURATION_COMPLETE                                                     check initiated        
+CREATE_COMPLETE          AWS::Logs::LogGroup      DbAdminLogGroup          -                      
+CREATE_COMPLETE          AWS::Logs::LogGroup      ApiLogGroup              -                      
+CREATE_COMPLETE          AWS::Logs::LogGroup      ApiAccessLogGroup        -                      
+CREATE_IN_PROGRESS       AWS::Lambda::Function    DbAdminFunction          -                      
+CREATE_COMPLETE          AWS::CloudWatch::Alarm   DbCpuAlarm               -                      
+CREATE_COMPLETE          AWS::CloudWatch::Alarm   DbStorageAlarm           -                      
+CREATE_IN_PROGRESS -     AWS::Cognito::UserPool   CoordinatorGroup         Eventual consistency   
+CONFIGURATION_COMPLETE   Group                                             check initiated        
+CREATE_IN_PROGRESS -     AWS::Cognito::UserPool   StudentGroup             Eventual consistency   
+CONFIGURATION_COMPLETE   Group                                             check initiated        
+CREATE_IN_PROGRESS -     AWS::Cognito::UserPool   StaffGroup               Eventual consistency   
+CONFIGURATION_COMPLETE   Group                                             check initiated        
+CREATE_IN_PROGRESS -     AWS::Cognito::UserPool   InstructorGroup          Eventual consistency   
+CONFIGURATION_COMPLETE   Group                                             check initiated        
+CREATE_COMPLETE          AWS::S3::Bucket          SiteBucket               -                      
+CREATE_IN_PROGRESS       AWS::Lambda::Function    DbAdminFunction          Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   WebClient                -                      
+                         Client                                                                   
+CREATE_IN_PROGRESS       AWS::Lambda::Function    ApiFunction              -                      
+CREATE_IN_PROGRESS       AWS::S3::BucketPolicy    SiteBucketPolicy         -                      
+CREATE_IN_PROGRESS -     AWS::Lambda::Function    DbAdminFunction          Eventual consistency   
+CONFIGURATION_COMPLETE                                                     check initiated        
+CREATE_IN_PROGRESS       AWS::Events::Rule        DbAdminFunctionWeeklyP   -                      
+                                                  urge                                            
+CREATE_IN_PROGRESS       AWS::Cognito::UserPool   WebClient                Resource creation      
+                         Client                                            Initiated              
+CREATE_IN_PROGRESS       AWS::S3::BucketPolicy    SiteBucketPolicy         Resource creation      
+                                                                           Initiated              
+CREATE_COMPLETE          AWS::Cognito::UserPool   WebClient                -                      
+                         Client                                                                   
+CREATE_COMPLETE          AWS::S3::BucketPolicy    SiteBucketPolicy         -                      
+CREATE_IN_PROGRESS       AWS::Events::Rule        DbAdminFunctionWeeklyP   Resource creation      
+                                                  urge                     Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Function    ApiFunction              Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS -     AWS::Lambda::Function    ApiFunction              Eventual consistency   
+CONFIGURATION_COMPLETE                                                     check initiated        
+CREATE_IN_PROGRESS       AWS::CloudWatch::Alarm   ApiErrorsAlarm           -                      
+CREATE_IN_PROGRESS       AWS::CloudWatch::Alarm   ApiThrottlesAlarm        -                      
+CREATE_IN_PROGRESS       AWS::ApiGatewayV2::Api   HttpApi                  -                      
+CREATE_IN_PROGRESS       AWS::CloudWatch::Alarm   ApiErrorsAlarm           Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS       AWS::CloudWatch::Alarm   ApiThrottlesAlarm        Resource creation      
+                                                                           Initiated              
+CREATE_COMPLETE          AWS::CloudWatch::Alarm   ApiErrorsAlarm           -                      
+CREATE_COMPLETE          AWS::CloudWatch::Alarm   ApiThrottlesAlarm        -                      
+CREATE_IN_PROGRESS       AWS::ApiGatewayV2::Api   HttpApi                  Resource creation      
+                                                                           Initiated              
+CREATE_COMPLETE          AWS::ApiGatewayV2::Api   HttpApi                  -                      
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionAuditChange   -                      
+                         n                        sPermission                                     
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionGraduationM   -                      
+                         n                        ePermission                                     
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionCurriculumP   -                      
+                         n                        ermission                                       
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionGraduationS   -                      
+                         n                        tudentPermission                                
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionEntryUpdate   -                      
+                         n                        Permission                                      
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionImportCreat   -                      
+                         n                        ePermission                                     
+CREATE_IN_PROGRESS       AWS::CloudWatch::Alarm   Api5xxAlarm              -                      
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionGraduationS   -                      
+                         n                        tudentsPermission                               
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionCurriculaPe   -                      
+                         n                        rmission                                        
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionEntryDelete   -                      
+                         n                        Permission                                      
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionStatsSummar   -                      
+                         n                        yPermission                                     
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionQaQuestionP   -                      
+                         n                        ermission                                       
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionEntryCreate   -                      
+                         n                        Permission                                      
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionMePermissio   -                      
+                         n                        n                                               
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionElectivesPe   -                      
+                         n                        rmission                                        
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionRequirement   -                      
+                         n                        sPermission                                     
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionCoursePermi   -                      
+                         n                        ssion                                           
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionCoursesPerm   -                      
+                         n                        ission                                          
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionHealthPermi   -                      
+                         n                        ssion                                           
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionQaSearchPer   -                      
+                         n                        mission                                         
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionImportListP   -                      
+                         n                        ermission                                       
+CREATE_IN_PROGRESS       AWS::ApiGatewayV2::Sta   HttpApiApiGatewayDefau   -                      
+                         ge                       ltStage                                         
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionGraduationS   Resource creation      
+                         n                        tudentPermission         Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionRequirement   Resource creation      
+                         n                        sPermission              Initiated              
+CREATE_IN_PROGRESS       AWS::CloudWatch::Alarm   Api5xxAlarm              Resource creation      
+                                                                           Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionStatsSummar   Resource creation      
+                         n                        yPermission              Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionElectivesPe   Resource creation      
+                         n                        rmission                 Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionQaSearchPer   Resource creation      
+                         n                        mission                  Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionEntryCreate   Resource creation      
+                         n                        Permission               Initiated              
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionGraduationS   -                      
+                         n                        tudentPermission                                
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionImportListP   Resource creation      
+                         n                        ermission                Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionCurriculumP   Resource creation      
+                         n                        ermission                Initiated              
+CREATE_IN_PROGRESS       AWS::ApiGatewayV2::Sta   HttpApiApiGatewayDefau   Resource creation      
+                         ge                       ltStage                  Initiated              
+CREATE_COMPLETE          AWS::Cognito::UserPool   StudentGroup             -                      
+                         Group                                                                    
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionRequirement   -                      
+                         n                        sPermission                                     
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionStatsSummar   -                      
+                         n                        yPermission                                     
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionElectivesPe   -                      
+                         n                        rmission                                        
+CREATE_COMPLETE          AWS::Cognito::UserPool   InstructorGroup          -                      
+                         Group                                                                    
+CREATE_COMPLETE          AWS::Cognito::UserPool   StaffGroup               -                      
+                         Group                                                                    
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionEntryCreate   -                      
+                         n                        Permission                                      
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionQaSearchPer   -                      
+                         n                        mission                                         
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionImportListP   -                      
+                         n                        ermission                                       
+CREATE_COMPLETE          AWS::Cognito::UserPool   CoordinatorGroup         -                      
+                         Group                                                                    
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionCurriculumP   -                      
+                         n                        ermission                                       
+CREATE_COMPLETE          AWS::ApiGatewayV2::Sta   HttpApiApiGatewayDefau   -                      
+                         ge                       ltStage                                         
+CREATE_COMPLETE          AWS::CloudWatch::Alarm   Api5xxAlarm              -                      
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionGraduationS   Resource creation      
+                         n                        tudentsPermission        Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionCoursePermi   Resource creation      
+                         n                        ssion                    Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionCurriculaPe   Resource creation      
+                         n                        rmission                 Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionEntryDelete   Resource creation      
+                         n                        Permission               Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionImportCreat   Resource creation      
+                         n                        ePermission              Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionAuditChange   Resource creation      
+                         n                        sPermission              Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionQaQuestionP   Resource creation      
+                         n                        ermission                Initiated              
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionGraduationS   -                      
+                         n                        tudentsPermission                               
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionCoursePermi   -                      
+                         n                        ssion                                           
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionEntryUpdate   Resource creation      
+                         n                        Permission               Initiated              
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionCurriculaPe   -                      
+                         n                        rmission                                        
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionEntryDelete   -                      
+                         n                        Permission                                      
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionImportCreat   -                      
+                         n                        ePermission                                     
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionAuditChange   -                      
+                         n                        sPermission                                     
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionQaQuestionP   -                      
+                         n                        ermission                                       
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionEntryUpdate   -                      
+                         n                        Permission                                      
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionMePermissio   Resource creation      
+                         n                        n                        Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionGraduationM   Resource creation      
+                         n                        ePermission              Initiated              
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionHealthPermi   Resource creation      
+                         n                        ssion                    Initiated              
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionMePermissio   -                      
+                         n                        n                                               
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionGraduationM   -                      
+                         n                        ePermission                                     
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionHealthPermi   -                      
+                         n                        ssion                                           
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   ApiFunctionCoursesPerm   Resource creation      
+                         n                        ission                   Initiated              
+CREATE_COMPLETE          AWS::Lambda::Permissio   ApiFunctionCoursesPerm   -                      
+                         n                        ission                                          
+CREATE_COMPLETE          AWS::SNS::Topic          AlertTopic               -                      
+CREATE_IN_PROGRESS -     AWS::Events::Rule        DbAdminFunctionWeeklyP   Eventual consistency   
+CONFIGURATION_COMPLETE                            urge                     check initiated        
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   DbAdminFunctionWeeklyP   -                      
+                         n                        urgePermission                                  
+CREATE_IN_PROGRESS       AWS::Lambda::Permissio   DbAdminFunctionWeeklyP   Resource creation      
+                         n                        urgePermission           Initiated              
+CREATE_COMPLETE          AWS::Lambda::Permissio   DbAdminFunctionWeeklyP   -                      
+                         n                        urgePermission                                  
+CREATE_COMPLETE          AWS::Events::Rule        DbAdminFunctionWeeklyP   -                      
+                                                  urge                                            
+CREATE_COMPLETE          AWS::Lambda::Function    DbAdminFunction          -                      
+CREATE_COMPLETE          AWS::Lambda::Function    ApiFunction              -                      
+CREATE_COMPLETE          AWS::CloudFormation::S   g12-app                  -                      
+                         tack                                                                     
+-------------------------------------------------------------------------------------------------
+
+CloudFormation outputs from deployed stack
+-------------------------------------------------------------------------------------------------
+Outputs                                                                                         
+-------------------------------------------------------------------------------------------------
+Key                 ApiFunctionName                                                             
+Description         -                                                                           
+Value               g12-app-ApiFunction-3chdyZgRpJlb                                            
+
+Key                 ApiUrl                                                                      
+Description         -                                                                           
+Value               https://slpogeicz5.execute-api.us-east-1.amazonaws.com                      
+
+Key                 UserPoolId                                                                  
+Description         -                                                                           
+Value               <USER_POOL_ID>                                                         
+
+Key                 SiteOrigin                                                                  
+Description         -                                                                           
+Value               https://g12-app-sitebucket-vxkmhosy8tjw.s3.us-east-1.amazonaws.com          
+
+Key                 SiteBucketName                                                              
+Description         -                                                                           
+Value               g12-app-sitebucket-vxkmhosy8tjw                                             
+
+Key                 PerfClientId                                                                
+Description         -                                                                           
+Value               5th0q2ce00effk59vid8b0c28t                                                  
+
+Key                 SiteUrl                                                                     
+Description         -                                                                           
+Value               https://g12-app-sitebucket-vxkmhosy8tjw.s3.us-                              
+east-1.amazonaws.com/index.html                                                                 
+
+Key                 DbAdminFunctionName                                                         
+Description         -                                                                           
+Value               g12-app-DbAdminFunction-83dWd4mtrTNA                                        
+
+Key                 WebClientId                                                                 
+Description         -                                                                           
+Value               5omtj7ngj78c7idc7sd2p8888a                                                  
+
+Key                 CognitoDomain                                                               
+Description         -                                                                           
+Value               g12-cs361-<ACCOUNT_ID>.auth.us-east-1.amazoncognito.com                     
+-------------------------------------------------------------------------------------------------
+
+
+Successfully created/updated stack - g12-app in us-east-1
+
+   done: app stack (g12-app) (270 s)
+
+== [23:27:28Z] database migrations (db-admin, inside the VPC)
+{"ok":true,"command":"migrate","ms":594,"result":{"applied":["schema_v3 (68 ms)","seed_curricula (76 ms)","migration_v4 (113 ms)","seed_v4_requirements (37 ms)","seed_v4_faq (5 ms)","usage_events (14 ms)","app_api_role (7 ms)"],"alreadyApplied":0}}
+{"ok":true,"command":"set-app-password","ms":5,"result":{"role":"app_api","login":true}}
+{
+  "applied": [
+    "1 schema_v3",
+    "2 seed_curricula",
+    "3 migration_v4",
+    "4 seed_v4_requirements",
+    "5 seed_v4_faq",
+    "6 usage_events",
+    "7 app_api_role"
+  ],
+  "pending": [],
+  "historyOk": true,
+  "forceSsl": null,
+  "tls": true
+}
+{"ok":true,"command":"seed-sample","ms":119,"result":{"duplicate":false,"status":"applied","acceptedRows":366}}
+   done: database migrations (db-admin, inside the VPC) (8 s)
+
+== [23:27:36Z] frontend: generate config.js and upload
+Completed 12.8 KiB/204.5 KiB (12.0 KiB/s) with 30 file(s) remainingCompleted 18.6 KiB/204.5 KiB (17.4 KiB/s) with 30 file(s) remainingCompleted 25.9 KiB/204.5 KiB (24.2 KiB/s) with 30 file(s) remainingCompleted 26.8 KiB/204.5 KiB (25.0 KiB/s) with 30 file(s) remainingCompleted 30.2 KiB/204.5 KiB (28.2 KiB/s) with 30 file(s) remainingCompleted 35.4 KiB/204.5 KiB (33.0 KiB/s) with 30 file(s) remainingCompleted 46.1 KiB/204.5 KiB (43.0 KiB/s) with 30 file(s) remainingCompleted 61.8 KiB/204.5 KiB (57.6 KiB/s) with 30 file(s) remainingCompleted 66.9 KiB/204.5 KiB (62.4 KiB/s) with 30 file(s) remainingCompleted 69.1 KiB/204.5 KiB (64.4 KiB/s) with 30 file(s) remainingCompleted 73.1 KiB/204.5 KiB (68.1 KiB/s) with 30 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/about-cs.html to s3://g12-app-sitebucket-vxkmhosy8tjw/about-cs.html
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 29 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/api.js to s3://g12-app-sitebucket-vxkmhosy8tjw/api.js
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 28 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/auth.js to s3://g12-app-sitebucket-vxkmhosy8tjw/auth.js
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 27 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/config.js to s3://g12-app-sitebucket-vxkmhosy8tjw/config.js
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 26 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/courseInfo.js to s3://g12-app-sitebucket-vxkmhosy8tjw/courseInfo.js
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 25 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/courses.html to s3://g12-app-sitebucket-vxkmhosy8tjw/courses.html
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 24 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/curriculum-edit.html to s3://g12-app-sitebucket-vxkmhosy8tjw/curriculum-edit.html
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 23 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/gradAudit.js to s3://g12-app-sitebucket-vxkmhosy8tjw/gradAudit.js
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 22 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/graduation-requirements.html to s3://g12-app-sitebucket-vxkmhosy8tjw/graduation-requirements.html
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 21 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/graduation-status.html to s3://g12-app-sitebucket-vxkmhosy8tjw/graduation-status.html
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 20 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/index.html to s3://g12-app-sitebucket-vxkmhosy8tjw/index.html
+Completed 73.1 KiB/204.5 KiB (68.1 KiB/s) with 19 file(s) remainingCompleted 76.5 KiB/204.5 KiB (36.6 KiB/s) with 19 file(s) remainingCompleted 76.6 KiB/204.5 KiB (36.7 KiB/s) with 19 file(s) remainingCompleted 83.3 KiB/204.5 KiB (39.8 KiB/s) with 19 file(s) remainingCompleted 92.1 KiB/204.5 KiB (44.1 KiB/s) with 19 file(s) remainingCompleted 107.8 KiB/204.5 KiB (51.6 KiB/s) with 19 file(s) remainingCompleted 109.9 KiB/204.5 KiB (52.6 KiB/s) with 19 file(s) remainingCompleted 112.9 KiB/204.5 KiB (54.0 KiB/s) with 19 file(s) remainingCompleted 120.1 KiB/204.5 KiB (57.4 KiB/s) with 19 file(s) remainingCompleted 121.9 KiB/204.5 KiB (58.3 KiB/s) with 19 file(s) remainingCompleted 133.2 KiB/204.5 KiB (63.7 KiB/s) with 19 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/login.html to s3://g12-app-sitebucket-vxkmhosy8tjw/login.html
+Completed 133.2 KiB/204.5 KiB (63.7 KiB/s) with 18 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/about-cs.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/about-cs.js
+Completed 133.2 KiB/204.5 KiB (63.7 KiB/s) with 17 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/courses.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/courses.js
+Completed 133.2 KiB/204.5 KiB (63.7 KiB/s) with 16 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/curriculum-edit.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/curriculum-edit.js
+Completed 133.2 KiB/204.5 KiB (63.7 KiB/s) with 15 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/graduation-requirements.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/graduation-requirements.js
+Completed 133.2 KiB/204.5 KiB (63.7 KiB/s) with 14 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/graduation-status.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/graduation-status.js
+Completed 133.2 KiB/204.5 KiB (63.7 KiB/s) with 13 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/index.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/index.js
+Completed 133.2 KiB/204.5 KiB (63.7 KiB/s) with 12 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/login.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/login.js
+Completed 133.2 KiB/204.5 KiB (63.7 KiB/s) with 11 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/program.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/program.js
+Completed 133.2 KiB/204.5 KiB (63.7 KiB/s) with 10 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/layout.js to s3://g12-app-sitebucket-vxkmhosy8tjw/layout.js
+Completed 133.2 KiB/204.5 KiB (63.7 KiB/s) with 9 file(s) remainingCompleted 141.5 KiB/204.5 KiB (66.9 KiB/s) with 9 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/registrar-import.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/registrar-import.js
+Completed 141.5 KiB/204.5 KiB (66.9 KiB/s) with 8 file(s) remainingCompleted 146.0 KiB/204.5 KiB (69.0 KiB/s) with 8 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/stats.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/stats.js
+Completed 146.0 KiB/204.5 KiB (69.0 KiB/s) with 7 file(s) remainingCompleted 151.1 KiB/204.5 KiB (71.3 KiB/s) with 7 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/qa.html to s3://g12-app-sitebucket-vxkmhosy8tjw/qa.html
+Completed 151.1 KiB/204.5 KiB (71.3 KiB/s) with 6 file(s) remainingCompleted 155.7 KiB/204.5 KiB (73.5 KiB/s) with 6 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/pages/qa.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/qa.js
+Completed 155.7 KiB/204.5 KiB (73.5 KiB/s) with 5 file(s) remainingCompleted 160.0 KiB/204.5 KiB (75.4 KiB/s) with 5 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/program.html to s3://g12-app-sitebucket-vxkmhosy8tjw/program.html
+Completed 160.0 KiB/204.5 KiB (75.4 KiB/s) with 4 file(s) remainingCompleted 165.9 KiB/204.5 KiB (78.2 KiB/s) with 4 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/registrar-import.html to s3://g12-app-sitebucket-vxkmhosy8tjw/registrar-import.html
+Completed 165.9 KiB/204.5 KiB (78.2 KiB/s) with 3 file(s) remainingCompleted 170.1 KiB/204.5 KiB (80.0 KiB/s) with 3 file(s) remainingCompleted 174.4 KiB/204.5 KiB (82.0 KiB/s) with 3 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/stats.html to s3://g12-app-sitebucket-vxkmhosy8tjw/stats.html
+Completed 174.4 KiB/204.5 KiB (82.0 KiB/s) with 2 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/ui.js to s3://g12-app-sitebucket-vxkmhosy8tjw/ui.js
+Completed 174.4 KiB/204.5 KiB (82.0 KiB/s) with 1 file(s) remainingCompleted 204.5 KiB/204.5 KiB (96.1 KiB/s) with 1 file(s) remainingupload: ../../../tmp/tmp.jENlZBFxTf/style.css to s3://g12-app-sitebucket-vxkmhosy8tjw/style.css
+   done: frontend: generate config.js and upload (5 s)
+
+== [23:27:41Z] smoke test
+PASS  GET /health -> 200
+{"status":"ok","database":"ok","time":"2026-11-29T23:27:42.102Z"}
+PASS  GET /curricula (public) -> 200
+PASS  GET /curriculum/applied-cs/requirements (public) -> 200
+PASS  GET /graduation/me without token (JWT authorizer) -> 401
+PASS  site index.html over HTTPS -> 200
+PASS  config.js points at https://slpogeicz5.execute-api.us-east-1.amazonaws.com
+   done: smoke test (1 s)
+
+== [23:27:42Z] save stack events
+   done: save stack events (4 s)
+
+== [23:27:46Z] finished
+TOTAL: 797 s
+site: https://g12-app-sitebucket-vxkmhosy8tjw.s3.us-east-1.amazonaws.com/index.html
+api:  https://slpogeicz5.execute-api.us-east-1.amazonaws.com
+DEPLOY OK

@@ -1,0 +1,49 @@
+{
+    "queryLanguage": "CWLI",
+    "results": [
+        [
+            {
+                "field": "invocations",
+                "value": "8405"
+            },
+            {
+                "field": "avgMs",
+                "value": "7.4012"
+            },
+            {
+                "field": "p50Ms",
+                "value": "6.2724"
+            },
+            {
+                "field": "p95Ms",
+                "value": "12.9804"
+            },
+            {
+                "field": "p99Ms",
+                "value": "19.2026"
+            },
+            {
+                "field": "avgBilledMs",
+                "value": "7.9139"
+            },
+            {
+                "field": "maxMemoryMB",
+                "value": "169"
+            },
+            {
+                "field": "memorySizeMB",
+                "value": "1024"
+            }
+        ]
+    ],
+    "statistics": {
+        "recordsMatched": 8405.0,
+        "recordsScanned": 34163.0,
+        "estimatedRecordsSkipped": 0.0,
+        "bytesScanned": 6326649.0,
+        "estimatedBytesSkipped": 0.0,
+        "logGroupsScanned": 1.0,
+        "resultCount": 1.0
+    },
+    "status": "Complete"
+}

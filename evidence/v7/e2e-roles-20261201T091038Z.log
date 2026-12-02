@@ -1,0 +1,29 @@
+log: evidence/v7/e2e-roles-20261201T091038Z.log
+api: https://slpogeicz5.execute-api.us-east-1.amazonaws.com   git: 8f55bb5
+
+== [09:10:39Z] get ID tokens
+tokens ok (not printed)
+   done: get ID tokens (12 s)
+
+== [09:10:51Z] access matrix (status per role; 'got!=expected' marks a failure)
+route                                        guest       student     instructor  staff       coordinator forged     
+GET /health                                  200         200         200         200         200         200        
+GET /curricula                               200         200         200         200         200         200        
+GET /curriculum/applied-cs/requirements      200         200         200         200         200         200        
+GET /qa/search                               200         200         200         200         200         200        
+GET /me                                      401         200         200         200         200         401        
+GET /graduation/me                           401         200         403         403         403         401        
+GET /graduation/students                     401         403         200         200         403         401        
+GET /graduation/students/6609650017 (advisee) 401         403         200         200         403         401        
+GET /graduation/students/6609650011 (other)  401         403         403         200         403         401        
+GET /registrar/imports                       401         403         403         200         403         401        
+POST /registrar/imports (empty body)         401         403         403         400         403         401        
+GET /audit/curriculum-changes                401         403         403         200         200         401        
+PUT /curriculum/applied-cs/entries (invalid) 401         403         403         403         400         401        
+GET /stats/summary (FR9)                     401         403         403         200         200         401        
+   done: access matrix (status per role; 'got!=expected' marks a failure) (14 s)
+
+== [09:11:05Z] finished
+TOTAL: 27 s
+failures: 0
+E2E ROLES OK
