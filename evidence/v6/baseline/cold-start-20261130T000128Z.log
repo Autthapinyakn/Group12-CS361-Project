@@ -1,0 +1,33 @@
+log: evidence/v6/baseline/cold-start-20261130T000128Z.log
+{
+    "memoryMb": 512,
+    "codeSizeBytes": 338546
+}
+round 1: http 200 0.733189 s (client-side, includes network)
+round 2: http 200 0.671069 s (client-side, includes network)
+round 3: http 200 0.698756 s (client-side, includes network)
+round 4: http 200 0.728390 s (client-side, includes network)
+round 5: http 200 0.751652 s (client-side, includes network)
+round 6: http 200 0.676060 s (client-side, includes network)
+round 7: http 200 0.668503 s (client-side, includes network)
+round 8: http 200 0.739506 s (client-side, includes network)
+round 9: http 200 0.693715 s (client-side, includes network)
+round 10: http 200 0.696895 s (client-side, includes network)
+round 11: http 200 0.710759 s (client-side, includes network)
+round 12: http 200 0.750875 s (client-side, includes network)
+round 13: http 200 0.658887 s (client-side, includes network)
+round 14: http 200 0.676821 s (client-side, includes network)
+round 15: http 200 0.676525 s (client-side, includes network)
+round 16: http 200 0.685633 s (client-side, includes network)
+round 17: http 200 0.728649 s (client-side, includes network)
+round 18: http 200 0.745107 s (client-side, includes network)
+round 19: http 200 0.671741 s (client-side, includes network)
+round 20: http 200 0.592796 s (client-side, includes network)
+
+== [00:04:27Z] Logs Insights: cold-start invocations in this window
+coldStarts=20  avgInitMs=204.338  p50InitMs=205.41  p95InitMs=219.51  avgFirstRequestMs=295.983  p95FirstRequestMs=323.72
+   done: Logs Insights: cold-start invocations in this window (33 s)
+
+== [00:05:00Z] finished
+TOTAL: 212 s
+COLD START OK -> evidence/v6/baseline/

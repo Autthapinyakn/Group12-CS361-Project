@@ -1,0 +1,35 @@
+Sun Nov 29 08:56:34 PM UTC 2026
+== versions
+aws-cli/2.41.0 Python/3.14.8 Linux/6.1.190-237.442.amzn2023.x86_64 exec-env/CloudShell exe/x86_64.amzn.2023
+SAM CLI, version 1.166.2
+v20.20.2
+== caller
+arn:aws:sts::<ACCOUNT_ID>:assumed-role/voclabs/<SESSION>
+== lambda account limits
+{
+    "TotalCodeSize": 322122547200,
+    "CodeSizeUnzipped": 262144000,
+    "CodeSizeZipped": 52428800,
+    "ConcurrentExecutions": 1000,
+    "UnreservedConcurrentExecutions": 980
+}
+== account public access block
+
+aws: [ERROR]: An error occurred (NoSuchPublicAccessBlockConfiguration) when calling the GetPublicAccessBlock operation: The public access block configuration was not found
+== postgres 16 versions
+16.9	16.10	16.11	16.12	16.13	16.14	16.15	16.16
+== db.t4g.micro for postgres 16
+16.15
+16.16
+16.9
+== default VPC
+vpc-072e4296501f64e40
+== default subnets
+subnet-0b9120eb185881b6e	us-east-1c
+subnet-0a9a14d514e7653f5	us-east-1b
+subnet-0387d1da489613994	us-east-1f
+subnet-01812fdd3445a7436	us-east-1d
+subnet-06e785bb254f52403	us-east-1e
+subnet-09fb6f712fdc91803	us-east-1a
+== existing stacks
+c223576a5646379l17405829t1w<ACCOUNT_ID>

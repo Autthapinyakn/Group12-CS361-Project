@@ -1,0 +1,23 @@
+{
+    "Label": "CPUCreditBalance",
+    "Datapoints": [
+        {
+            "Timestamp": "2026-11-30T00:10:00+00:00",
+            "Average": 2.322592466666667,
+            "Maximum": 2.322592466666667,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:15:00+00:00",
+            "Average": 2.6576688833333333,
+            "Maximum": 2.6576688833333333,
+            "Unit": "Count"
+        },
+        {
+            "Timestamp": "2026-11-30T00:20:00+00:00",
+            "Average": 2.90140625,
+            "Maximum": 2.90140625,
+            "Unit": "Count"
+        }
+    ]
+}

@@ -1,0 +1,18 @@
+{
+  "label": "cache",
+  "git": "8f55bb5",
+  "rateRps": "10",
+  "duration": "2m",
+  "runs": "3",
+  "lambda": {
+    "memoryMb": 512,
+    "codeSizeBytes": 188426,
+    "runtime": "nodejs22.x",
+    "architectures": [
+      "x86_64"
+    ]
+  },
+  "cacheTtlSeconds": "300",
+  "throttleRps": "20",
+  "datasetStudents": "1000"
+}

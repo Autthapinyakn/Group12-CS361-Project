@@ -1,0 +1,119 @@
+[
+  {
+    "id": "5aef9df1-7066-4e22-90b3-f6f0c025db03",
+    "fileName": "registrar_with_errors.csv",
+    "asOfTerm": "1/2569",
+    "status": "partial",
+    "totalRows": 44,
+    "acceptedRows": 41,
+    "rejectedRows": 3,
+    "studentsCount": 1,
+    "errors": [
+      {
+        "line": 2,
+        "field": "grade",
+        "message": "grade must be one of A, B+, B, C+, C, D+, D, F, S, U, W, I, IP",
+        "studentCode": "6609650011"
+      },
+      {
+        "line": 3,
+        "field": "curriculum_code",
+        "message": "unknown curriculum_code \"unknown-curriculum\"",
+        "studentCode": "6609650011"
+      },
+      {
+        "line": 4,
+        "field": "credits",
+        "message": "credits must be a number between 0 and 12",
+        "studentCode": "6609650011"
+      }
+    ],
+    "uploadedBy": "staff@example.ac.th",
+    "createdAt": "2026-12-01T07:38:40.975Z"
+  },
+  {
+    "id": "bb279b4f-83e8-4c82-b125-84287997efc4",
+    "fileName": "registrar_broken.csv",
+    "asOfTerm": "1/2569",
+    "status": "failed",
+    "totalRows": 1,
+    "acceptedRows": 0,
+    "rejectedRows": 1,
+    "studentsCount": 0,
+    "errors": [
+      {
+        "line": 1,
+        "field": null,
+        "message": "Missing columns: student_code, full_name, email, curriculum_code, plan, enrollment_year, advisor_email, academic_status, financial_status, outstanding_amount, gpax, regular_semesters, course_code, academic_year, semester, grade, credits",
+        "studentCode": null
+      }
+    ],
+    "uploadedBy": "staff@example.ac.th",
+    "createdAt": "2026-12-01T07:38:39.316Z"
+  },
+  {
+    "id": "b2aa8296-47c7-4a94-8f8d-429d5850c051",
+    "fileName": "load-students-04.csv",
+    "asOfTerm": "1/2569",
+    "status": "applied",
+    "totalRows": 9085,
+    "acceptedRows": 9085,
+    "rejectedRows": 0,
+    "studentsCount": 250,
+    "errors": [],
+    "uploadedBy": "staff@example.ac.th",
+    "createdAt": "2026-11-29T23:44:07.441Z"
+  },
+  {
+    "id": "2b8c76cf-91b9-459f-9b62-153b79a4711d",
+    "fileName": "load-students-03.csv",
+    "asOfTerm": "1/2569",
+    "status": "applied",
+    "totalRows": 9107,
+    "acceptedRows": 9107,
+    "rejectedRows": 0,
+    "studentsCount": 250,
+    "errors": [],
+    "uploadedBy": "staff@example.ac.th",
+    "createdAt": "2026-11-29T23:44:03.899Z"
+  },
+  {
+    "id": "d6812cdd-5197-4141-aff4-7749424140cb",
+    "fileName": "load-students-02.csv",
+    "asOfTerm": "1/2569",
+    "status": "applied",
+    "totalRows": 8966,
+    "acceptedRows": 8966,
+    "rejectedRows": 0,
+    "studentsCount": 250,
+    "errors": [],
+    "uploadedBy": "staff@example.ac.th",
+    "createdAt": "2026-11-29T23:44:00.340Z"
+  },
+  {
+    "id": "b455a0cf-e4c7-44b0-b4fb-06342e441b5c",
+    "fileName": "load-students-01.csv",
+    "asOfTerm": "1/2569",
+    "status": "applied",
+    "totalRows": 9085,
+    "acceptedRows": 9085,
+    "rejectedRows": 0,
+    "studentsCount": 250,
+    "errors": [],
+    "uploadedBy": "staff@example.ac.th",
+    "createdAt": "2026-11-29T23:43:56.739Z"
+  },
+  {
+    "id": "6d74ecab-c0d4-4c76-aa62-ce0a836d56de",
+    "fileName": "registrar_2569-1.csv",
+    "asOfTerm": "1/2569",
+    "status": "applied",
+    "totalRows": 366,
+    "acceptedRows": 366,
+    "rejectedRows": 0,
+    "studentsCount": 9,
+    "errors": [],
+    "uploadedBy": "db-admin",
+    "createdAt": "2026-11-29T23:27:36.343Z"
+  }
+]

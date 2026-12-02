@@ -1,0 +1,41 @@
+{
+    "queryLanguage": "CWLI",
+    "results": [
+        [
+            {
+                "field": "coldStarts",
+                "value": "20"
+            },
+            {
+                "field": "avgInitMs",
+                "value": "167.694"
+            },
+            {
+                "field": "p50InitMs",
+                "value": "167.08"
+            },
+            {
+                "field": "p95InitMs",
+                "value": "179.92"
+            },
+            {
+                "field": "avgFirstRequestMs",
+                "value": "296.838"
+            },
+            {
+                "field": "p95FirstRequestMs",
+                "value": "318.96"
+            }
+        ]
+    ],
+    "statistics": {
+        "recordsMatched": 20.0,
+        "recordsScanned": 100.0,
+        "estimatedRecordsSkipped": 0.0,
+        "bytesScanned": 20406.0,
+        "estimatedBytesSkipped": 0.0,
+        "logGroupsScanned": 1.0,
+        "resultCount": 1.0
+    },
+    "status": "Complete"
+}

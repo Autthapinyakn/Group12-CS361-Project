@@ -1,0 +1,103 @@
+== 2026-12-01T09:42:41Z inventory before decommissioning V4 (read-only)
+## API Gateway (HTTP APIs)
+------------------------------------------------------------------------------------------------------------------------
+|                                                        GetApis                                                       |
++------------+----------------+----------------------------------------------------------+-----------------------------+
+|  aekfus24ab|  cs361-api-v4  |  https://aekfus24ab.execute-api.us-east-1.amazonaws.com  |  2026-11-01T08:17:27+00:00  |
+|  s98zfaauq3|  CS361-Group12 |  https://s98zfaauq3.execute-api.us-east-1.amazonaws.com  |  2026-10-05T16:36:20+00:00  |
+|  slpogeicz5|  g12-app       |  https://slpogeicz5.execute-api.us-east-1.amazonaws.com  |  2026-11-29T23:23:41+00:00  |
++------------+----------------+----------------------------------------------------------+-----------------------------+
+## Lambda
+----------------------------------------------------------------------------------------
+|                                     ListFunctions                                    |
++---------------------------------------+-------------+--------------------------------+
+|  RoleCreationFunction                 |  python3.13 |  2026-10-05T09:48:32.069+0000  |
+|  RedshiftEventSubscription            |  python3.13 |  2026-10-05T09:48:34.431+0000  |
+|  RedshiftOverwatch                    |  python3.13 |  2026-10-05T09:48:36.674+0000  |
+|  ModLabRole                           |  python3.13 |  2026-10-05T09:48:35.348+0000  |
+|  MainMonitoringFunction               |  python3.13 |  2026-10-05T09:48:33.935+0000  |
+|  g12-app-DbAdminFunction-83dWd4mtrTNA |  nodejs22.x |  2026-12-01T09:12:55.000+0000  |
+|  cs361-api                            |  nodejs22.x |  2026-11-01T07:00:48.000+0000  |
+|  g12-app-ApiFunction-3chdyZgRpJlb     |  nodejs22.x |  2026-12-01T09:12:55.000+0000  |
++---------------------------------------+-------------+--------------------------------+
+## RDS instances
+----------------------------------------------------------------------------------------------
+|                                     DescribeDBInstances                                    |
++---------------------------------+------------+--------+------------------------------------+
+|  cs361-db                       |  available |  True  |  2026-11-01T05:55:39.143000+00:00  |
+|  g12-data-database-peeb7orcqdg9 |  available |  False |  2026-12-01T08:52:55.701000+00:00  |
++---------------------------------+------------+--------+------------------------------------+
+## Cognito user pools
+--------------------------------------------------------------------------------------
+|                                    ListUserPools                                   |
++---------------------+-------------------------+------------------------------------+
+|  <USER_POOL_ID>|  UserPool-mvM0Iz0QzOhY  |  2026-11-29T23:23:21.455000+00:00  |
+|  <USER_POOL_ID>|  User pool - rtws4h     |  2026-11-01T07:41:09.170000+00:00  |
++---------------------+-------------------------+------------------------------------+
+## S3 buckets
+----------------------------------------------------------------------------------------------
+|                                         ListBuckets                                        |
++--------------------------------------------------------------+-----------------------------+
+|  aws-sam-cli-managed-default-samclisourcebucket-xavv1rqgfxor |  2026-11-29T21:21:21+00:00  |
+|  cs361-group12                                               |  2026-11-01T05:30:43+00:00  |
+|  g12-app-sitebucket-vxkmhosy8tjw                             |  2026-11-29T23:23:23+00:00  |
++--------------------------------------------------------------+-----------------------------+
+## CloudWatch alarms
+--------------------------------------------------
+|                 DescribeAlarms                 |
++------------------------------------------+-----+
+|  cs361-api-5xx                           |  OK |
+|  cs361-lambda-errors                     |  OK |
+|  cs361-lambda-throttles                  |  OK |
+|  cs361-rds-connections                   |  OK |
+|  cs361-rds-cpu                           |  OK |
+|  cs361-rds-storage                       |  OK |
+|  g12-app-Api5xxAlarm-3FAYINQ9wtOz        |  OK |
+|  g12-app-ApiErrorsAlarm-uct5WTRmMEsp     |  OK |
+|  g12-app-ApiThrottlesAlarm-3MCj7ewZl7SP  |  OK |
+|  g12-app-DbCpuAlarm-txljbZcMDpA1         |  OK |
+|  g12-app-DbStorageAlarm-Hgex7bytHtv8     |  OK |
++------------------------------------------+-----+
+## SNS topics
+------------------------------------------------------------------------
+|                              ListTopics                              |
++----------------------------------------------------------------------+
+|  arn:aws:sns:us-east-1:<ACCOUNT_ID>:RedshiftSNS                      |
+|  arn:aws:sns:us-east-1:<ACCOUNT_ID>:cs361-alerts                     |
+|  arn:aws:sns:us-east-1:<ACCOUNT_ID>:g12-app-AlertTopic-WvPzN5oo93sQ  |
++----------------------------------------------------------------------+
+## Security groups
+------------------------------------------------------------------------------------------------------------------------------------
+|                                                      DescribeSecurityGroups                                                      |
++----------------------+---------------------------------------------+-------------------------------------------------------------+
+|  sg-03590653570e59408|  g12-data-LambdaSecurityGroup-PlE0vKkDsqae  |  CS361 Lambda functions (api, db-admin); outbound only      |
+|  sg-04001f7d9306c6924|  g12-data-DbSecurityGroup-Qt3OrMPqYtId      |  CS361 RDS; PostgreSQL from the Lambda security group only  |
+|  sg-08ccb8fb9524b7ee5|  cs361-lambda-sg                            |  lambda security group                                      |
+|  sg-031b68592635208e5|  cs361-rds-sg                               |  Created by RDS management console                          |
+|  sg-0456e74012dc0134b|  group12-security-group                     |  Created by RDS management console                          |
+|  sg-0b6c714df4ccb1494|  lambda-sg                                  |  lambda security group                                      |
+|  sg-0325c4ba4354180a4|  default                                    |  default VPC security group                                 |
++----------------------+---------------------------------------------+-------------------------------------------------------------+
+## Lambda log groups
+-------------------------------------------------------
+|                  DescribeLogGroups                  |
++-----------------------------------------+-----------+
+|  /aws/lambda/RedshiftEventSubscription  |  2301     |
+|  /aws/lambda/RedshiftOverwatch          |  0        |
+|  /aws/lambda/RoleCreationFunction       |  1173     |
+|  /aws/lambda/cs361-api                  |  0        |
+|  /aws/lambda/g12-app-api                |  10096467 |
+|  /aws/lambda/g12-app-db-admin           |  7568     |
+|  /aws/lambda/getCourseById              |  11159    |
+|  /aws/lambda/getCourses                 |  5311     |
+|  /aws/lambda/getCurriculum              |  18963    |
++-----------------------------------------+-----------+
+## CloudFormation stacks
+----------------------------------------------------------------
+|                        DescribeStacks                        |
++------------------------------------------+-------------------+
+|  g12-app                                 |  UPDATE_COMPLETE  |
+|  g12-data                                |  UPDATE_COMPLETE  |
+|  aws-sam-cli-managed-default             |  CREATE_COMPLETE  |
+|  c223576a5646379l17405829t1w<ACCOUNT_ID> |  CREATE_COMPLETE  |
++------------------------------------------+-------------------+

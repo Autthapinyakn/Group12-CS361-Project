@@ -1,0 +1,1085 @@
+{
+  "categories": [
+    {
+      "children": [
+        {
+          "children": [],
+          "code": "1.1",
+          "courses": [
+            {
+              "code": "TU101",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "โลก, อาเซียน และไทย",
+              "status": "passed",
+              "term": "1/2566"
+            },
+            {
+              "code": "TU109",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "นวัตกรรมกับกระบวนคิดผู้ประกอบการ",
+              "status": "passed",
+              "term": "2/2566"
+            }
+          ],
+          "earnedCredits": 6,
+          "gpa": 3.5,
+          "isCatchAll": false,
+          "isOptional": false,
+          "minCredits": 6,
+          "name": "หมวดความเท่าทันโลกและสังคม",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "complete"
+        },
+        {
+          "children": [],
+          "code": "1.2",
+          "courses": [
+            {
+              "code": "EL105",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "ทักษะการสื่อสารทางภาษาอังกฤษ",
+              "status": "passed",
+              "term": "2/2566"
+            },
+            {
+              "code": "LAS101",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "การคิด อ่าน และเขียนอย่างมีวิจารณญาณ",
+              "status": "passed",
+              "term": "2/2566"
+            },
+            {
+              "code": "TU106",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "ความคิดสร้างสรรค์และการสื่อสาร",
+              "status": "passed",
+              "term": "2/2566"
+            }
+          ],
+          "earnedCredits": 9,
+          "gpa": 3.5,
+          "isCatchAll": false,
+          "isOptional": false,
+          "minCredits": 9,
+          "name": "หมวดสุนทรียะและทักษะการสื่อสาร",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "complete"
+        },
+        {
+          "children": [],
+          "code": "1.3",
+          "courses": [
+            {
+              "code": "TU103",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "ชีวิตกับความยั่งยืน",
+              "status": "passed",
+              "term": "2/2566"
+            },
+            {
+              "code": "TU107",
+              "credits": null,
+              "grade": null,
+              "nameTh": "ทักษะดิจิทัลกับการแก้ปัญหา",
+              "status": "not_taken",
+              "term": null
+            }
+          ],
+          "earnedCredits": 3,
+          "gpa": 3.5,
+          "isCatchAll": false,
+          "isOptional": false,
+          "minCredits": 3,
+          "name": "หมวดคณิตศาสตร์ วิทยาศาสตร์และเทคโนโลยี (เลือก 1 วิชา)",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "complete"
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "code": "1.4.1",
+              "courses": [
+                {
+                  "code": "TU201",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "ความรู้ทางการเงินสำหรับบุคคล",
+                  "status": "passed",
+                  "term": "2/2567"
+                },
+                {
+                  "code": "TU202",
+                  "credits": null,
+                  "grade": null,
+                  "nameTh": "ครบเครื่องเรื่องลงทุน",
+                  "status": "not_taken",
+                  "term": null
+                },
+                {
+                  "code": "TU301",
+                  "credits": null,
+                  "grade": null,
+                  "nameTh": "การลงทุนในตลาดหลักทรัพย์ฯ",
+                  "status": "not_taken",
+                  "term": null
+                }
+              ],
+              "earnedCredits": 3,
+              "gpa": 3.5,
+              "isCatchAll": false,
+              "isOptional": false,
+              "minCredits": 3,
+              "name": "เลือกศึกษา 3 หน่วยกิตจากรายวิชาต่อไปนี้",
+              "pendingCredits": 0,
+              "plan": null,
+              "status": "complete"
+            }
+          ],
+          "code": "1.4",
+          "courses": [
+            {
+              "code": "EL295",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "ภาษาอังกฤษเชิงวิชาการและทักษะศึกษา 1",
+              "status": "passed",
+              "term": "1/2567"
+            },
+            {
+              "code": "TU108",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "การพัฒนาและจัดการตนเอง",
+              "status": "passed",
+              "term": "1/2566"
+            }
+          ],
+          "earnedCredits": 9,
+          "gpa": 3.5,
+          "isCatchAll": false,
+          "isOptional": false,
+          "minCredits": 9,
+          "name": "หมวดสุขภาวะและทักษะแห่งอนาคต",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "complete"
+        },
+        {
+          "children": [],
+          "code": "1.5",
+          "courses": [
+            {
+              "code": "TU100",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "พลเมืองกับการลงมือแก้ปัญหา",
+              "status": "passed",
+              "term": "1/2566"
+            }
+          ],
+          "earnedCredits": 3,
+          "gpa": 3.5,
+          "isCatchAll": false,
+          "isOptional": false,
+          "minCredits": 3,
+          "name": "หมวดการบริการสังคมและการเรียนรู้จากการปฏิบัติ",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "complete"
+        }
+      ],
+      "code": "1",
+      "courses": [],
+      "earnedCredits": 30,
+      "gpa": 3.5,
+      "isCatchAll": false,
+      "isOptional": false,
+      "minCredits": 30,
+      "name": "วิชาศึกษาทั่วไป",
+      "pendingCredits": 0,
+      "plan": null,
+      "status": "complete"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "code": "2.1.1",
+              "courses": [
+                {
+                  "code": "CS100",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "การพัฒนาเว็บแอปพลิเคชันเบื้องต้น",
+                  "status": "passed",
+                  "term": "1/2566"
+                },
+                {
+                  "code": "CS101",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "โครงสร้างแบบไม่ต่อเนื่อง",
+                  "status": "passed",
+                  "term": "1/2566"
+                },
+                {
+                  "code": "CS102",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "พื้นฐานการแก้ปัญหาและการโปรแกรมคอมพิวเตอร์",
+                  "status": "passed",
+                  "term": "1/2566"
+                },
+                {
+                  "code": "CS111",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "แนวคิดเชิงวัตถุ",
+                  "status": "passed",
+                  "term": "2/2566"
+                },
+                {
+                  "code": "CS232",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "เทคโนโลยีกลุ่มเมฆเบื้องต้น",
+                  "status": "passed",
+                  "term": "2/2567"
+                },
+                {
+                  "code": "CS240",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "หลักการวิทยาการข้อมูล",
+                  "status": "passed",
+                  "term": "1/2567"
+                },
+                {
+                  "code": "CS251",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "ระบบฐานข้อมูล 1",
+                  "status": "passed",
+                  "term": "2/2567"
+                },
+                {
+                  "code": "CS261",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "วิศวกรรมซอฟต์แวร์เบื้องต้น",
+                  "status": "passed",
+                  "term": "1/2567"
+                }
+              ],
+              "earnedCredits": 24,
+              "gpa": 3.5,
+              "isCatchAll": false,
+              "isOptional": false,
+              "minCredits": 24,
+              "name": "ต้องสอบไล่ได้ไม่ต่ำกว่า C ในรายวิชา CS101, CS102, CS111 และค่าเฉลี่ยรวม 8 วิชาไม่ต่ำกว่า 2.00",
+              "pendingCredits": 0,
+              "plan": null,
+              "status": "complete"
+            },
+            {
+              "children": [],
+              "code": "2.1.2",
+              "courses": [
+                {
+                  "code": "CS180",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "ส่วนต่อประสานและประสบการณ์ผู้ใช้เบื้องต้น",
+                  "status": "passed",
+                  "term": "1/2567"
+                },
+                {
+                  "code": "CS233",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "สถาปัตยกรรมคอมพิวเตอร์และระบบปฏิบัติการ",
+                  "status": "passed",
+                  "term": "1/2567"
+                },
+                {
+                  "code": "CS271",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "ปัญญาประดิษฐ์เบื้องต้น",
+                  "status": "passed",
+                  "term": "2/2567"
+                },
+                {
+                  "code": "CS301",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "การเตรียมความพร้อมสำหรับโครงงานพิเศษและสหกิจศึกษา",
+                  "status": "passed",
+                  "term": "1/2568"
+                },
+                {
+                  "code": "CS305",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "จรรยาบรรณทางวิชาชีพและเชิงสังคม",
+                  "status": "passed",
+                  "term": "2/2568"
+                },
+                {
+                  "code": "MA211",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "แคลคูลัส 1",
+                  "status": "passed",
+                  "term": "2/2566"
+                },
+                {
+                  "code": "ST216",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "สถิติสำหรับสังคมศาสตร์ 1",
+                  "status": "passed",
+                  "term": "1/2566"
+                },
+                {
+                  "code": "ST329",
+                  "credits": 3,
+                  "grade": "B+",
+                  "nameTh": "ความน่าจะเป็นและตัวแบบทางสถิติประยุกต์",
+                  "status": "passed",
+                  "term": "1/2567"
+                }
+              ],
+              "earnedCredits": 24,
+              "gpa": 3.5,
+              "isCatchAll": false,
+              "isOptional": false,
+              "minCredits": 24,
+              "name": "ต้องศึกษา 8 วิชา",
+              "pendingCredits": 0,
+              "plan": null,
+              "status": "complete"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "code": "2.1.3.1",
+                  "courses": [
+                    {
+                      "code": "CS303",
+                      "credits": 2,
+                      "grade": "B+",
+                      "nameTh": "โครงงานพิเศษ 1",
+                      "status": "passed",
+                      "term": "2/2568"
+                    },
+                    {
+                      "code": "CS403",
+                      "credits": 4,
+                      "grade": "B+",
+                      "nameTh": "โครงงานพิเศษ 2",
+                      "status": "passed",
+                      "term": "1/2569"
+                    }
+                  ],
+                  "earnedCredits": 6,
+                  "gpa": 3.5,
+                  "isCatchAll": false,
+                  "isOptional": false,
+                  "minCredits": 6,
+                  "name": "สำหรับนักศึกษาที่เลือกทำหัวข้อพิเศษ",
+                  "pendingCredits": 0,
+                  "plan": "โครงงาน",
+                  "status": "complete"
+                },
+                {
+                  "children": [],
+                  "code": "2.1.3.2",
+                  "courses": [
+                    {
+                      "code": "CS304",
+                      "credits": null,
+                      "grade": null,
+                      "nameTh": "สหกิจศึกษา 1",
+                      "status": "not_taken",
+                      "term": null
+                    },
+                    {
+                      "code": "CS404",
+                      "credits": null,
+                      "grade": null,
+                      "nameTh": "สหกิจศึกษา 2",
+                      "status": "not_taken",
+                      "term": null
+                    }
+                  ],
+                  "earnedCredits": 0,
+                  "gpa": null,
+                  "isCatchAll": false,
+                  "isOptional": false,
+                  "minCredits": 6,
+                  "name": "สำหรับนักศึกษาที่เลือกแผนสหกิจศึกษา",
+                  "pendingCredits": 0,
+                  "plan": "สหกิจศึกษา",
+                  "status": "not_applicable"
+                }
+              ],
+              "code": "2.1.3",
+              "courses": [],
+              "earnedCredits": 6,
+              "gpa": 3.5,
+              "isCatchAll": false,
+              "isOptional": false,
+              "minCredits": 6,
+              "name": "รายวิชาที่ต้องศึกษา (โครงงานพิเศษหรือสหกิจศึกษา)",
+              "pendingCredits": 0,
+              "plan": null,
+              "status": "complete"
+            }
+          ],
+          "code": "2.1",
+          "courses": [],
+          "earnedCredits": 54,
+          "gpa": 3.5,
+          "isCatchAll": false,
+          "isOptional": false,
+          "minCredits": 48,
+          "name": "วิชาแกน 12 หน่วยกิต และวิชาเฉพาะด้าน 42 หน่วยกิต",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "complete"
+        },
+        {
+          "children": [],
+          "code": "2.2",
+          "courses": [
+            {
+              "code": "CS216",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "โครงสร้างข้อมูลและขั้นตอนวิธี",
+              "status": "passed",
+              "term": "1/2567"
+            },
+            {
+              "code": "CS234",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "เครือข่ายคอมพิวเตอร์และความปลอดภัยทางไซเบอร์",
+              "status": "passed",
+              "term": "2/2567"
+            },
+            {
+              "code": "CS262",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "การทดสอบซอฟต์แวร์เบื้องต้น",
+              "status": "passed",
+              "term": "2/2567"
+            },
+            {
+              "code": "CS263",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "การกำหนดความต้องการทางซอฟต์แวร์",
+              "status": "passed",
+              "term": "1/2568"
+            },
+            {
+              "code": "CS264",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "ความปลอดภัยทางซอฟต์แวร์และความเป็นส่วนตัวของข้อมูล",
+              "status": "passed",
+              "term": "1/2568"
+            },
+            {
+              "code": "CS361",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "สถาปัตยกรรมซอฟต์แวร์บนคลาวด์",
+              "status": "passed",
+              "term": "1/2568"
+            },
+            {
+              "code": "CS362",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "การออกแบบซอฟต์แวร์และระบบ",
+              "status": "passed",
+              "term": "2/2568"
+            },
+            {
+              "code": "CS363",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "โครงงานทางวิศวกรรมซอฟต์แวร์",
+              "status": "passed",
+              "term": "2/2568"
+            },
+            {
+              "code": "CS364",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "การพัฒนาโปรแกรมประยุกต์สำหรับอุปกรณ์พกพา",
+              "status": "passed",
+              "term": "1/2568"
+            },
+            {
+              "code": "CS367",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "แนวคิดการพัฒนาเว็บบริการ",
+              "status": "passed",
+              "term": "2/2568"
+            }
+          ],
+          "earnedCredits": 30,
+          "gpa": 3.5,
+          "isCatchAll": false,
+          "isOptional": false,
+          "minCredits": 30,
+          "name": "วิชาเอก (คอมพิวเตอร์ประยุกต์)",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "complete"
+        },
+        {
+          "children": [],
+          "code": "2.3",
+          "courses": [
+            {
+              "code": "EL395",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "ภาษาอังกฤษเชิงวิชาการและทักษะการศึกษา 2",
+              "status": "passed",
+              "term": "2/2567"
+            }
+          ],
+          "earnedCredits": 3,
+          "gpa": 3.5,
+          "isCatchAll": false,
+          "isOptional": false,
+          "minCredits": 3,
+          "name": "วิชาบังคับนอกสาขา",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "complete"
+        }
+      ],
+      "code": "2",
+      "courses": [],
+      "earnedCredits": 87,
+      "gpa": 3.5,
+      "isCatchAll": false,
+      "isOptional": false,
+      "minCredits": 87,
+      "name": "วิชาเฉพาะ",
+      "pendingCredits": 0,
+      "plan": null,
+      "status": "complete"
+    },
+    {
+      "children": [],
+      "code": "3",
+      "courses": [
+        {
+          "code": "CS246",
+          "credits": 3,
+          "grade": "B+",
+          "nameTh": "การแสดงข้อมูล",
+          "status": "passed",
+          "term": "1/2569"
+        },
+        {
+          "code": "CS287",
+          "credits": 3,
+          "grade": "B+",
+          "nameTh": "การออกแบบสุนทรียภาพทางทัศนะ",
+          "status": "passed",
+          "term": "1/2569"
+        }
+      ],
+      "earnedCredits": 6,
+      "gpa": 3.5,
+      "isCatchAll": true,
+      "isOptional": false,
+      "minCredits": 6,
+      "name": "วิชาเลือกเสรี",
+      "pendingCredits": 0,
+      "plan": null,
+      "status": "complete"
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "code": "4.1",
+          "courses": [
+            {
+              "code": "CS287",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "การออกแบบสุนทรียภาพทางทัศนะ",
+              "status": "passed",
+              "term": "1/2569"
+            },
+            {
+              "code": "CS342",
+              "credits": null,
+              "grade": null,
+              "nameTh": "การวิเคราะห์และเทคโนโลยีการตลาดดิจิทัล",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS355",
+              "credits": null,
+              "grade": null,
+              "nameTh": "กลยุทธ์และการเปลี่ยนแปลงสู่ดิจิทัล",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS384",
+              "credits": null,
+              "grade": null,
+              "nameTh": "การปฏิสัมพันธ์ระหว่างมนุษย์และคอมพิวเตอร์",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS385",
+              "credits": null,
+              "grade": null,
+              "nameTh": "โครงงานทางการออกแบบผลิตภัณฑ์และบริการด้านดิจิทัล",
+              "status": "not_taken",
+              "term": null
+            }
+          ],
+          "earnedCredits": 3,
+          "gpa": 3.5,
+          "isCatchAll": false,
+          "isOptional": true,
+          "minCredits": 15,
+          "name": "วิชาโทการออกแบบและพัฒนาผลิตภัณฑ์ดิจิทัล",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "incomplete"
+        },
+        {
+          "children": [],
+          "code": "4.2",
+          "courses": [
+            {
+              "code": "CS223",
+              "credits": null,
+              "grade": null,
+              "nameTh": "เทคโนโลยีจำลองสภาพแวดล้อมเสมือน",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS224",
+              "credits": null,
+              "grade": null,
+              "nameTh": "การดูแลและติดตามประสิทธิภาพระบบปฏิบัติการลีนุกซ์",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS341",
+              "credits": null,
+              "grade": null,
+              "nameTh": "วิศวกรรมข้อมูลขนาดใหญ่",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS365",
+              "credits": null,
+              "grade": null,
+              "nameTh": "กระบวนการและไปป์ไลน์เดฟออปส์",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS366",
+              "credits": null,
+              "grade": null,
+              "nameTh": "ไมโครเซอร์วิสและสถาปัตยกรรมแบบไร้เซิร์ฟเวอร์",
+              "status": "not_taken",
+              "term": null
+            }
+          ],
+          "earnedCredits": 0,
+          "gpa": null,
+          "isCatchAll": false,
+          "isOptional": true,
+          "minCredits": 15,
+          "name": "วิชาโทเดฟออปส์",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "incomplete"
+        },
+        {
+          "children": [],
+          "code": "4.3",
+          "courses": [
+            {
+              "code": "CS246",
+              "credits": 3,
+              "grade": "B+",
+              "nameTh": "การแสดงข้อมูล",
+              "status": "passed",
+              "term": "1/2569"
+            },
+            {
+              "code": "CS343",
+              "credits": null,
+              "grade": null,
+              "nameTh": "การเรียนรู้เชิงลึก",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS345",
+              "credits": null,
+              "grade": null,
+              "nameTh": "การเรียนรู้ของเครื่องเชิงประยุกต์",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS346",
+              "credits": null,
+              "grade": null,
+              "nameTh": "แอปพลิเคชันและการวิเคราะห์ข้อมูลขนาดใหญ่",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS440",
+              "credits": null,
+              "grade": null,
+              "nameTh": "หัวข้อเลือกสรรด้านวิทยาการข้อมูล",
+              "status": "not_taken",
+              "term": null
+            }
+          ],
+          "earnedCredits": 3,
+          "gpa": 3.5,
+          "isCatchAll": false,
+          "isOptional": true,
+          "minCredits": 15,
+          "name": "วิชาโทวิทยาการข้อมูล",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "incomplete"
+        },
+        {
+          "children": [],
+          "code": "4.4",
+          "courses": [
+            {
+              "code": "CS343",
+              "credits": null,
+              "grade": null,
+              "nameTh": "การเรียนรู้เชิงลึก",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS371",
+              "credits": null,
+              "grade": null,
+              "nameTh": "ปัญญาประดิษฐ์กับการประยุกต์",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS372",
+              "credits": null,
+              "grade": null,
+              "nameTh": "การเรียนรู้ของเครื่อง",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS373",
+              "credits": null,
+              "grade": null,
+              "nameTh": "กลยุทธ์การค้นหาขั้นสูง",
+              "status": "not_taken",
+              "term": null
+            },
+            {
+              "code": "CS374",
+              "credits": null,
+              "grade": null,
+              "nameTh": "การประมวลภาษาธรรมชาติ",
+              "status": "not_taken",
+              "term": null
+            }
+          ],
+          "earnedCredits": 0,
+          "gpa": null,
+          "isCatchAll": false,
+          "isOptional": true,
+          "minCredits": 15,
+          "name": "วิชาโทปัญญาประดิษฐ์",
+          "pendingCredits": 0,
+          "plan": null,
+          "status": "incomplete"
+        }
+      ],
+      "code": "4",
+      "courses": [],
+      "earnedCredits": 6,
+      "gpa": 3.5,
+      "isCatchAll": false,
+      "isOptional": true,
+      "minCredits": 0,
+      "name": "วิชาโท (ไม่บังคับ)",
+      "pendingCredits": 0,
+      "plan": null,
+      "status": "complete"
+    }
+  ],
+  "checks": [
+    {
+      "id": "registrar_data",
+      "status": "pass"
+    },
+    {
+      "id": "requirements_configured",
+      "status": "pass"
+    },
+    {
+      "actual": null,
+      "id": "financial_status",
+      "status": "pass"
+    },
+    {
+      "id": "academic_status",
+      "status": "pass"
+    },
+    {
+      "actual": 7,
+      "id": "max_semesters",
+      "required": 16,
+      "status": "pass"
+    },
+    {
+      "actual": 123,
+      "id": "total_credits",
+      "required": 123,
+      "status": "pass"
+    },
+    {
+      "actual": 3.5,
+      "id": "gpax",
+      "required": 2,
+      "status": "pass"
+    },
+    {
+      "actual": 6,
+      "categoryCode": "1.1",
+      "categoryName": "หมวดความเท่าทันโลกและสังคม",
+      "id": "category",
+      "required": 6,
+      "status": "pass"
+    },
+    {
+      "actual": 9,
+      "categoryCode": "1.2",
+      "categoryName": "หมวดสุนทรียะและทักษะการสื่อสาร",
+      "id": "category",
+      "required": 9,
+      "status": "pass"
+    },
+    {
+      "actual": 3,
+      "categoryCode": "1.3",
+      "categoryName": "หมวดคณิตศาสตร์ วิทยาศาสตร์และเทคโนโลยี (เลือก 1 วิชา)",
+      "id": "category",
+      "required": 3,
+      "status": "pass"
+    },
+    {
+      "actual": 3,
+      "categoryCode": "1.4.1",
+      "categoryName": "เลือกศึกษา 3 หน่วยกิตจากรายวิชาต่อไปนี้",
+      "id": "category",
+      "required": 3,
+      "status": "pass"
+    },
+    {
+      "actual": 9,
+      "categoryCode": "1.4",
+      "categoryName": "หมวดสุขภาวะและทักษะแห่งอนาคต",
+      "id": "category",
+      "required": 9,
+      "status": "pass"
+    },
+    {
+      "actual": 3,
+      "categoryCode": "1.5",
+      "categoryName": "หมวดการบริการสังคมและการเรียนรู้จากการปฏิบัติ",
+      "id": "category",
+      "required": 3,
+      "status": "pass"
+    },
+    {
+      "actual": 30,
+      "categoryCode": "1",
+      "categoryName": "วิชาศึกษาทั่วไป",
+      "id": "category",
+      "required": 30,
+      "status": "pass"
+    },
+    {
+      "actual": 24,
+      "categoryCode": "2.1.1",
+      "categoryName": "ต้องสอบไล่ได้ไม่ต่ำกว่า C ในรายวิชา CS101, CS102, CS111 และค่าเฉลี่ยรวม 8 วิชาไม่ต่ำกว่า 2.00",
+      "id": "category",
+      "required": 24,
+      "status": "pass"
+    },
+    {
+      "actual": null,
+      "categoryCode": "2.1.1",
+      "categoryName": "ต้องสอบไล่ได้ไม่ต่ำกว่า C ในรายวิชา CS101, CS102, CS111 และค่าเฉลี่ยรวม 8 วิชาไม่ต่ำกว่า 2.00",
+      "courses": [],
+      "id": "min_grade",
+      "required": 2,
+      "status": "pass"
+    },
+    {
+      "actual": 3.5,
+      "categoryCode": "2.1.1",
+      "categoryName": "ต้องสอบไล่ได้ไม่ต่ำกว่า C ในรายวิชา CS101, CS102, CS111 และค่าเฉลี่ยรวม 8 วิชาไม่ต่ำกว่า 2.00",
+      "courses": [],
+      "id": "min_average",
+      "required": 2,
+      "status": "pass"
+    },
+    {
+      "actual": 24,
+      "categoryCode": "2.1.2",
+      "categoryName": "ต้องศึกษา 8 วิชา",
+      "id": "category",
+      "required": 24,
+      "status": "pass"
+    },
+    {
+      "actual": 6,
+      "categoryCode": "2.1.3.1",
+      "categoryName": "สำหรับนักศึกษาที่เลือกทำหัวข้อพิเศษ",
+      "id": "category",
+      "required": 6,
+      "status": "pass"
+    },
+    {
+      "actual": 6,
+      "categoryCode": "2.1.3",
+      "categoryName": "รายวิชาที่ต้องศึกษา (โครงงานพิเศษหรือสหกิจศึกษา)",
+      "id": "category",
+      "required": 6,
+      "status": "pass"
+    },
+    {
+      "actual": 54,
+      "categoryCode": "2.1",
+      "categoryName": "วิชาแกน 12 หน่วยกิต และวิชาเฉพาะด้าน 42 หน่วยกิต",
+      "id": "category",
+      "required": 48,
+      "status": "pass"
+    },
+    {
+      "actual": 30,
+      "categoryCode": "2.2",
+      "categoryName": "วิชาเอก (คอมพิวเตอร์ประยุกต์)",
+      "id": "category",
+      "required": 30,
+      "status": "pass"
+    },
+    {
+      "actual": 3,
+      "categoryCode": "2.3",
+      "categoryName": "วิชาบังคับนอกสาขา",
+      "id": "category",
+      "required": 3,
+      "status": "pass"
+    },
+    {
+      "actual": 87,
+      "categoryCode": "2",
+      "categoryName": "วิชาเฉพาะ",
+      "id": "category",
+      "required": 87,
+      "status": "pass"
+    },
+    {
+      "actual": 6,
+      "categoryCode": "3",
+      "categoryName": "วิชาเลือกเสรี",
+      "id": "category",
+      "required": 6,
+      "status": "pass"
+    }
+  ],
+  "curriculum": {
+    "code": "applied-cs",
+    "configured": true,
+    "name": "คอมพิวเตอร์ประยุกต์",
+    "source": "มคอ.2 หลักสูตรวิทยาศาสตรบัณฑิต สาขาวิชาวิทยาการคอมพิวเตอร์ (ฉบับปรับปรุง พ.ศ. 2566)"
+  },
+  "dataStatus": {
+    "asOfTerm": "1/2569",
+    "expectedLatestTerm": "2/2568",
+    "hasRecords": true,
+    "importedAt": "2026-11-29T23:27:36.343Z",
+    "isStale": false,
+    "missingTerms": [],
+    "pendingCourses": []
+  },
+  "student": {
+    "academicStatus": "normal",
+    "curriculumCode": "applied-cs",
+    "enrollmentYear": 2566,
+    "financialStatus": "clear",
+    "fullName": "นายกิตติ ครบถ้วน",
+    "outstandingAmount": null,
+    "plan": "โครงงาน",
+    "registrarGpax": 3.5,
+    "regularSemestersEnrolled": 7,
+    "studentCode": "6609650011"
+  },
+  "summary": {
+    "earnedCredits": 123,
+    "gpax": 3.5,
+    "gpaxSource": "registrar",
+    "maxRegularSemesters": 16,
+    "minGpax": 2,
+    "minTotalCredits": 123,
+    "pendingCredits": 0,
+    "registeredCredits": 123,
+    "regularSemesters": 7
+  },
+  "verdict": "ELIGIBLE"
+}

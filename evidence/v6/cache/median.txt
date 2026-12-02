@@ -1,0 +1,6 @@
+graduation  med        30.9 ms
+graduation  p(95)      43.4 ms
+graduation  p(99)      84.2 ms
+public      med        24.8 ms
+public      p(95)      33.0 ms
+public      p(99)      40.3 ms

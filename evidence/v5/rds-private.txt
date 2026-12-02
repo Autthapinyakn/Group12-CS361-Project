@@ -1,0 +1,10 @@
+--------------------------------------------------
+|               DescribeDBInstances              |
++-------------+----------------------------------+
+|  backupDays |  7                               |
+|  encrypted  |  True                            |
+|  engine     |  16.16                           |
+|  id         |  g12-data-database-kzmlhckwg6ue  |
+|  multiAZ    |  False                           |
+|  public     |  False                           |
++-------------+----------------------------------+

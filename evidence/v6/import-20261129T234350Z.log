@@ -1,0 +1,29 @@
+log: evidence/v6/import-20261129T234350Z.log
+
+== [23:43:54Z] import load-students-01.csv (9086 lines, 1717 KB)
+http 201 2.982631
+{"duplicate":false,"status":"applied","students":250,"accepted":9085,"rejected":0}
+   done: import load-students-01.csv (9086 lines, 1717 KB) (4 s)
+
+== [23:43:58Z] import load-students-02.csv (8967 lines, 1695 KB)
+http 201 1.778787
+{"duplicate":false,"status":"applied","students":250,"accepted":8966,"rejected":0}
+   done: import load-students-02.csv (8967 lines, 1695 KB) (4 s)
+
+== [23:44:02Z] import load-students-03.csv (9108 lines, 1721 KB)
+http 201 2.084354
+{"duplicate":false,"status":"applied","students":250,"accepted":9107,"rejected":0}
+   done: import load-students-03.csv (9108 lines, 1721 KB) (3 s)
+
+== [23:44:05Z] import load-students-04.csv (9086 lines, 1722 KB)
+http 201 1.874815
+{"duplicate":false,"status":"applied","students":250,"accepted":9085,"rejected":0}
+   done: import load-students-04.csv (9086 lines, 1722 KB) (4 s)
+
+== [23:44:09Z] student codes for the k6 graduation scenario
+1000
+   done: student codes for the k6 graduation scenario (0 s)
+
+== [23:44:09Z] finished
+TOTAL: 19 s
+IMPORT OK

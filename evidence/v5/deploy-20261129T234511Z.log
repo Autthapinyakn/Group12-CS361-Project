@@ -1,0 +1,249 @@
+log: evidence/v5/deploy-20261129T234511Z.log
+
+== [23:45:11Z] preflight
+account: <ACCOUNT_ID>   region: us-east-1
+sam: SAM CLI, version 1.166.2   node: v20.20.2
+git: 8f55bb5 (main)   build: tsc
+   done: preflight (1 s)
+
+== [23:45:12Z] build backend (tsc)
+
+added 25 packages in 4s
+
+> cs361-group12-api@1.0.0 package
+> npm run build && node scripts/package.mjs
+
+
+> cs361-group12-api@1.0.0 build
+> node scripts/clean.mjs dist && tsc -p tsconfig.json && node scripts/copy-assets.mjs
+
+copied certs, migrations and sample data -> dist/
+
+added 14 packages in 905ms
+lambda.zip 331 KB, 213 entries (tsc + node_modules)
+-rw-r--r--. 1 cloudshell-user cloudshell-user 338546 Nov 29 23:45 lambda.zip
+   done: build backend (tsc) (8 s)
+
+== [23:45:20Z] network lookup (default VPC)
+vpc: vpc-072e4296501f64e40   subnets: subnet-0b9120eb185881b6e,subnet-0a9a14d514e7653f5,subnet-0387d1da489613994,subnet-01812fdd3445a7436,subnet-09fb6f712fdc91803
+   done: network lookup (default VPC) (2 s)
+
+== [23:45:22Z] data stack (g12-data)
+engine: postgres 16.16   snapshot: <none>
+
+	Managed S3 bucket: aws-sam-cli-managed-default-samclisourcebucket-xavv1rqgfxor
+	Auto resolution of buckets can be turned off by setting resolve_s3=False
+	To use a specific S3 bucket, set --s3-bucket=<bucket_name>
+	Above settings can be stored in samconfig.toml
+
+	Deploying with following values
+	===============================
+	Stack name                   : g12-data
+	Region                       : us-east-1
+	Confirm changeset            : False
+	Disable rollback             : False
+	Deployment s3 bucket         : aws-sam-cli-managed-default-samclisourcebucket-xavv1rqgfxor
+	Capabilities                 : null
+	Parameter overrides          : {"VpcId": "vpc-072e4296501f64e40", "SubnetIds": "subnet-0b9120eb185881b6e,subnet-0a9a14d514e7653f5,subnet-0387d1da489613994,subnet-01812fdd3445a7436,subnet-09fb6f712fdc91803", "EngineVersion": "16.16"}
+	Signing Profiles             : {}
+
+Initiating deployment
+=====================
+
+
+	File with same data already exists at 5aa8784e83a13cb20d7e3bc10c8d6dd8.template, skipping upload
+
+
+Waiting for changeset to be created..
+
+No changes to deploy. Stack g12-data is up to date
+database: g12-data-database-nxrmft7ahfmd.celmzi7cgmaj.us-east-1.rds.amazonaws.com (private)
+   done: data stack (g12-data) (6 s)
+
+== [23:45:28Z] app stack (g12-app)
+memory: 512 MB   cache ttl: 0 s   nonce: 0   alerts: set
+
+	Managed S3 bucket: aws-sam-cli-managed-default-samclisourcebucket-xavv1rqgfxor
+	Auto resolution of buckets can be turned off by setting resolve_s3=False
+	To use a specific S3 bucket, set --s3-bucket=<bucket_name>
+	Above settings can be stored in samconfig.toml
+	Uploading to 6fbe50ffa5ec8938e89e4061617fd168  338546 / 338546  (100.00%)
+
+	File with same data already exists at 6fbe50ffa5ec8938e89e4061617fd168, skipping upload
+
+	Deploying with following values
+	===============================
+	Stack name                   : g12-app
+	Region                       : us-east-1
+	Confirm changeset            : False
+	Disable rollback             : False
+	Deployment s3 bucket         : aws-sam-cli-managed-default-samclisourcebucket-xavv1rqgfxor
+	Capabilities                 : ["CAPABILITY_AUTO_EXPAND"]
+	Parameter overrides          : {"DbEndpoint": "g12-data-database-nxrmft7ahfmd.celmzi7cgmaj.us-east-1.rds.amazonaws.com", "DbSecretArn": "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:DbSecret-fuzq8mmyTVuA-7IeXkM", "AppDbSecretArn": "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:AppDbSecret-VphN42YOfVbZ-kOzmnm", "DbInstanceId": "g12-data-database-nxrmft7ahfmd", "LambdaSecurityGroupId": "sg-03590653570e59408", "SubnetIds": "subnet-0b9120eb185881b6e,subnet-0a9a14d514e7653f5,subnet-0387d1da489613994,subnet-01812fdd3445a7436,subnet-09fb6f712fdc91803", "MemorySize": "512", "Nonce": "0", "CacheTtlSeconds": "0", "AlertEmail": "<EMAIL>"}
+	Signing Profiles             : {}
+
+Initiating deployment
+=====================
+
+	Uploading to e7110616e0e037b07ef097d86617f411.template  17575 / 17575  (100.00%)
+
+
+Waiting for changeset to be created..
+
+CloudFormation stack changeset
+-------------------------------------------------------------------------------------------------
+Operation                LogicalResourceId        ResourceType             Replacement            
+-------------------------------------------------------------------------------------------------
+* Modify                 ApiFunction              AWS::Lambda::Function    False                  
+* Modify                 DbAdminFunctionWeeklyP   AWS::Lambda::Permissio   Conditional            
+                         urgePermission           n                                               
+* Modify                 DbAdminFunctionWeeklyP   AWS::Events::Rule        False                  
+                         urge                                                                     
+* Modify                 DbAdminFunction          AWS::Lambda::Function    False                  
+* Modify                 HttpApi                  AWS::ApiGatewayV2::Api   False                  
+-------------------------------------------------------------------------------------------------
+
+
+Changeset created successfully. arn:aws:cloudformation:us-east-1:<ACCOUNT_ID>:changeSet/samcli-deploy1795995936/bcaea0fe-329c-4eda-98c3-e84f3298d934
+
+
+2026-11-29 23:45:52 - Waiting for stack create/update to complete
+
+CloudFormation events from stack operations (refresh every 5.0 seconds)
+-------------------------------------------------------------------------------------------------
+ResourceStatus           ResourceType             LogicalResourceId        ResourceStatusReason   
+-------------------------------------------------------------------------------------------------
+UPDATE_IN_PROGRESS       AWS::CloudFormation::S   g12-app                  User Initiated         
+                         tack                                                                     
+UPDATE_IN_PROGRESS       AWS::Lambda::Function    DbAdminFunction          -                      
+UPDATE_IN_PROGRESS       AWS::Lambda::Function    ApiFunction              -                      
+UPDATE_COMPLETE          AWS::Lambda::Function    DbAdminFunction          -                      
+UPDATE_COMPLETE          AWS::Lambda::Function    ApiFunction              -                      
+UPDATE_COMPLETE_CLEANU   AWS::CloudFormation::S   g12-app                  -                      
+P_IN_PROGRESS            tack                                                                     
+UPDATE_COMPLETE          AWS::CloudFormation::S   g12-app                  -                      
+                         tack                                                                     
+-------------------------------------------------------------------------------------------------
+
+CloudFormation outputs from deployed stack
+-------------------------------------------------------------------------------------------------
+Outputs                                                                                         
+-------------------------------------------------------------------------------------------------
+Key                 ApiFunctionName                                                             
+Description         -                                                                           
+Value               g12-app-ApiFunction-3chdyZgRpJlb                                            
+
+Key                 ApiUrl                                                                      
+Description         -                                                                           
+Value               https://slpogeicz5.execute-api.us-east-1.amazonaws.com                      
+
+Key                 UserPoolId                                                                  
+Description         -                                                                           
+Value               <USER_POOL_ID>                                                         
+
+Key                 SiteOrigin                                                                  
+Description         -                                                                           
+Value               https://g12-app-sitebucket-vxkmhosy8tjw.s3.us-east-1.amazonaws.com          
+
+Key                 SiteBucketName                                                              
+Description         -                                                                           
+Value               g12-app-sitebucket-vxkmhosy8tjw                                             
+
+Key                 PerfClientId                                                                
+Description         -                                                                           
+Value               5th0q2ce00effk59vid8b0c28t                                                  
+
+Key                 SiteUrl                                                                     
+Description         -                                                                           
+Value               https://g12-app-sitebucket-vxkmhosy8tjw.s3.us-                              
+east-1.amazonaws.com/index.html                                                                 
+
+Key                 DbAdminFunctionName                                                         
+Description         -                                                                           
+Value               g12-app-DbAdminFunction-83dWd4mtrTNA                                        
+
+Key                 WebClientId                                                                 
+Description         -                                                                           
+Value               5omtj7ngj78c7idc7sd2p8888a                                                  
+
+Key                 CognitoDomain                                                               
+Description         -                                                                           
+Value               g12-cs361-<ACCOUNT_ID>.auth.us-east-1.amazoncognito.com                     
+-------------------------------------------------------------------------------------------------
+
+
+Successfully created/updated stack - g12-app in us-east-1
+
+   done: app stack (g12-app) (53 s)
+
+== [23:46:21Z] database migrations (db-admin, inside the VPC)
+{"ok":true,"command":"migrate","ms":278,"result":{"applied":[],"alreadyApplied":7}}
+{"ok":true,"command":"set-app-password","ms":6,"result":{"role":"app_api","login":true}}
+{
+  "applied": [
+    "1 schema_v3",
+    "2 seed_curricula",
+    "3 migration_v4",
+    "4 seed_v4_requirements",
+    "5 seed_v4_faq",
+    "6 usage_events",
+    "7 app_api_role"
+  ],
+  "pending": [],
+  "historyOk": true,
+  "forceSsl": null,
+  "tls": true
+}
+   done: database migrations (db-admin, inside the VPC) (6 s)
+
+== [23:46:27Z] frontend: generate config.js and upload
+Completed 12.8 KiB/204.5 KiB (12.0 KiB/s) with 30 file(s) remainingCompleted 18.6 KiB/204.5 KiB (17.4 KiB/s) with 30 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/about-cs.html to s3://g12-app-sitebucket-vxkmhosy8tjw/about-cs.html
+Completed 18.6 KiB/204.5 KiB (17.4 KiB/s) with 29 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/api.js to s3://g12-app-sitebucket-vxkmhosy8tjw/api.js
+Completed 18.6 KiB/204.5 KiB (17.4 KiB/s) with 28 file(s) remainingCompleted 19.5 KiB/204.5 KiB (18.2 KiB/s) with 28 file(s) remainingCompleted 26.8 KiB/204.5 KiB (25.0 KiB/s) with 28 file(s) remainingCompleted 30.2 KiB/204.5 KiB (28.1 KiB/s) with 28 file(s) remainingCompleted 35.4 KiB/204.5 KiB (32.9 KiB/s) with 28 file(s) remainingCompleted 40.5 KiB/204.5 KiB (37.7 KiB/s) with 28 file(s) remainingCompleted 51.2 KiB/204.5 KiB (47.7 KiB/s) with 28 file(s) remainingCompleted 53.4 KiB/204.5 KiB (49.7 KiB/s) with 28 file(s) remainingCompleted 69.1 KiB/204.5 KiB (64.3 KiB/s) with 28 file(s) remainingCompleted 73.1 KiB/204.5 KiB (68.0 KiB/s) with 28 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/auth.js to s3://g12-app-sitebucket-vxkmhosy8tjw/auth.js
+Completed 73.1 KiB/204.5 KiB (68.0 KiB/s) with 27 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/config.js to s3://g12-app-sitebucket-vxkmhosy8tjw/config.js
+Completed 73.1 KiB/204.5 KiB (68.0 KiB/s) with 26 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/courseInfo.js to s3://g12-app-sitebucket-vxkmhosy8tjw/courseInfo.js
+Completed 73.1 KiB/204.5 KiB (68.0 KiB/s) with 25 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/courses.html to s3://g12-app-sitebucket-vxkmhosy8tjw/courses.html
+Completed 73.1 KiB/204.5 KiB (68.0 KiB/s) with 24 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/curriculum-edit.html to s3://g12-app-sitebucket-vxkmhosy8tjw/curriculum-edit.html
+Completed 73.1 KiB/204.5 KiB (68.0 KiB/s) with 23 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/gradAudit.js to s3://g12-app-sitebucket-vxkmhosy8tjw/gradAudit.js
+Completed 73.1 KiB/204.5 KiB (68.0 KiB/s) with 22 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/graduation-requirements.html to s3://g12-app-sitebucket-vxkmhosy8tjw/graduation-requirements.html
+Completed 73.1 KiB/204.5 KiB (68.0 KiB/s) with 21 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/graduation-status.html to s3://g12-app-sitebucket-vxkmhosy8tjw/graduation-status.html
+Completed 73.1 KiB/204.5 KiB (68.0 KiB/s) with 20 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/index.html to s3://g12-app-sitebucket-vxkmhosy8tjw/index.html
+Completed 73.1 KiB/204.5 KiB (68.0 KiB/s) with 19 file(s) remainingCompleted 81.9 KiB/204.5 KiB (38.9 KiB/s) with 19 file(s) remainingCompleted 82.1 KiB/204.5 KiB (39.0 KiB/s) with 19 file(s) remainingCompleted 85.5 KiB/204.5 KiB (40.6 KiB/s) with 19 file(s) remainingCompleted 101.2 KiB/204.5 KiB (48.1 KiB/s) with 19 file(s) remainingCompleted 102.9 KiB/204.5 KiB (48.9 KiB/s) with 19 file(s) remainingCompleted 110.1 KiB/204.5 KiB (52.3 KiB/s) with 19 file(s) remainingCompleted 112.2 KiB/204.5 KiB (53.3 KiB/s) with 19 file(s) remainingCompleted 115.2 KiB/204.5 KiB (54.7 KiB/s) with 19 file(s) remainingCompleted 121.9 KiB/204.5 KiB (57.8 KiB/s) with 19 file(s) remainingCompleted 133.2 KiB/204.5 KiB (63.2 KiB/s) with 19 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/layout.js to s3://g12-app-sitebucket-vxkmhosy8tjw/layout.js
+Completed 133.2 KiB/204.5 KiB (63.2 KiB/s) with 18 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/login.html to s3://g12-app-sitebucket-vxkmhosy8tjw/login.html
+Completed 133.2 KiB/204.5 KiB (63.2 KiB/s) with 17 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/about-cs.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/about-cs.js
+Completed 133.2 KiB/204.5 KiB (63.2 KiB/s) with 16 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/courses.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/courses.js
+Completed 133.2 KiB/204.5 KiB (63.2 KiB/s) with 15 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/curriculum-edit.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/curriculum-edit.js
+Completed 133.2 KiB/204.5 KiB (63.2 KiB/s) with 14 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/graduation-requirements.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/graduation-requirements.js
+Completed 133.2 KiB/204.5 KiB (63.2 KiB/s) with 13 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/graduation-status.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/graduation-status.js
+Completed 133.2 KiB/204.5 KiB (63.2 KiB/s) with 12 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/index.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/index.js
+Completed 133.2 KiB/204.5 KiB (63.2 KiB/s) with 11 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/login.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/login.js
+Completed 133.2 KiB/204.5 KiB (63.2 KiB/s) with 10 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/program.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/program.js
+Completed 133.2 KiB/204.5 KiB (63.2 KiB/s) with 9 file(s) remainingCompleted 137.9 KiB/204.5 KiB (65.0 KiB/s) with 9 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/qa.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/qa.js
+Completed 137.9 KiB/204.5 KiB (65.0 KiB/s) with 8 file(s) remainingCompleted 142.1 KiB/204.5 KiB (66.8 KiB/s) with 8 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/stats.html to s3://g12-app-sitebucket-vxkmhosy8tjw/stats.html
+Completed 142.1 KiB/204.5 KiB (66.8 KiB/s) with 7 file(s) remainingCompleted 147.3 KiB/204.5 KiB (69.2 KiB/s) with 7 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/qa.html to s3://g12-app-sitebucket-vxkmhosy8tjw/qa.html
+Completed 147.3 KiB/204.5 KiB (69.2 KiB/s) with 6 file(s) remainingCompleted 151.8 KiB/204.5 KiB (71.2 KiB/s) with 6 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/stats.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/stats.js
+Completed 151.8 KiB/204.5 KiB (71.2 KiB/s) with 5 file(s) remainingCompleted 156.0 KiB/204.5 KiB (73.2 KiB/s) with 5 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/program.html to s3://g12-app-sitebucket-vxkmhosy8tjw/program.html
+Completed 156.0 KiB/204.5 KiB (73.2 KiB/s) with 4 file(s) remainingCompleted 161.9 KiB/204.5 KiB (75.9 KiB/s) with 4 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/registrar-import.html to s3://g12-app-sitebucket-vxkmhosy8tjw/registrar-import.html
+Completed 161.9 KiB/204.5 KiB (75.9 KiB/s) with 3 file(s) remainingCompleted 192.0 KiB/204.5 KiB (89.9 KiB/s) with 3 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/style.css to s3://g12-app-sitebucket-vxkmhosy8tjw/style.css
+Completed 192.0 KiB/204.5 KiB (89.9 KiB/s) with 2 file(s) remainingCompleted 196.2 KiB/204.5 KiB (91.6 KiB/s) with 2 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/ui.js to s3://g12-app-sitebucket-vxkmhosy8tjw/ui.js
+Completed 196.2 KiB/204.5 KiB (91.6 KiB/s) with 1 file(s) remainingCompleted 204.5 KiB/204.5 KiB (94.0 KiB/s) with 1 file(s) remainingupload: ../../../tmp/tmp.vOG92AZSJ1/pages/registrar-import.js to s3://g12-app-sitebucket-vxkmhosy8tjw/pages/registrar-import.js
+   done: frontend: generate config.js and upload (5 s)
+
+== [23:46:32Z] smoke test
+PASS  GET /health -> 200
+{"status":"ok","database":"ok","time":"2026-11-29T23:46:33.259Z"}
+PASS  GET /curricula (public) -> 200
+PASS  GET /curriculum/applied-cs/requirements (public) -> 200
+PASS  GET /graduation/me without token (JWT authorizer) -> 401
+PASS  site index.html over HTTPS -> 200
+PASS  config.js points at https://slpogeicz5.execute-api.us-east-1.amazonaws.com
+   done: smoke test (1 s)
+
+== [23:46:33Z] save stack events
+   done: save stack events (4 s)
+
+== [23:46:37Z] finished
+TOTAL: 86 s
+site: https://g12-app-sitebucket-vxkmhosy8tjw.s3.us-east-1.amazonaws.com/index.html
+api:  https://slpogeicz5.execute-api.us-east-1.amazonaws.com
+DEPLOY OK
