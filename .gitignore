@@ -15,3 +15,6 @@ db/sample-registrar/frontend/
 scripts/users.local.csv
 evidence/**/*.tmp
 perf/data/
+
+# Unredacted evidence backups from scripts/redact-evidence.sh --apply
+evidence-originals-*.tar.gz

@@ -37,6 +37,12 @@ PERL_SUB='
 '
 
 FOUND=0
+if [[ $MODE == apply && ${#FILES[@]} -gt 0 ]]; then
+  # Keep the originals before rewriting; the archive is gitignored and must not be committed.
+  BACKUP=$ROOT/evidence-originals-$(date -u +%Y%m%dT%H%M%SZ).tar.gz
+  tar -czf "$BACKUP" -C "$ROOT" "${FILES[@]#"$ROOT"/}"
+  echo "originals saved to ${BACKUP#"$ROOT"/}"
+fi
 for f in "${FILES[@]}"; do
   n=$(perl -ne "my \$o=\$_; $PERL_SUB; \$c++ if \$_ ne \$o; END { print \$c+0 }" "$f")
   [[ $n == 0 ]] && continue
