@@ -6,7 +6,7 @@
 |---|---|
 | สถานะ | ฉบับสุดท้าย: โค้ด merge แล้ว (PR #144 และแก้ไขต่อใน #145–#148) และรันจริงบน AWS Learner Lab ครบแล้วระหว่าง 29 พ.ย. – 1 ธ.ค. 2569 หลักฐานอยู่ใน `evidence/` ตาม Evidence Index |
 | Issues | #128–#138 (milestone V7) |
-| เอกสารที่เกี่ยวข้อง | `document/v4/architecture-v4.md` (ADR V4), `document/v5/`, `document/v6/`, `document/final/evidence-index.md` |
+| เอกสารที่เกี่ยวข้อง | `document/v6/`, `document/final/evidence-index.md` |
 
 ## 1. ระบบโดยสรุป
 
@@ -155,7 +155,7 @@ sequenceDiagram
 | V7-1 | สถิติใน PostgreSQL ไม่เก็บตัวตน | CloudWatch metrics, analytics ภายนอก | ไม่รู้ว่าใครใช้ (ตั้งใจ) | ใช้อยู่ | E21 |
 | V7-2 | EventBridge **rule** ลบข้อมูลเก่า | EventBridge Scheduler (ต้องมี role) | ความถี่หยาบ | ใช้อยู่ | — |
 | V7-3 | DB role `app_api` เป็นขอบเขต least privilege | IAM ที่แคบกว่า (ทำไม่ได้) | ต้องดูแล grant | ใช้อยู่ | E19 |
-| V7-4 | CSP ผ่าน `<meta>` | header จาก CDN (ไม่มี) | `frame-ancestors` ใช้ใน meta ไม่ได้ | ใช้อยู่ | E15 |
+| V7-4 | CSP ผ่าน `<meta>` | header จาก CDN (ไม่มี) | `frame-ancestors` ใช้ใน meta ไม่ได้ | ใช้อยู่ | `frontend/*.html` (meta CSP ทุกหน้า) |
 | V7-5 | กู้คืนด้วย snapshot + IaC | Multi-AZ, read replica | RTO เป็นนาที | ใช้อยู่ | E20 |
 
 ## 6. Well-Architected review (6 pillars)
@@ -181,7 +181,7 @@ sequenceDiagram
 | Performance ↔ Cost | 512 MB | p99 ของการตรวจการจบ 84 ms แทน 47 ms ที่ 1024 MB | E11, E13 |
 | Reliability ↔ ความถูกต้อง | INCOMPLETE_DATA เมื่อข้อมูลขาด | ไม่ได้คำตอบผ่าน/ไม่ผ่านทันที | E15 |
 | Availability ↔ Protection | throttle 20 rps ตอบ 429 | ผู้ใช้ที่เกินโควตาต้องลองใหม่ | E17 |
-| Security ↔ ความสะดวกใน Learner Lab | resolve secret ตอน deploy | password อ่านได้จาก Lambda config | ADR V5 |
+| Security ↔ ความสะดวกใน Learner Lab | resolve secret ตอน deploy | password อ่านได้จาก Lambda config | ADR V5-4 (ข้อ 5) |
 | Reliability ↔ Cost | single-AZ + snapshot | RTO เป็นนาที | E04, E20 |
 
 ### 6.3 Strongest Pillar (สำหรับ 4 ธ.ค.)
