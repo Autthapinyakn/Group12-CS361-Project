@@ -8,7 +8,7 @@ Study plans follow the official curriculum document (หลักสูตรป
 
 Usage:  python generate_samples.py            (writes the CSV files next to this script)
         python generate_samples.py --students 1000 --out ../../perf/data   (V6 load-test dataset)
-Before a user test, replace the example emails with the testers' real sign-in emails.
+Testers sign in with the shared example accounts; do not put real emails in these files.
 
 The --students mode writes N synthetic students split into files of --chunk students (default
 250) so each upload stays under the API's 5 MB request limit. Output is deterministic (fixed
